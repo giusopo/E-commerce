@@ -749,7 +749,8 @@ Scelte che restano nel sistema e che le specifiche devono tenere presenti.
 
 ## 11. Indicazioni per il Lab 5
 
-Corrispondenza tra le categorie dello step 7.1 del Lab 5 e i componenti di BeautyBlind.
+Corrispondenza tra le categorie dello step 7.1 del Lab 5 e i componenti di BeautyBlind. Le specifiche
+JML scritte a partire da qui e i risultati della verifica con OpenJML sono in [verification.md](verification.md).
 
 | Categoria del Lab | Componenti | Contratti in questo documento | Note |
 |---|---|---|---|
@@ -759,10 +760,15 @@ Corrispondenza tra le categorie dello step 7.1 del Lab 5 e i componenti di Beaut
 | Service, logica applicativa | non c'è uno strato di servizi: le regole sono nei DAO, soprattutto in `CartModel.confermaOrdine` | 7.3: C1–C6 e contratti dei metodi; R01–R07, R26 | dipendono da JDBC e dal lookup JNDI (C6): si prestano più a RAC, con i mock dei test, che a ESC |
 | Oggetti del dominio | `ProductBean` (`equals`, `hashCode`, `isEmpty`), `RecensioneBean` (`equals`, `hashCode`, `isEmpty`), getter | 7.2 | i vincoli di dominio non sono garantiti dai setter: come invarianti richiedono precondizioni sui setter |
 
-Il Lab sconsiglia controller, viste e classi di integrazione. Qui significa lasciare fuori le JSP, il
-comportamento HTTP delle servlet (`doGet`, `doPost`), `StarControl`, che non ha logica propria, e
-`LocalServer`, che non è codice di produzione. Le funzioni di validazione e `AuthFilter` stanno in classi
-di controllo, ma sono le uniche implementazioni di "data validation" e "security checks" del progetto.
+Il Lab sconsiglia controller, viste e classi di integrazione, quindi le specifiche JML riguardano solo i
+bean: lo stato del carrello (`CartBean`) e gli oggetti del dominio. Restano senza specifiche, e verificati
+dai test di unità:
+
+- le servlet e `AuthFilter`, cioè i controller, che contengono anche la validazione e i controlli di
+  sicurezza;
+- `Html`, che prepara il testo per le pagine (presentazione);
+- i DAO, che dipendono da JDBC (integrazione con il database);
+- le JSP, `StarControl`, che non ha logica propria, e `LocalServer`, che non è codice di produzione.
 
 Note pratiche:
 
@@ -772,9 +778,6 @@ Note pratiche:
   `rimuoviSingolaQuantitàOrdinata`, `getQuantitàOrdinata`): i sorgenti sono in UTF-8
   (`project.build.sourceEncoding` nel `pom.xml`), quindi conviene indicare la codifica a OpenJML
   (`-encoding UTF-8`).
-- Le funzioni di supporto delle servlet sono private o con visibilità di package (`scontoValido`,
-  `prodottoDalForm`, `tipoImmagine`): in JML i loro contratti si scrivono con casi `private` o senza
-  modificatore, secondo la visibilità del metodo.
 
 ## 12. Limiti dell'analisi
 

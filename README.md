@@ -31,6 +31,10 @@ L'elenco dei singoli test è in [pianoTest.md](pianoTest.md).
 Il design ricostruito dal codice, con le regole del sistema, la loro fonte e i test che le verificano, è in
 [design.md](design.md).
 
+La configurazione OpenJML e i risultati ESC e RAC del Lab 5 sono in
+[verification.md](verification.md); la verifica si riesegue in locale con `scripts/Invoke-OpenJml.ps1` o dal
+workflow *OpenJML Verification* (vedi [CICD.md](CICD.md)).
+
 ### Copertura e mutation testing
 
 JaCoCo misura la copertura a ogni push: la pipeline la invia a Codecov e fallisce se le soglie non sono
