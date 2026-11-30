@@ -268,6 +268,20 @@ Si testano l'inserimento e la modifica delle recensioni (`doPost`), la scheda de
 |---|------|-------------|
 | 79 | `escape_caratteriSpeciali_entita` | Test parametrizzato con una classe per carattere speciale: `&`, `<`, `>`, `"` e `'` diventano entità HTML, anche dentro un'entità già scritta (la `&` per prima); il testo senza caratteri speciali non cambia e `null` diventa la stringa vuota. |
 
+## 14. `verifica.RacTest` (solo con OpenJML)
+
+Casi con il tag `rac`, esclusi dall'esecuzione normale e dai conteggi di questo piano: girano solo con il
+profilo Maven `openjml-rac`, sulle classi compilate da OpenJML con i controlli JML (Lab 5,
+[verification.md](verification.md)). Dimostrano che i controlli sono attivi: senza, i test superati con
+RAC non distinguerebbero "nessun contratto violato" da "nessun contratto controllato".
+
+| # | Test | Descrizione |
+|---|------|-------------|
+| 80a | `usoCorretto_nessunaViolazione` | Un uso corretto di `CartBean` (lista impostata, prodotto aggiunto e incrementato) non solleva violazioni; il getter restituisce la lista passata al setter. |
+| 80b | `setProductsNull_violazionePrecondizione` | `setProducts(null)` produce l'errore di RAC "JML precondition is false". |
+| 80c | `scontoFuoriIntervallo_violazionePrecondizione` | `setPercentualeSconto(101)` viola la precondizione che protegge l'invariante 0 ≤ sconto ≤ 100 di `ProductBean`. |
+| 80d | `statoIncoerente_violazioneInvariante` | Uno sconto di 150 scritto con la riflessione, aggirando il setter, fa fallire l'invariante all'ingresso del metodo chiamato dopo ("JML assumed invariant is false on entering method"). |
+
 ---
 
 ## Criteri di adeguatezza
