@@ -2,6 +2,7 @@
 
 La pipeline è definita in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) ed eseguita da GitHub Actions.
 Il mutation testing ha un workflow a parte, avviato a mano: vedi [Mutation testing](#mutation-testing-a-comando).
+Lo stesso vale per la verifica delle specifiche JML del Lab 5: vedi [Verifica JML](#verifica-jml-a-comando).
 Il compito è verificare automaticamente che ogni modifica al codice superi i test, offrendo un livello di verifica ulteriore prima che il programma arrivi al deploy.
 ## Quando parte
 
@@ -67,6 +68,26 @@ Actions, come avverte il tutorial del Lab 4. Per questo non fa parte della pipel
   è raggiunta.
 
 Il risultato non blocca la CI né la pubblicazione dell'immagine Docker, che dipendono solo da `ci.yml`.
+
+## Verifica JML a comando
+
+Le specifiche JML del Lab 5 si verificano con OpenJML, staticamente (ESC) e durante i test (RAC); metodo e
+risultati sono in [verification.md](verification.md). ESC richiede diversi minuti, quindi anche questo
+workflow, [`.github/workflows/openjml.yml`](.github/workflows/openjml.yml), parte solo a mano: *Actions* →
+*OpenJML Verification* → *Run workflow*. Gira su `windows-latest` perché esegue lo stesso script usato in
+locale, [`scripts/Invoke-OpenJml.ps1`](scripts/Invoke-OpenJml.ps1), con la distribuzione Windows di OpenJML.
+
+- **Download OpenJML**: scarica OpenJML 21.0.29 dalla release ufficiale, ne controlla lo SHA-256 e lo
+  conserva nella cache di Actions per le esecuzioni successive.
+- **Verify with OpenJML (ESC and RAC)**: ESC sui metodi specificati, poi tutti i test JUnit sulle classi
+  compilate con i controlli JML. Il job fallisce per errori di compilazione JML o test RAC falliti, non per
+  gli obblighi che ESC lascia aperti, che sono attesi e documentati.
+- **Verification summary**: scrive nella pagina della run il riepilogo di ESC, i metodi con obblighi aperti
+  o in timeout e il numero di test RAC.
+- **Upload OpenJML results**: carica i log di ESC e RAC e i report dei test RAC come artefatto
+  `openjml-results`.
+
+Un runner più lento può mandare in timeout qualche metodo in più rispetto all'esecuzione in locale.
 
 ## Riproducibilità della build
 

@@ -1,0 +1,110 @@
+name: OpenJML Verification
+
+# Lab 5: verifica delle specifiche JML con OpenJML, statica (ESC) e a runtime (RAC).
+# ESC richiede diversi minuti, quindi, come il mutation testing, il workflow si avvia solo a mano:
+# scheda Actions -> "OpenJML Verification" -> "Run workflow".
+# Gira su Windows perché scripts/Invoke-OpenJml.ps1 usa la distribuzione Windows di OpenJML, la stessa
+# usata in locale: così i risultati della CI e quelli di verification.md vengono dallo stesso strumento.
+on:
+  workflow_dispatch:
+
+# Privilegio minimo: il GITHUB_TOKEN puo' solo leggere il codice.
+permissions:
+  contents: read
+
+env:
+  OPENJML_VERSION: '21.0.29'
+  # SHA-256 pubblicato da GitHub per openjml-windows-21.0.29.zip nella release di OpenJML.
+  OPENJML_SHA256: '9af533f522660fca6e4309224bfce6a78a44c6aa185090320553e51b50173b1b'
+
+jobs:
+  openjml:
+    runs-on: windows-latest
+    name: ESC e RAC con OpenJML
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      # Maven usa un JDK normale; OpenJML porta con se' il proprio JDK, usato per ESC e per i test RAC.
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Cache OpenJML
+        id: cache-openjml
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}\openjml
+          key: openjml-windows-${{ env.OPENJML_VERSION }}
+
+      # I file dello zip sono alla radice: openjml.bat, jmlruntime.jar, jdk\bin\java.exe.
+      - name: Download OpenJML
+        if: steps.cache-openjml.outputs.cache-hit != 'true'
+        shell: powershell
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $zip = Join-Path $env:RUNNER_TEMP 'openjml.zip'
+          $destinazione = Join-Path $env:RUNNER_TEMP 'openjml'
+          $url = "https://github.com/OpenJML/OpenJML/releases/download/$env:OPENJML_VERSION/openjml-windows-$env:OPENJML_VERSION.zip"
+          Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
+          if ($hash -ne $env:OPENJML_SHA256) { throw "Checksum di OpenJML non valido: $hash" }
+          New-Item -ItemType Directory -Force -Path $destinazione | Out-Null
+          # tar di Windows estrae gli zip molto piu' in fretta di Expand-Archive (oltre 30.000 file).
+          & "$env:SystemRoot\System32\tar.exe" -xf $zip -C $destinazione
+          if ($LASTEXITCODE -ne 0) { throw "Estrazione di OpenJML fallita (codice $LASTEXITCODE)." }
+
+      # Lo script termina con errore solo per errori di compilazione JML o test RAC falliti:
+      # gli obblighi che ESC lascia aperti sono attesi e finiscono nel riepilogo.
+      - name: Verify with OpenJML (ESC and RAC)
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File scripts/Invoke-OpenJml.ps1 -OpenJmlHome "$env:RUNNER_TEMP\openjml"
+
+      - name: Verification summary
+        if: success() || failure()
+        shell: powershell
+        run: |
+          $righe = @('## Verifica JML con OpenJML', '')
+          $esc = 'target/openjml-esc.log'
+          if (Test-Path $esc) {
+            $log = Get-Content -Encoding UTF8 $esc
+            $righe += '### ESC', '', '```'
+            $righe += $log | Where-Object { $_ -match '^\s*(Valid|Invalid|Infeasible|Timeout|Error|Skipped|TOTAL METHODS|Classes):' }
+            $righe += '```', '', 'Metodi con obblighi aperti o in timeout:', ''
+            $righe += $log | ForEach-Object {
+              if ($_ -match 'Completed proof of (\S+) with prover \S+ - (with warnings|TIMEOUT)') { "- ``$($Matches[1])``: $($Matches[2])" }
+            }
+            $righe += ''
+          } else {
+            $righe += 'ESC non ha prodotto il log: vedere il passo precedente.', ''
+          }
+          $report = Get-ChildItem 'target/surefire-reports-rac' -Filter 'TEST-*.xml' -ErrorAction SilentlyContinue
+          if ($report) {
+            $test = 0; $falliti = 0
+            foreach ($file in $report) {
+              $suite = ([xml](Get-Content -Raw -Encoding UTF8 $file.FullName)).testsuite
+              $test += [int]$suite.tests
+              $falliti += [int]$suite.failures + [int]$suite.errors
+            }
+            $righe += '### RAC', '', "Test eseguiti sulle classi con i controlli JML: **$test**, falliti: **$falliti**."
+          } else {
+            $righe += '### RAC', '', 'Nessun report dei test RAC: vedere il passo precedente.'
+          }
+          $righe += '', 'Log completi nell''artefatto `openjml-results`.'
+          $righe | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload OpenJML results
+        uses: actions/upload-artifact@v4
+        if: success() || failure()
+        with:
+          name: openjml-results
+          path: |
+            target/openjml-esc.log
+            target/openjml-rac.log
+            target/surefire-reports-rac/
+          if-no-files-found: ignore
