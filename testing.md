@@ -54,6 +54,12 @@ I casi derivano da tecniche black-box:
 | `CartControlTest` | 72-77d | azioni del carrello, giacenza, conferma e storico degli ordini |
 | `IMGmodelTest` | 78a-78d | lettura e salvataggio delle immagini |
 | `HtmlTest` | 79 | escape HTML del testo mostrato nelle pagine |
+| `verifica.RacTest` | 80a-80d | solo con OpenJML: i controlli JML sono attivi (vedi sotto) |
+
+I quattro casi di `RacTest` hanno il tag `rac` e non fanno parte dei 383 dell'esecuzione normale: si
+aspettano le violazioni che segnala RAC, cioè le classi compilate da OpenJML con i controlli delle
+specifiche JML, quindi li esegue solo il profilo Maven `openjml-rac`. In quel profilo girano anche tutti
+gli altri casi, che diventano un controllo dei contratti JML ([verification.md](verification.md)).
 
 ## Isolamento da database e server
 

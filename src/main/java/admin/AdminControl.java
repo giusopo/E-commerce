@@ -168,23 +168,33 @@ public class AdminControl extends HttpServlet {
             return null;
         }
 
-        ProductBean p = new ProductBean();
+        // I valori si controllano prima di metterli nel bean: ProductBean non ammette sconti fuori
+        // da 0-100 né giacenze negative (invarianti JML), nemmeno per un istante.
+        double prezzo;
+        double grammatura;
+        int giacenza;
+        int percentualeSconto;
         try {
-            p.setPrezzo(Double.parseDouble(testo(request, "prezzo")));
-            p.setGrammatura(Double.parseDouble(testo(request, "grammatura")));
-            p.setQTA_magazzino(Integer.parseInt(testo(request, "QTAmagazzino")));
-            p.setPercentualeSconto(sconto.isEmpty() ? 0 : Integer.parseInt(sconto));
+            prezzo = Double.parseDouble(testo(request, "prezzo"));
+            grammatura = Double.parseDouble(testo(request, "grammatura"));
+            giacenza = Integer.parseInt(testo(request, "QTAmagazzino"));
+            percentualeSconto = sconto.isEmpty() ? 0 : Integer.parseInt(sconto);
         } catch (NumberFormatException e) {
             return null;
         }
 
-        boolean valido = Double.isFinite(p.getPrezzo()) && p.getPrezzo() > 0
-                && Double.isFinite(p.getGrammatura()) && p.getGrammatura() > 0
-                && p.getQTA_magazzino() >= 0 && scontoValido(p.getPercentualeSconto());
+        boolean valido = Double.isFinite(prezzo) && prezzo > 0
+                && Double.isFinite(grammatura) && grammatura > 0
+                && giacenza >= 0 && scontoValido(percentualeSconto);
         if (!valido) {
             return null;
         }
 
+        ProductBean p = new ProductBean();
+        p.setPrezzo(prezzo);
+        p.setGrammatura(grammatura);
+        p.setQTA_magazzino(giacenza);
+        p.setPercentualeSconto(percentualeSconto);
         p.setNome(nome);
         p.setDescrizione(descrizione);
         p.setCategoria(categoria);

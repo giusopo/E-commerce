@@ -26,6 +26,9 @@
              -DtargetClasses=Model.CartModel -DtargetTests=Model.CartModelTest -->
         <targetClasses>Model.*,admin.AzioniAdminModel</targetClasses>
         <targetTests>Model.*,admin.*</targetTests>
+        <!-- Lab 5: i test con il tag "rac" verificano che i controlli JML siano attivi, quindi girano solo
+             sulle classi compilate da OpenJML (profilo openjml-rac, che svuota questa proprietà). -->
+        <test.esclusi>rac</test.esclusi>
         <pit.mutationThreshold>80</pit.mutationThreshold>
         <pit.coverageThreshold>80</pit.coverageThreshold>
     </properties>
@@ -111,6 +114,7 @@
                 <version>3.5.4</version>
                 <configuration>
                     <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
+                    <excludedGroups>${test.esclusi}</excludedGroups>
                     <!-- Nei report XML usa i @DisplayName ("26 - ...") al posto dei nomi dei metodi:
                          la tabella dei test nella CI li mostra e li ordina per numero del piano. -->
                     <statelessTestsetReporter implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5Xml30StatelessReporter">
@@ -248,4 +252,32 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Lab 5: esegue i test sulle classi compilate da OpenJML con i controlli JML (RAC).
+             Lo avvia scripts/Invoke-OpenJml.ps1, che passa openjml.home e openjml.rac.classes. -->
+        <profile>
+            <id>openjml-rac</id>
+            <properties>
+                <test.esclusi></test.esclusi>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <jvm>${openjml.home}/jdk/bin/java.exe</jvm>
+                            <classesDirectory>${openjml.rac.classes}</classesDirectory>
+                            <reportsDirectory>${project.build.directory}/surefire-reports-rac</reportsDirectory>
+                            <additionalClasspathElements>
+                                <additionalClasspathElement>${openjml.home}/jmlruntime.jar</additionalClasspathElement>
+                            </additionalClasspathElements>
+                            <enableAssertions>true</enableAssertions>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
