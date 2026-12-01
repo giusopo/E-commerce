@@ -25,14 +25,6 @@ che si integrano con servizi esterni.
 | `ProductBean` | State management | Il carrello è una lista di `ProductBean` e la quantità ordinata è un campo del prodotto, che `CartBean` modifica: i suoi invarianti (quantità ≥ 0, sconto da 0 a 100) fanno parte dello stato del carrello. |
 | `RecensioneBean`, `OrdineBean`, `UserBean` | Nessuna delle quattro | Oggetti del dominio che contengono solo dati. Sono specificati come la classe `User` dell'esempio dello Stage 5 del Lab, con getter puri come chiede lo step 7.2; `RecensioneBean` ha anche due invarianti. |
 
-Le altre tre categorie non hanno componenti verificati, perché nel progetto si trovano in componenti che lo
-step 7.1 sconsiglia:
-
-- **Service classes**: non c'è uno strato di servizi; la logica applicativa è nei DAO, che parlano con il
-  database via JDBC (integrazione con un servizio esterno).
-- **Data validation**: la validazione dell'input è nelle servlet (controller).
-- **Security checks**: i controlli di accesso sono in `AuthFilter` e `AdminControl` (controller).
-
 ## Specifications Added
 
 ### `CartBean` (carrello)
@@ -115,8 +107,9 @@ da come OpenJML descrive le librerie Java che i metodi usano.
 
 ## RAC Results
 
-Con i controlli JML attivi sui bean, **tutti i 387 test passano**: i 383 della suite e i 4 di
-`verifica.RacTest`. Ogni test che crea o modifica un bean ne controlla i contratti; RAC però verifica solo
+RAC viene eseguita sui test di unità del progetto (JUnit e Mockito): sono gli stessi test della suite, fatti
+girare sulle classi compilate da OpenJML con i controlli JML. Con i controlli attivi sui bean, **tutti i
+387 test passano**: i 383 della suite e i 4 di `verifica.RacTest`. Ogni test che crea o modifica un bean ne controlla i contratti; RAC però verifica solo
 i casi che i test eseguono, e nei test dei DAO i bean contengono dati simulati da Mockito.
 
 | Problema trovato | Soluzione adottata |
@@ -143,21 +136,12 @@ ci sono mai elementi null. Però ESC doveva dimostrarlo dopo ogni operazione sul
 cinque metodi che prima erano dimostrati non lo erano più. La stessa condizione, scritta come precondizione
 dei soli metodi che ne hanno bisogno, dice la stessa cosa a chi legge e non blocca il prover.
 
-**Un invariante vincola anche chi usa la classe.** Quando `ProductBean` ha ricevuto l'invariante "sconto da
-0 a 100", `prodottoDalForm` di `AdminControl` non poteva più creare un prodotto con lo sconto ricevuto dal
-form e scartarlo solo dopo il controllo. Abbiamo dovuto invertire l'ordine: prima si controllano i valori,
-poi si crea il prodotto. Un contratto, insomma, non riguarda solo la classe in cui è scritto.
-
-**Specificare tutto non conviene.** All'inizio avevamo scritto contratti anche per servlet, filtro e DAO.
-Questi dipendono dalla Servlet API e da JDBC, che ESC non sa modellare, e per far funzionare RAC avevamo
-dovuto dividere in due i metodi dei DAO. Seguendo lo step 7.1, abbiamo tenuto le specifiche sui bean,
-dove ESC dimostra quasi tutto, e lasciato il resto ai test di unità.
+**Un invariante vincola anche chi usa la classe.** Quando `ProductBean` ha ricevuto l'invariante (0 <= sconto <= 100), `prodottoDalForm` di `AdminControl` non poteva più creare prima un prodotto con lo sconto ricevuto dal
+form e poi scartarlo dopo il controllo se il valore non rispettava la condizione (comportamento originale ed erroneo del codice). Ciò ci ha portato ad invertire l'ordine delle operazioni (prima si controllano i valori,
+poi si crea il prodotto), evitando di istanziare ogni volta un oggetto per poi eliminarlo subito dopo se errato.
 
 **Scrivere i contratti fa leggere il codice con attenzione.** Annotando ogni metodo dei bean sono emersi
 dettagli che i test non mostravano: il costruttore di `OrdineBean` lascia la lista dei prodotti a null, e
 il `toString` di `ProductBean` scrive ancora `MyClass{`. Non sono errori gravi, ma ora sono documentati.
 
-**RAC trasforma i test in controlli dei contratti, ma vale quanto i test.** Con RAC ogni test, anche quello
-di una servlet, controlla tutti i contratti dei bean che attraversa, non solo le sue asserzioni. In
-compenso RAC non vede i metodi che nessun test esegue, come i `toString`: per quelli serve ESC o un nuovo
-test.
+**RAC trasforma i test in controlli dei contratti, ma vale quanto i test.** Con RAC ogni test controlla tutti i contratti dei bean che attraversa, non solo le sue asserzioni, ma non vede i metodi che nessun test esegue, come i `toString`: per quelli serve ESC o un nuovo test.
