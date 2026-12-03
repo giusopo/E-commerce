@@ -2,7 +2,7 @@
 
 Elenco dei test di unità del progetto, tutti implementati in `src/test/java`. Il numero di ogni test
 è all'inizio del suo `@DisplayName` e compare nella tabella dei risultati della pipeline.
-La strategia di test è descritta in [testing.md](testing.md). Le regole che i test verificano, con la loro
+La strategia di test è descritta in [testing.md](../testing.md). Le regole che i test verificano, con la loro
 fonte, sono raccolte in [design.md](design.md).
 
 Nei test dei DAO e di `IMGmodel` il database viene sostituito da mock di `DataSource`, `Connection`, `PreparedStatement` e `ResultSet`.
@@ -272,7 +272,7 @@ Si testano l'inserimento e la modifica delle recensioni (`doPost`), la scheda de
 
 Casi con il tag `rac`, esclusi dall'esecuzione normale e dai conteggi di questo piano: girano solo con il
 profilo Maven `openjml-rac`, sulle classi compilate da OpenJML con i controlli JML (Lab 5,
-[verification.md](verification.md)). Dimostrano che i controlli sono attivi: senza, i test superati con
+[verification.md](../verification.md)). Dimostrano che i controlli sono attivi: senza, i test superati con
 RAC non distinguerebbero "nessun contratto violato" da "nessun contratto controllato".
 
 | # | Test | Descrizione |
@@ -289,8 +289,8 @@ RAC non distinguerebbero "nessun contratto violato" da "nessun contratto control
 | Criterio | Come si verifica |
 |----------|------------------|
 | Ogni classe di equivalenza, valida o non valida, ha almeno un caso di test; per gli intervalli si provano i valori limite, sia dentro sia fuori. | Con le tabelle di questo piano. |
-| Copertura strutturale: per ogni package almeno l'80% delle righe, il 75% dei branch e il 100% delle classi. | Con JaCoCo: `./mvnw verify` fallisce se una soglia non è raggiunta. Dal controllo sono esclusi i package `control` e `GestioneIMG`, che contengono servlet non testate, `AdminControl`, `UserBean`, `OrdineBean` e `RecensioneBean`. Codecov misura lo stesso perimetro (`codecov.yml`); dettagli in [coverage.md](coverage.md). |
-| Mutation testing: almeno l'80% dei mutanti uccisi. | Con PIT, avviato a mano: su GitHub dal workflow *Mutation Testing* (`mutation.yml`, non a ogni push) e in locale con `./mvnw test-compile org.pitest:pitest-maven:mutationCoverage`. Le classi analizzate sono `Model.*` e `AzioniAdminModel`; l'analisi dei mutanti è in [mutation.md](mutation.md). L'andamento delle metriche, dalla suite di 100 casi a quella attuale, è in [metriche.md](metriche.md). |
+| Copertura strutturale: per ogni package almeno l'80% delle righe, il 75% dei branch e il 100% delle classi. | Con JaCoCo: `./mvnw verify` fallisce se una soglia non è raggiunta. Dal controllo sono esclusi i package `control` e `GestioneIMG`, che contengono servlet non testate, `AdminControl`, `UserBean`, `OrdineBean` e `RecensioneBean`. Codecov misura lo stesso perimetro (`codecov.yml`); dettagli in [coverage.md](../coverage.md). |
+| Mutation testing: almeno l'80% dei mutanti uccisi. | Con PIT, avviato a mano: su GitHub dal workflow *Mutation Testing* (`mutation.yml`, non a ogni push) e in locale con `./mvnw test-compile org.pitest:pitest-maven:mutationCoverage`. Le classi analizzate sono `Model.*` e `AzioniAdminModel`; l'analisi dei mutanti è in [mutation.md](../mutation.md). L'andamento delle metriche, dalla suite di 100 casi a quella attuale, è in [metriche.md](metriche.md). |
 
 ## Strategia di regressione
 

@@ -37,10 +37,10 @@ descrivono il sistema corretto; la sezione 10 elenca i limiti che restano.
 |---|---|---|
 | Codice Java: 20 classi e 5 interfacce | `src/main/java` | cosa fa il sistema |
 | Pagine e script: 14 JSP, 2 frammenti HTML, 5 script | `src/main/webapp` | come le pagine chiamano le servlet; controlli nel browser |
-| Configurazione | [web.xml](src/main/webapp/WEB-INF/web.xml), [context.xml](src/main/webapp/META-INF/context.xml) | URL, filtro, pagine di errore, pool di connessioni |
-| Schema e dati iniziali | [ecommerce.sql](src/main/db/ecommerce.sql), [aggiornamento-schema.sql](src/main/db/aggiornamento-schema.sql) | vincoli garantiti dal database |
+| Configurazione | [web.xml](../src/main/webapp/WEB-INF/web.xml), [context.xml](../src/main/webapp/META-INF/context.xml) | URL, filtro, pagine di errore, pool di connessioni |
+| Schema e dati iniziali | [ecommerce.sql](../src/main/db/ecommerce.sql), [aggiornamento-schema.sql](../src/main/db/aggiornamento-schema.sql) | vincoli garantiti dal database |
 | Test: 383 casi | `src/test/java`, [pianoTest.md](pianoTest.md) | comportamento atteso e verificato |
-| Documenti | [README](README.md), [testing](testing.md), [coverage](coverage.md), [mutation](mutation.md), [metriche](metriche.md), [CICD](CICD.md), [Docker](Docker.md), [esecuzioneLocaleVS](esecuzioneLocaleVS.md) | ambiente, scelte di test, difetti corretti |
+| Documenti | [README](../README.md), [testing](../testing.md), [coverage](../coverage.md), [mutation](../mutation.md), [metriche](metriche.md), [CICD](../CICD.md), [Docker](../Docker.md), [esecuzioneLocaleVS](esecuzioneLocaleVS.md) | ambiente, scelte di test, difetti corretti |
 
 - **Artefatti in disaccordo.** Il codice dice cosa il sistema fa, i test cosa è stato verificato come
   atteso, lo schema quali vincoli garantisce il database, le pagine come il sistema viene usato. Una
@@ -150,7 +150,7 @@ dei mock e il `DataSource` dei DAO con la riflessione (`testutil.JdbcMocks`).
 | Utente del database | `beautyblind_app`, con i soli privilegi `SELECT`, `INSERT`, `UPDATE`, `DELETE` | `docker/db/02-privileges.sql`, esecuzioneLocaleVS |
 
 Un database creato con lo schema precedente non reimporta il dump: va aggiornato una volta con
-`aggiornamento-schema.sql`, come spiegato in [Docker.md](Docker.md) ed
+`aggiornamento-schema.sql`, come spiegato in [Docker.md](../Docker.md) ed
 [esecuzioneLocaleVS.md](esecuzioneLocaleVS.md).
 
 ## 4. Dati
@@ -327,7 +327,7 @@ il chiamante deve assicurare: nessun metodo le controlla, salvo dove è detto.
 
 | Gruppo | Classi | Casi delle loro classi di test |
 |---|---|---|
-| Nel perimetro di JaCoCo e PIT ([coverage.md](coverage.md), [mutation.md](mutation.md)) | `CartModel`, `ProductModel`, `UserModel`, `RecensioneModel`, `CartBean`, `ProductBean`, `AzioniAdminModel` | 204; mutation score 96% (PIT esegue i 238 casi dei package `Model` e `admin`) |
+| Nel perimetro di JaCoCo e PIT ([coverage.md](../coverage.md), [mutation.md](../mutation.md)) | `CartModel`, `ProductModel`, `UserModel`, `RecensioneModel`, `CartBean`, `ProductBean`, `AzioniAdminModel` | 204; mutation score 96% (PIT esegue i 238 casi dei package `Model` e `admin`) |
 | Testate, fuori dal perimetro | `UserControl`, `AuthFilter`, `CartControl`, `ProductControl`, `AdminControl`, `IMGmodel`, `Html`, `RecensioneBean` | 179 |
 | Non testate | `StarControl`, `GetPicturesControl`, `LocalServer`, le JSP e gli script; `UserBean` e `OrdineBean` solo attraverso i DAO e le servlet | — |
 
@@ -732,7 +732,7 @@ magazzino. `CartBean` non è protetto da richieste contemporanee della stessa se
 - Identificativo di sessione rinnovato al login (I12).
 - Password con SHA-256 senza sale (R14); nessun limite ai tentativi di login (L02).
 - Nessuna password nel repository: le credenziali sono generate in locale e passate a Docker come
-  secrets ([Docker.md](Docker.md), [esecuzioneLocaleVS.md](esecuzioneLocaleVS.md)).
+  secrets ([Docker.md](../Docker.md), [esecuzioneLocaleVS.md](esecuzioneLocaleVS.md)).
 
 ## 10. Limiti noti
 
@@ -743,14 +743,14 @@ Scelte che restano nel sistema e che le specifiche devono tenere presenti.
 | L01 | `ProductModel.doDelete` è verificato dal test 19 ma nessuna servlet lo usa; se venisse usato cancellerebbe a cascata anche le righe degli ordini conclusi | va specificato come metodo del DAO, sapendo che non fa parte di nessun flusso |
 | L02 | Password con SHA-256 senza sale e senza limite ai tentativi di login; il logout è una richiesta GET, come prevede il test 57 | — |
 | L03 | Nelle azioni sul carrello, nella copia e nell'unione del carrello dell'ospite e nel caricamento delle liste dell'area admin un errore del database viene solo stampato e la risposta è quella di un'azione riuscita | le postcondizioni di queste azioni valgono solo se il database risponde |
-| L04 | Nei DAO di `Model` alcune condizioni scelgono solo quale messaggio stampare (7 mutanti equivalenti, [mutation.md](mutation.md)) | non hanno effetti da specificare |
+| L04 | Nei DAO di `Model` alcune condizioni scelgono solo quale messaggio stampare (7 mutanti equivalenti, [mutation.md](../mutation.md)) | non hanno effetti da specificare |
 | L05 | Il vincolo `CHECK` di `ordine` è applicato da MariaDB e da MySQL 8.0.16 in poi; le versioni precedenti di MySQL lo accettano ma lo ignorano. L'unicità del carrello (UNIQUE) vale con qualsiasi versione. L'applicazione è stata provata solo su MariaDB | — |
 | L06 | `StarControl` e `GetPicturesControl` non hanno test di unità: sono verificate solo con l'applicazione avviata | i loro contratti (7.4) sono "prova", non "test" |
 
 ## 11. Indicazioni per il Lab 5
 
 Corrispondenza tra le categorie dello step 7.1 del Lab 5 e i componenti di BeautyBlind. Le specifiche
-JML scritte a partire da qui e i risultati della verifica con OpenJML sono in [verification.md](verification.md).
+JML scritte a partire da qui e i risultati della verifica con OpenJML sono in [verification.md](../verification.md).
 
 | Categoria del Lab | Componenti | Contratti in questo documento | Note |
 |---|---|---|---|
