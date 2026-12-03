@@ -1,0 +1,138 @@
+name: Microbenchmarks
+
+# Lab 6, passo 5.5 (facoltativo): microbenchmark JMH con il warm-up dinamico di AMBER.
+# I runner di GitHub sono macchine condivise e i loro tempi variano da una run all'altra: i numeri servono a
+# notare regressioni grandi, non a confronti fini (quelli si fanno in locale, vedi benchmarking.md). Per questo
+# il workflow non gira a ogni push ma una volta a settimana (domenica, 00:00 UTC) e a mano:
+# scheda Actions -> "Microbenchmarks" -> "Run workflow".
+on:
+  schedule:
+    - cron: '0 0 * * 0'
+  workflow_dispatch:
+    inputs:
+      benchmark:
+        description: "Espressione regolare dei benchmark da eseguire (vuoto = benchmark del progetto)"
+        required: false
+        default: ""
+      model:
+        description: "Modello di AMBER per il warm-up dinamico (none = warm-up fisso delle annotazioni)"
+        type: choice
+        options: [oscnn, fcn, rocket, none]
+        default: oscnn
+
+# Privilegio minimo: il GITHUB_TOKEN puo' solo leggere il codice.
+permissions:
+  contents: read
+
+env:
+  # Commit di AMBER da cui si costruisce jpt_service: lo stesso usato in locale.
+  AMBER_COMMIT: 'dcc5c654be1e87bf78079830b27c6a67eb8b8d25'
+  BENCHMARK_PREDEFINITI: 'benchmarks\.(HtmlEscape|CartBean)Benchmark'
+
+jobs:
+  benchmarks:
+    runs-on: ubuntu-latest
+    name: JMH con AMBER
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      # AMBER non e' su Maven Central: il jar in libs/ va installato nel repository locale (Lab 6, passo 4.1).
+      - name: Install AMBER (jmh-core 1.37-extended)
+        run: >
+          ./mvnw -B -ntp install:install-file -Dfile=libs/jmh-core-1.37-all.jar
+          -DgroupId=org.openjdk.jmh -DartifactId=jmh-core -Dversion=1.37-extended -Dpackaging=jar
+
+      - name: Build benchmarks jar
+        run: ./mvnw -B -ntp -Pjmh clean package -DskipTests
+
+      # Le scelte del form arrivano come variabili d'ambiente; nelle run pianificate sono vuote.
+      - name: Check inputs
+        env:
+          BENCHMARK: ${{ inputs.benchmark }}
+          MODEL: ${{ inputs.model || 'oscnn' }}
+        run: |
+          formato='^[A-Za-z0-9_.|()\*+-]+$'
+          if [[ -n "$BENCHMARK" && ! "$BENCHMARK" =~ $formato ]]; then
+            echo "::error::Espressione dei benchmark non valida: $BENCHMARK"
+            exit 1
+          fi
+          echo "BENCHMARK=${BENCHMARK:-$BENCHMARK_PREDEFINITI}" >> "$GITHUB_ENV"
+          echo "MODEL=$MODEL" >> "$GITHUB_ENV"
+
+      - name: Checkout AMBER jpt_service
+        if: env.MODEL != 'none'
+        uses: actions/checkout@v5
+        with:
+          repository: AntonioTrovato/AMBER
+          ref: ${{ env.AMBER_COMMIT }}
+          path: amber
+          sparse-checkout: jpt_service
+
+      # Servizio Flask con i modelli che decidono quando il warm-up e' finito (Lab 6, passo 4.4).
+      # scripts/jpt_service_avvio.py corregge l'avvio senza modificare AMBER: senza, il processo termina subito
+      # e /predict/oscnn e /predict/rocket userebbero FCN (vedi lo script e benchmarking.md).
+      - name: Start jpt_service
+        if: env.MODEL != 'none'
+        run: |
+          docker build -t jpt-service amber/jpt_service
+          docker run -d --name jpt-service -p 5001:5001 \
+            -v "$PWD/scripts/jpt_service_avvio.py:/service/jpt_service_avvio.py:ro" \
+            jpt-service python jpt_service_avvio.py
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:5001/ > /dev/null; then
+              curl -s http://localhost:5001/
+              exit 0
+            fi
+            sleep 5
+          done
+          docker logs jpt-service
+          echo "::error::jpt_service non risponde su localhost:5001"
+          exit 1
+
+      - name: Run benchmarks
+        run: |
+          opzioni=()
+          # Iterazioni da 100 ms come nel sorgente di AMBER: il jar precompilato non le imposta da solo.
+          if [[ "$MODEL" != "none" ]]; then opzioni+=(-hmodel "$MODEL" -w 100ms -r 100ms); fi
+          java -jar target/jmh/benchmarks.jar "$BENCHMARK" "${opzioni[@]}" \
+            -rf json -rff target/jmh-results.json | tee target/jmh-results.txt
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Benchmark summary
+        if: success() || failure()
+        run: |
+          if [[ ! -f target/jmh-results.txt ]]; then
+            echo "I benchmark non sono partiti: vedere i passi precedenti." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          {
+            echo "## Microbenchmark JMH"
+            echo ""
+            echo "Benchmark: \`$BENCHMARK\` - warm-up: \`$MODEL\` (none = fisso)."
+            echo ""
+            echo '```'
+            sed -n '/^Benchmark .*Mode/,$p' target/jmh-results.txt
+            echo '```'
+            echo ""
+            echo "Output completo e risultati JSON nell'artefatto \`benchmark-results\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload benchmark results
+        uses: actions/upload-artifact@v4
+        if: success() || failure()
+        with:
+          name: benchmark-results
+          path: |
+            target/jmh-results.txt
+            target/jmh-results.json
+          if-no-files-found: ignore
