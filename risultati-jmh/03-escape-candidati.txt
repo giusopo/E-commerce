@@ -1,0 +1,458 @@
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.HtmlEscapeBenchmark.escape
+# Parameters: (tipo = NOME)
+
+# Run progress: 0,00% complete, ETA 00:03:00
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 93,098 ns/op
+# Warmup Iteration   2: 98,840 ns/op
+# Warmup Iteration   3: 96,899 ns/op
+# Warmup Iteration   4: 88,183 ns/op
+# Warmup Iteration   5: 91,090 ns/op
+Iteration   1: 95,886 ns/op
+Iteration   2: 94,135 ns/op
+Iteration   3: 87,776 ns/op
+Iteration   4: 87,568 ns/op
+Iteration   5: 84,997 ns/op
+
+# Run progress: 5,56% complete, ETA 00:03:01
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 98,013 ns/op
+# Warmup Iteration   2: 89,298 ns/op
+# Warmup Iteration   3: 92,200 ns/op
+# Warmup Iteration   4: 89,064 ns/op
+# Warmup Iteration   5: 86,649 ns/op
+Iteration   1: 82,088 ns/op
+Iteration   2: 88,242 ns/op
+Iteration   3: 82,824 ns/op
+Iteration   4: 85,191 ns/op
+Iteration   5: 86,964 ns/op
+
+
+Result "benchmarks.HtmlEscapeBenchmark.escape":
+  87,567 ±(99.9%) 6,723 ns/op [Average]
+  (min, avg, max) = (82,088, 87,567, 95,886), stdev = 4,447
+  CI (99.9%): [80,844, 94,290] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.HtmlEscapeBenchmark.escape
+# Parameters: (tipo = DESCRIZIONE)
+
+# Run progress: 11,11% complete, ETA 00:02:50
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 1427,383 ns/op
+# Warmup Iteration   2: 1263,809 ns/op
+# Warmup Iteration   3: 1310,606 ns/op
+# Warmup Iteration   4: 1214,731 ns/op
+# Warmup Iteration   5: 1148,246 ns/op
+Iteration   1: 1277,382 ns/op
+Iteration   2: 1183,049 ns/op
+Iteration   3: 1728,980 ns/op
+Iteration   4: 1333,189 ns/op
+Iteration   5: 1298,580 ns/op
+
+# Run progress: 16,67% complete, ETA 00:02:41
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 1419,804 ns/op
+# Warmup Iteration   2: 1268,966 ns/op
+# Warmup Iteration   3: 1296,736 ns/op
+# Warmup Iteration   4: 1206,624 ns/op
+# Warmup Iteration   5: 1207,760 ns/op
+Iteration   1: 1226,236 ns/op
+Iteration   2: 1227,188 ns/op
+Iteration   3: 1344,087 ns/op
+Iteration   4: 1154,293 ns/op
+Iteration   5: 1112,191 ns/op
+
+
+Result "benchmarks.HtmlEscapeBenchmark.escape":
+  1288,518 ±(99.9%) 260,494 ns/op [Average]
+  (min, avg, max) = (1112,191, 1288,518, 1728,980), stdev = 172,300
+  CI (99.9%): [1028,024, 1549,011] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.HtmlEscapeBenchmark.escape
+# Parameters: (tipo = RECENSIONE)
+
+# Run progress: 22,22% complete, ETA 00:02:29
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 1030,058 ns/op
+# Warmup Iteration   2: 992,481 ns/op
+# Warmup Iteration   3: 942,745 ns/op
+# Warmup Iteration   4: 907,532 ns/op
+# Warmup Iteration   5: 920,335 ns/op
+Iteration   1: 939,393 ns/op
+Iteration   2: 936,686 ns/op
+Iteration   3: 995,551 ns/op
+Iteration   4: 892,479 ns/op
+Iteration   5: 925,752 ns/op
+
+# Run progress: 27,78% complete, ETA 00:02:18
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 1318,831 ns/op
+# Warmup Iteration   2: 1156,617 ns/op
+# Warmup Iteration   3: 1066,838 ns/op
+# Warmup Iteration   4: 1069,680 ns/op
+# Warmup Iteration   5: 1039,087 ns/op
+Iteration   1: 1017,564 ns/op
+Iteration   2: 1138,626 ns/op
+Iteration   3: 1066,147 ns/op
+Iteration   4: 1057,957 ns/op
+Iteration   5: 1124,326 ns/op
+
+
+Result "benchmarks.HtmlEscapeBenchmark.escape":
+  1009,448 ±(99.9%) 130,054 ns/op [Average]
+  (min, avg, max) = (892,479, 1009,448, 1138,626), stdev = 86,023
+  CI (99.9%): [879,394, 1139,502] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.HtmlEscapeBenchmark.escapeCandidato
+# Parameters: (tipo = NOME)
+
+# Run progress: 33,33% complete, ETA 00:02:07
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 56,683 ns/op
+# Warmup Iteration   2: 50,329 ns/op
+# Warmup Iteration   3: 47,688 ns/op
+# Warmup Iteration   4: 47,847 ns/op
+# Warmup Iteration   5: 49,132 ns/op
+Iteration   1: 49,624 ns/op
+Iteration   2: 48,114 ns/op
+Iteration   3: 48,903 ns/op
+Iteration   4: 49,466 ns/op
+Iteration   5: 49,400 ns/op
+
+# Run progress: 38,89% complete, ETA 00:01:56
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 54,261 ns/op
+# Warmup Iteration   2: 53,212 ns/op
+# Warmup Iteration   3: 53,580 ns/op
+# Warmup Iteration   4: 49,577 ns/op
+# Warmup Iteration   5: 51,002 ns/op
+Iteration   1: 55,932 ns/op
+Iteration   2: 49,258 ns/op
+Iteration   3: 49,226 ns/op
+Iteration   4: 49,405 ns/op
+Iteration   5: 49,759 ns/op
+
+
+Result "benchmarks.HtmlEscapeBenchmark.escapeCandidato":
+  49,909 ±(99.9%) 3,274 ns/op [Average]
+  (min, avg, max) = (48,114, 49,909, 55,932), stdev = 2,166
+  CI (99.9%): [46,634, 53,183] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.HtmlEscapeBenchmark.escapeCandidato
+# Parameters: (tipo = DESCRIZIONE)
+
+# Run progress: 44,44% complete, ETA 00:01:45
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 697,967 ns/op
+# Warmup Iteration   2: 573,380 ns/op
+# Warmup Iteration   3: 524,631 ns/op
+# Warmup Iteration   4: 532,000 ns/op
+# Warmup Iteration   5: 631,551 ns/op
+Iteration   1: 531,202 ns/op
+Iteration   2: 605,256 ns/op
+Iteration   3: 536,705 ns/op
+Iteration   4: 535,248 ns/op
+Iteration   5: 570,861 ns/op
+
+# Run progress: 50,00% complete, ETA 00:01:35
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 539,855 ns/op
+# Warmup Iteration   2: 526,179 ns/op
+# Warmup Iteration   3: 533,662 ns/op
+# Warmup Iteration   4: 530,943 ns/op
+# Warmup Iteration   5: 548,895 ns/op
+Iteration   1: 528,828 ns/op
+Iteration   2: 532,515 ns/op
+Iteration   3: 537,793 ns/op
+Iteration   4: 528,786 ns/op
+Iteration   5: 565,034 ns/op
+
+
+Result "benchmarks.HtmlEscapeBenchmark.escapeCandidato":
+  547,223 ±(99.9%) 38,175 ns/op [Average]
+  (min, avg, max) = (528,786, 547,223, 605,256), stdev = 25,250
+  CI (99.9%): [509,048, 585,397] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.HtmlEscapeBenchmark.escapeCandidato
+# Parameters: (tipo = RECENSIONE)
+
+# Run progress: 55,56% complete, ETA 00:01:24
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 1224,202 ns/op
+# Warmup Iteration   2: 1126,003 ns/op
+# Warmup Iteration   3: 1122,979 ns/op
+# Warmup Iteration   4: 1150,463 ns/op
+# Warmup Iteration   5: 1112,009 ns/op
+Iteration   1: 1098,847 ns/op
+Iteration   2: 1104,260 ns/op
+Iteration   3: 1118,811 ns/op
+Iteration   4: 1211,591 ns/op
+Iteration   5: 1107,856 ns/op
+
+# Run progress: 61,11% complete, ETA 00:01:14
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 1183,953 ns/op
+# Warmup Iteration   2: 1122,418 ns/op
+# Warmup Iteration   3: 1111,438 ns/op
+# Warmup Iteration   4: 1189,879 ns/op
+# Warmup Iteration   5: 1107,066 ns/op
+Iteration   1: 1108,048 ns/op
+Iteration   2: 1119,800 ns/op
+Iteration   3: 1117,795 ns/op
+Iteration   4: 1161,251 ns/op
+Iteration   5: 1116,023 ns/op
+
+
+Result "benchmarks.HtmlEscapeBenchmark.escapeCandidato":
+  1126,428 ±(99.9%) 52,093 ns/op [Average]
+  (min, avg, max) = (1098,847, 1126,428, 1211,591), stdev = 34,456
+  CI (99.9%): [1074,336, 1178,521] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.HtmlEscapeBenchmark.escapeCandidato2
+# Parameters: (tipo = NOME)
+
+# Run progress: 66,67% complete, ETA 00:01:03
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 28,342 ns/op
+# Warmup Iteration   2: 26,331 ns/op
+# Warmup Iteration   3: 27,308 ns/op
+# Warmup Iteration   4: 26,862 ns/op
+# Warmup Iteration   5: 26,929 ns/op
+Iteration   1: 26,647 ns/op
+Iteration   2: 26,627 ns/op
+Iteration   3: 26,868 ns/op
+Iteration   4: 28,433 ns/op
+Iteration   5: 26,914 ns/op
+
+# Run progress: 72,22% complete, ETA 00:00:52
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 27,242 ns/op
+# Warmup Iteration   2: 27,203 ns/op
+# Warmup Iteration   3: 27,101 ns/op
+# Warmup Iteration   4: 27,579 ns/op
+# Warmup Iteration   5: 26,653 ns/op
+Iteration   1: 26,862 ns/op
+Iteration   2: 26,977 ns/op
+Iteration   3: 27,336 ns/op
+Iteration   4: 26,808 ns/op
+Iteration   5: 26,572 ns/op
+
+
+Result "benchmarks.HtmlEscapeBenchmark.escapeCandidato2":
+  27,004 ±(99.9%) 0,828 ns/op [Average]
+  (min, avg, max) = (26,572, 27,004, 28,433), stdev = 0,547
+  CI (99.9%): [26,177, 27,832] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.HtmlEscapeBenchmark.escapeCandidato2
+# Parameters: (tipo = DESCRIZIONE)
+
+# Run progress: 77,78% complete, ETA 00:00:42
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 67,000 ns/op
+# Warmup Iteration   2: 66,185 ns/op
+# Warmup Iteration   3: 73,564 ns/op
+# Warmup Iteration   4: 74,150 ns/op
+# Warmup Iteration   5: 73,059 ns/op
+Iteration   1: 77,011 ns/op
+Iteration   2: 76,444 ns/op
+Iteration   3: 73,689 ns/op
+Iteration   4: 72,106 ns/op
+Iteration   5: 72,539 ns/op
+
+# Run progress: 83,33% complete, ETA 00:00:31
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 65,888 ns/op
+# Warmup Iteration   2: 70,292 ns/op
+# Warmup Iteration   3: 73,204 ns/op
+# Warmup Iteration   4: 81,326 ns/op
+# Warmup Iteration   5: 73,063 ns/op
+Iteration   1: 73,661 ns/op
+Iteration   2: 71,822 ns/op
+Iteration   3: 73,521 ns/op
+Iteration   4: 72,840 ns/op
+Iteration   5: 71,383 ns/op
+
+
+Result "benchmarks.HtmlEscapeBenchmark.escapeCandidato2":
+  73,502 ±(99.9%) 2,835 ns/op [Average]
+  (min, avg, max) = (71,383, 73,502, 77,011), stdev = 1,875
+  CI (99.9%): [70,666, 76,337] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.HtmlEscapeBenchmark.escapeCandidato2
+# Parameters: (tipo = RECENSIONE)
+
+# Run progress: 88,89% complete, ETA 00:00:21
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 1165,558 ns/op
+# Warmup Iteration   2: 1039,700 ns/op
+# Warmup Iteration   3: 955,076 ns/op
+# Warmup Iteration   4: 931,227 ns/op
+# Warmup Iteration   5: 927,061 ns/op
+Iteration   1: 942,982 ns/op
+Iteration   2: 1005,741 ns/op
+Iteration   3: 1068,526 ns/op
+Iteration   4: 975,239 ns/op
+Iteration   5: 945,614 ns/op
+
+# Run progress: 94,44% complete, ETA 00:00:10
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 1250,461 ns/op
+# Warmup Iteration   2: 1101,797 ns/op
+# Warmup Iteration   3: 925,334 ns/op
+# Warmup Iteration   4: 921,808 ns/op
+# Warmup Iteration   5: 916,280 ns/op
+Iteration   1: 932,694 ns/op
+Iteration   2: 908,747 ns/op
+Iteration   3: 985,984 ns/op
+Iteration   4: 899,679 ns/op
+Iteration   5: 913,335 ns/op
+
+
+Result "benchmarks.HtmlEscapeBenchmark.escapeCandidato2":
+  957,854 ±(99.9%) 78,747 ns/op [Average]
+  (min, avg, max) = (899,679, 957,854, 1068,526), stdev = 52,086
+  CI (99.9%): [879,107, 1036,601] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:03:09
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark                                  (tipo)  Mode  Cnt     Score     Error  Units
+HtmlEscapeBenchmark.escape                   NOME  avgt   10    87,567 ±   6,723  ns/op
+HtmlEscapeBenchmark.escape            DESCRIZIONE  avgt   10  1288,518 ± 260,494  ns/op
+HtmlEscapeBenchmark.escape             RECENSIONE  avgt   10  1009,448 ± 130,054  ns/op
+HtmlEscapeBenchmark.escapeCandidato          NOME  avgt   10    49,909 ±   3,274  ns/op
+HtmlEscapeBenchmark.escapeCandidato   DESCRIZIONE  avgt   10   547,223 ±  38,175  ns/op
+HtmlEscapeBenchmark.escapeCandidato    RECENSIONE  avgt   10  1126,428 ±  52,093  ns/op
+HtmlEscapeBenchmark.escapeCandidato2         NOME  avgt   10    27,004 ±   0,828  ns/op
+HtmlEscapeBenchmark.escapeCandidato2  DESCRIZIONE  avgt   10    73,502 ±   2,835  ns/op
+HtmlEscapeBenchmark.escapeCandidato2   RECENSIONE  avgt   10   957,854 ±  78,747  ns/op
+
+Benchmark result is saved to risultati-jmh/03-escape-candidati.json

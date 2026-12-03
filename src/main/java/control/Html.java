@@ -10,13 +10,28 @@ public final class Html {
 	private Html() {
 	}
 
-	/** Sostituisce {@code & < > " '} con le entità HTML corrispondenti; {@code null} diventa la stringa vuota. */
+	private static final char[] SPECIALI = {'&', '<', '>', '"', '\''};
+
+	/**
+	 * Sostituisce {@code & < > " '} con le entità HTML corrispondenti; {@code null} diventa la stringa vuota.
+	 *
+	 * Il testo senza caratteri speciali, il caso più comune, è restituito così com'è, senza copie; negli altri
+	 * casi la parte che precede il primo carattere speciale è copiata in blocco. Scelta e misure con JMH sono in
+	 * benchmarking.md (Lab 6).
+	 */
 	public static String escape(String testo) {
 		if (testo == null) {
 			return "";
 		}
-		StringBuilder risultato = new StringBuilder(testo.length());
-		for (char c : testo.toCharArray()) {
+		int primo = primoDaSostituire(testo);
+		if (primo < 0) {
+			return testo;
+		}
+		char[] caratteri = testo.toCharArray();
+		StringBuilder risultato = new StringBuilder(caratteri.length + 32);
+		risultato.append(caratteri, 0, primo);
+		for (int i = primo; i < caratteri.length; i++) {
+			char c = caratteri[i];
 			switch (c) {
 				case '&': risultato.append("&amp;"); break;
 				case '<': risultato.append("&lt;"); break;
@@ -27,5 +42,17 @@ public final class Html {
 			}
 		}
 		return risultato.toString();
+	}
+
+	/** Posizione del primo carattere speciale, -1 se non ce ne sono. indexOf usa istruzioni vettoriali della JVM. */
+	private static int primoDaSostituire(String testo) {
+		int primo = -1;
+		for (char speciale : SPECIALI) {
+			int i = testo.indexOf(speciale);
+			if (i >= 0 && (primo < 0 || i < primo)) {
+				primo = i;
+			}
+		}
+		return primo;
 	}
 }
