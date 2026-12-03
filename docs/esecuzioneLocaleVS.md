@@ -1,7 +1,7 @@
 # Esecuzione in locale da VS Code
 
 Guida per lo sviluppo in locale su Windows, senza Docker: debug con F5, riavvii rapidi e database
-MariaDB portabile. Per l'avvio con Docker vedere il [README](README.md).
+MariaDB portabile. Per l'avvio con Docker vedere il [README](../README.md).
 
 ## Avvio da VS Code su Windows
 

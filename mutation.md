@@ -36,11 +36,11 @@ Dei 383 casi, PIT esegue i 238 dei package `Model` e `admin`: **336 mutanti**, *
 
 I mutanti sono scesi da 575 (80%) a 543 (84%) togliendo la variabile `rs` mai usata da `CartModel`, a 497
 (87%) con try-with-resources in `CartModel`, poi a 326 (95%) con try-with-resources negli altri DAO, dopo
-i difetti trovati dai test sulla chiusura fallita ([metriche.md](metriche.md)). PIT non muta il codice di
+i difetti trovati dai test sulla chiusura fallita ([metriche.md](docs/metriche.md)). PIT non muta il codice di
 chiusura generato dal compilatore: sono spariti i 48 mutanti senza copertura dei `finally` annidati.
 Sono saliti a 330 (96%) con le correzioni emerse ricostruendo le specifiche: `UserModel` legge la data di
 nascita e `modificaSconto` restituisce l'esito al posto di un `if` vuoto. Poi a 336 (96%) con le correzioni
-emerse dal confronto tra codice, schema, pagine e test ([design.md](design.md)): `confermaOrdine` controlla
+emerse dal confronto tra codice, schema, pagine e test ([design.md](docs/design.md)): `confermaOrdine` controlla
 la giacenza e restituisce l'id del nuovo carrello, `inserisciProdotto` scrive unità e sottocategoria e legge
 l'id generato, la ricerca applica l'escape JSON ai nomi. In `ProductModel` i mutanti sono invece scesi da
 75 a 71, perché `doRetrieveAll` usa la stessa lettura dei prodotti delle pagine per categoria.

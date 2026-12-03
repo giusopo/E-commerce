@@ -79,4 +79,4 @@ mancante, sono provati dai test 34d e 34e.
    servlet testate potrebbero entrare nel perimetro; servirebbe però escludere per nome `StarControl` e
    `GetPicturesControl` invece dei package `control` e `GestioneIMG`.
 4. **Servlet non testate.** `StarControl` e `GetPicturesControl`, verificate solo con l'applicazione
-   avviata ([pianoTest.md](pianoTest.md)), e le pagine per categoria di `ProductControl`.
+   avviata ([pianoTest.md](docs/pianoTest.md)), e le pagine per categoria di `ProductControl`.

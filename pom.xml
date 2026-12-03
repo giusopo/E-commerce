@@ -163,7 +163,7 @@
                             <goal>check</goal>
                         </goals>
                         <configuration>
-                            <!-- Le soglie valgono solo per il codice coperto dal piano dei test (pianoTest.md):
+                            <!-- Le soglie valgono solo per il codice coperto dal piano dei test (docs/pianoTest.md):
                                  servlet, bean con soli getter/setter e launcher locale restano nel report
                                  ma non nel controllo. -->
                             <excludes>

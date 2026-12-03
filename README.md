@@ -27,9 +27,9 @@ pagina della run una tabella dei risultati.
 ```
 
 Strategia, principi FIRST, difetti trovati e limiti sono descritti in [testing.md](testing.md).
-L'elenco dei singoli test è in [pianoTest.md](pianoTest.md).
+L'elenco dei singoli test è in [pianoTest.md](docs/pianoTest.md).
 Il design ricostruito dal codice, con le regole del sistema, la loro fonte e i test che le verificano, è in
-[design.md](design.md).
+[design.md](docs/design.md).
 
 La configurazione OpenJML e i risultati ESC e RAC del Lab 5 sono in
 [verification.md](verification.md); la verifica si riesegue in locale con `scripts/Invoke-OpenJml.ps1` o dal
@@ -52,7 +52,7 @@ workflow *Mutation Testing* nella scheda *Actions* (vedi [CICD.md](CICD.md)), op
 
 - [coverage.md](coverage.md): configurazione di JaCoCo e Codecov, perimetro misurato, analisi e piano di miglioramento.
 - [mutation.md](mutation.md): configurazione di PIT, analisi dei mutanti sopravvissuti e piano di miglioramento.
-- [metriche.md](metriche.md): andamento di copertura e mutation score nelle varie fasi del lavoro.
+- [metriche.md](docs/metriche.md): andamento di copertura e mutation score nelle varie fasi del lavoro.
 
 ## Avvio con Docker
 
@@ -73,7 +73,7 @@ in [Docker.md](Docker.md).
 
 Per lo sviluppo quotidiano, con debug (F5) e riavvii rapidi, il progetto si può avviare anche senza Docker,
 con un database MariaDB portabile. Avvio, credenziali locali, comandi PowerShell, uso di un database
-esistente e risoluzione dei problemi sono descritti in [esecuzioneLocaleVS.md](esecuzioneLocaleVS.md).
+esistente e risoluzione dei problemi sono descritti in [esecuzioneLocaleVS.md](docs/esecuzioneLocaleVS.md).
 
 ## Struttura
 
@@ -90,7 +90,7 @@ esistente e risoluzione dei problemi sono descritti in [esecuzioneLocaleVS.md](e
 - `src/jmh/java`: microbenchmark JMH (Lab 6); risultati in `risultati-jmh/`, AMBER in `libs/`.
 - `pom.xml`, `mvnw`, `mvnw.cmd`: build e dipendenze riproducibili.
 
-Architettura, dati, stato della sessione e contratti dei componenti sono descritti in [design.md](design.md).
+Architettura, dati, stato della sessione e contratti dei componenti sono descritti in [design.md](docs/design.md).
 
 Il progetto usa `javax.servlet` e richiede **Tomcat 9**. Il launcher include Tomcat 9.0.123.
 Il driver MySQL è gestito da Maven.
