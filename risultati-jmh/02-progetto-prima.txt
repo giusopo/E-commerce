@@ -1,0 +1,1238 @@
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: Model.Bean.CartBeanTest_JU5Benchmark.benchmark_addProduct_prodottoNuovo_vieneAggiuntoAllaLista
+
+# Run progress: 0,00% complete, ETA 00:08:20
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 5085,295 us/op
+# Warmup Iteration   2: 3636,133 us/op
+# Warmup Iteration   3: 3400,388 us/op
+# Warmup Iteration   4: 2410,905 us/op
+# Warmup Iteration   5: 2106,871 us/op
+Iteration   1: 1975,947 us/op
+Iteration   2: 1893,920 us/op
+Iteration   3: 1694,854 us/op
+Iteration   4: 1502,458 us/op
+Iteration   5: 1425,560 us/op
+
+# Run progress: 2,00% complete, ETA 00:09:13
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 5122,644 us/op
+# Warmup Iteration   2: 3619,701 us/op
+# Warmup Iteration   3: 3044,866 us/op
+# Warmup Iteration   4: 2793,057 us/op
+# Warmup Iteration   5: 2296,420 us/op
+Iteration   1: 2156,889 us/op
+Iteration   2: 2016,410 us/op
+Iteration   3: 1559,165 us/op
+Iteration   4: 1865,950 us/op
+Iteration   5: 1793,539 us/op
+
+
+Result "Model.Bean.CartBeanTest_JU5Benchmark.benchmark_addProduct_prodottoNuovo_vieneAggiuntoAllaLista":
+  1788,469 ±(99.9%) 361,597 us/op [Average]
+  (min, avg, max) = (1425,560, 1788,469, 2156,889), stdev = 239,174
+  CI (99.9%): [1426,873, 2150,066] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: Model.Bean.CartBeanTest_JU5Benchmark.benchmark_decrementa_quantitaUno_prodottoRimosso
+
+# Run progress: 4,00% complete, ETA 00:09:00
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 4915,525 us/op
+# Warmup Iteration   2: 2899,377 us/op
+# Warmup Iteration   3: 2842,847 us/op
+# Warmup Iteration   4: 2403,129 us/op
+# Warmup Iteration   5: 1953,557 us/op
+Iteration   1: 1963,697 us/op
+Iteration   2: 1633,471 us/op
+Iteration   3: 1807,697 us/op
+Iteration   4: 1622,484 us/op
+Iteration   5: 1430,701 us/op
+
+# Run progress: 6,00% complete, ETA 00:08:46
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 5159,793 us/op
+# Warmup Iteration   2: 2980,313 us/op
+# Warmup Iteration   3: 2625,711 us/op
+# Warmup Iteration   4: 2190,859 us/op
+# Warmup Iteration   5: 2007,686 us/op
+Iteration   1: 1802,474 us/op
+Iteration   2: 1762,971 us/op
+Iteration   3: 1587,445 us/op
+Iteration   4: 1668,369 us/op
+Iteration   5: 1553,334 us/op
+
+
+Result "Model.Bean.CartBeanTest_JU5Benchmark.benchmark_decrementa_quantitaUno_prodottoRimosso":
+  1683,264 ±(99.9%) 231,455 us/op [Average]
+  (min, avg, max) = (1430,701, 1683,264, 1963,697), stdev = 153,093
+  CI (99.9%): [1451,809, 1914,719] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: Model.Bean.CartBeanTest_JU5Benchmark.benchmark_deleteProduct_stessoIdPrezzoDiverso_prodottoRimosso
+
+# Run progress: 8,00% complete, ETA 00:08:33
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 4816,693 us/op
+# Warmup Iteration   2: 3176,416 us/op
+# Warmup Iteration   3: 3129,570 us/op
+# Warmup Iteration   4: 4561,998 us/op
+# Warmup Iteration   5: 4237,809 us/op
+Iteration   1: 3568,439 us/op
+Iteration   2: 2247,734 us/op
+Iteration   3: 1964,789 us/op
+Iteration   4: 1999,568 us/op
+Iteration   5: 2130,874 us/op
+
+# Run progress: 10,00% complete, ETA 00:08:21
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 6570,157 us/op
+# Warmup Iteration   2: 3956,655 us/op
+# Warmup Iteration   3: 3817,409 us/op
+# Warmup Iteration   4: 3485,530 us/op
+# Warmup Iteration   5: 2383,072 us/op
+Iteration   1: 2051,683 us/op
+Iteration   2: 2007,389 us/op
+Iteration   3: 2068,006 us/op
+Iteration   4: 1923,363 us/op
+Iteration   5: 1884,202 us/op
+
+
+Result "Model.Bean.CartBeanTest_JU5Benchmark.benchmark_deleteProduct_stessoIdPrezzoDiverso_prodottoRimosso":
+  2184,605 ±(99.9%) 751,816 us/op [Average]
+  (min, avg, max) = (1884,202, 2184,605, 3568,439), stdev = 497,280
+  CI (99.9%): [1432,789, 2936,421] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: Model.Bean.CartBeanTest_JU5Benchmark.benchmark_incrementa_prodottoIdentico_quantitaDaUnoADue
+
+# Run progress: 12,00% complete, ETA 00:08:11
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 5513,695 us/op
+# Warmup Iteration   2: 4243,588 us/op
+# Warmup Iteration   3: 3410,302 us/op
+# Warmup Iteration   4: 3221,037 us/op
+# Warmup Iteration   5: 2269,364 us/op
+Iteration   1: 2009,724 us/op
+Iteration   2: 2195,624 us/op
+Iteration   3: 2032,590 us/op
+Iteration   4: 1737,440 us/op
+Iteration   5: 1542,092 us/op
+
+# Run progress: 14,00% complete, ETA 00:08:00
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 6495,957 us/op
+# Warmup Iteration   2: 4317,836 us/op
+# Warmup Iteration   3: 3569,426 us/op
+# Warmup Iteration   4: 3575,140 us/op
+# Warmup Iteration   5: 3200,966 us/op
+Iteration   1: 3607,458 us/op
+Iteration   2: 2806,827 us/op
+Iteration   3: 2580,829 us/op
+Iteration   4: 2371,029 us/op
+Iteration   5: 2179,366 us/op
+
+
+Result "Model.Bean.CartBeanTest_JU5Benchmark.benchmark_incrementa_prodottoIdentico_quantitaDaUnoADue":
+  2306,298 ±(99.9%) 890,435 us/op [Average]
+  (min, avg, max) = (1542,092, 2306,298, 3607,458), stdev = 588,968
+  CI (99.9%): [1415,863, 3196,733] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.CartBeanBenchmark.aggiungiERimuovi
+# Parameters: (prodotti = 1)
+
+# Run progress: 16,00% complete, ETA 00:07:49
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 131,810 ns/op
+# Warmup Iteration   2: 116,609 ns/op
+# Warmup Iteration   3: 112,142 ns/op
+# Warmup Iteration   4: 92,971 ns/op
+# Warmup Iteration   5: 87,835 ns/op
+Iteration   1: 84,101 ns/op
+Iteration   2: 85,699 ns/op
+Iteration   3: 86,847 ns/op
+Iteration   4: 84,221 ns/op
+Iteration   5: 96,802 ns/op
+
+# Run progress: 18,00% complete, ETA 00:07:35
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 115,075 ns/op
+# Warmup Iteration   2: 100,001 ns/op
+# Warmup Iteration   3: 92,605 ns/op
+# Warmup Iteration   4: 97,319 ns/op
+# Warmup Iteration   5: 92,650 ns/op
+Iteration   1: 96,844 ns/op
+Iteration   2: 91,722 ns/op
+Iteration   3: 89,421 ns/op
+Iteration   4: 94,377 ns/op
+Iteration   5: 91,477 ns/op
+
+
+Result "benchmarks.CartBeanBenchmark.aggiungiERimuovi":
+  90,151 ±(99.9%) 7,375 ns/op [Average]
+  (min, avg, max) = (84,101, 90,151, 96,844), stdev = 4,878
+  CI (99.9%): [82,776, 97,526] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.CartBeanBenchmark.aggiungiERimuovi
+# Parameters: (prodotti = 10)
+
+# Run progress: 20,00% complete, ETA 00:07:22
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 114,136 ns/op
+# Warmup Iteration   2: 94,057 ns/op
+# Warmup Iteration   3: 89,300 ns/op
+# Warmup Iteration   4: 95,030 ns/op
+# Warmup Iteration   5: 103,720 ns/op
+Iteration   1: 98,922 ns/op
+Iteration   2: 102,463 ns/op
+Iteration   3: 100,637 ns/op
+Iteration   4: 99,909 ns/op
+Iteration   5: 104,512 ns/op
+
+# Run progress: 22,00% complete, ETA 00:07:09
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 105,957 ns/op
+# Warmup Iteration   2: 106,807 ns/op
+# Warmup Iteration   3: 104,142 ns/op
+# Warmup Iteration   4: 106,757 ns/op
+# Warmup Iteration   5: 105,701 ns/op
+Iteration   1: 104,970 ns/op
+Iteration   2: 105,894 ns/op
+Iteration   3: 99,904 ns/op
+Iteration   4: 109,262 ns/op
+Iteration   5: 110,693 ns/op
+
+
+Result "benchmarks.CartBeanBenchmark.aggiungiERimuovi":
+  103,717 ±(99.9%) 6,160 ns/op [Average]
+  (min, avg, max) = (98,922, 103,717, 110,693), stdev = 4,075
+  CI (99.9%): [97,556, 109,877] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.CartBeanBenchmark.aggiungiERimuovi
+# Parameters: (prodotti = 50)
+
+# Run progress: 24,00% complete, ETA 00:06:56
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 141,749 ns/op
+# Warmup Iteration   2: 141,820 ns/op
+# Warmup Iteration   3: 138,743 ns/op
+# Warmup Iteration   4: 139,139 ns/op
+# Warmup Iteration   5: 119,260 ns/op
+Iteration   1: 115,909 ns/op
+Iteration   2: 128,658 ns/op
+Iteration   3: 128,277 ns/op
+Iteration   4: 142,459 ns/op
+Iteration   5: 122,764 ns/op
+
+# Run progress: 26,00% complete, ETA 00:06:44
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 143,721 ns/op
+# Warmup Iteration   2: 139,702 ns/op
+# Warmup Iteration   3: 144,264 ns/op
+# Warmup Iteration   4: 120,275 ns/op
+# Warmup Iteration   5: 118,357 ns/op
+Iteration   1: 123,178 ns/op
+Iteration   2: 131,057 ns/op
+Iteration   3: 131,017 ns/op
+Iteration   4: 117,302 ns/op
+Iteration   5: 113,832 ns/op
+
+
+Result "benchmarks.CartBeanBenchmark.aggiungiERimuovi":
+  125,445 ±(99.9%) 13,091 ns/op [Average]
+  (min, avg, max) = (113,832, 125,445, 142,459), stdev = 8,659
+  CI (99.9%): [112,354, 138,536] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.CartBeanBenchmark.aggiungiERimuoviSenzaStampa
+# Parameters: (prodotti = 1)
+
+# Run progress: 28,00% complete, ETA 00:06:32
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 9,243 ns/op
+# Warmup Iteration   2: 9,194 ns/op
+# Warmup Iteration   3: 9,255 ns/op
+# Warmup Iteration   4: 7,732 ns/op
+# Warmup Iteration   5: 7,737 ns/op
+Iteration   1: 8,650 ns/op
+Iteration   2: 9,575 ns/op
+Iteration   3: 10,374 ns/op
+Iteration   4: 8,302 ns/op
+Iteration   5: 8,331 ns/op
+
+# Run progress: 30,00% complete, ETA 00:06:20
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 9,805 ns/op
+# Warmup Iteration   2: 8,832 ns/op
+# Warmup Iteration   3: 8,050 ns/op
+# Warmup Iteration   4: 7,738 ns/op
+# Warmup Iteration   5: 7,718 ns/op
+Iteration   1: 7,442 ns/op
+Iteration   2: 7,532 ns/op
+Iteration   3: 8,946 ns/op
+Iteration   4: 8,030 ns/op
+Iteration   5: 7,759 ns/op
+
+
+Result "benchmarks.CartBeanBenchmark.aggiungiERimuoviSenzaStampa":
+  8,494 ±(99.9%) 1,406 ns/op [Average]
+  (min, avg, max) = (7,442, 8,494, 10,374), stdev = 0,930
+  CI (99.9%): [7,088, 9,900] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.CartBeanBenchmark.aggiungiERimuoviSenzaStampa
+# Parameters: (prodotti = 10)
+
+# Run progress: 32,00% complete, ETA 00:06:09
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 18,828 ns/op
+# Warmup Iteration   2: 19,477 ns/op
+# Warmup Iteration   3: 17,564 ns/op
+# Warmup Iteration   4: 17,616 ns/op
+# Warmup Iteration   5: 17,556 ns/op
+Iteration   1: 21,962 ns/op
+Iteration   2: 21,787 ns/op
+Iteration   3: 19,865 ns/op
+Iteration   4: 16,505 ns/op
+Iteration   5: 15,876 ns/op
+
+# Run progress: 34,00% complete, ETA 00:05:57
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 21,200 ns/op
+# Warmup Iteration   2: 20,237 ns/op
+# Warmup Iteration   3: 15,820 ns/op
+# Warmup Iteration   4: 16,075 ns/op
+# Warmup Iteration   5: 20,083 ns/op
+Iteration   1: 17,501 ns/op
+Iteration   2: 17,904 ns/op
+Iteration   3: 16,588 ns/op
+Iteration   4: 16,795 ns/op
+Iteration   5: 17,216 ns/op
+
+
+Result "benchmarks.CartBeanBenchmark.aggiungiERimuoviSenzaStampa":
+  18,200 ±(99.9%) 3,350 ns/op [Average]
+  (min, avg, max) = (15,876, 18,200, 21,962), stdev = 2,216
+  CI (99.9%): [14,850, 21,550] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.CartBeanBenchmark.aggiungiERimuoviSenzaStampa
+# Parameters: (prodotti = 50)
+
+# Run progress: 36,00% complete, ETA 00:05:46
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 48,157 ns/op
+# Warmup Iteration   2: 49,217 ns/op
+# Warmup Iteration   3: 46,821 ns/op
+# Warmup Iteration   4: 46,829 ns/op
+# Warmup Iteration   5: 44,868 ns/op
+Iteration   1: 53,239 ns/op
+Iteration   2: 54,554 ns/op
+Iteration   3: 58,578 ns/op
+Iteration   4: 54,647 ns/op
+Iteration   5: 49,861 ns/op
+
+# Run progress: 38,00% complete, ETA 00:05:34
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 61,703 ns/op
+# Warmup Iteration   2: 61,907 ns/op
+# Warmup Iteration   3: 52,558 ns/op
+# Warmup Iteration   4: 46,935 ns/op
+# Warmup Iteration   5: 48,870 ns/op
+Iteration   1: 51,692 ns/op
+Iteration   2: 43,578 ns/op
+Iteration   3: 46,748 ns/op
+Iteration   4: 50,084 ns/op
+Iteration   5: 44,636 ns/op
+
+
+Result "benchmarks.CartBeanBenchmark.aggiungiERimuoviSenzaStampa":
+  50,762 ±(99.9%) 7,199 ns/op [Average]
+  (min, avg, max) = (43,578, 50,762, 58,578), stdev = 4,762
+  CI (99.9%): [43,562, 57,961] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.CartBeanBenchmark.contiene
+# Parameters: (prodotti = 1)
+
+# Run progress: 40,00% complete, ETA 00:05:23
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 2,500 ns/op
+# Warmup Iteration   2: 2,518 ns/op
+# Warmup Iteration   3: 2,030 ns/op
+# Warmup Iteration   4: 2,036 ns/op
+# Warmup Iteration   5: 2,209 ns/op
+Iteration   1: 2,278 ns/op
+Iteration   2: 2,159 ns/op
+Iteration   3: 2,088 ns/op
+Iteration   4: 2,190 ns/op
+Iteration   5: 2,241 ns/op
+
+# Run progress: 42,00% complete, ETA 00:05:12
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 2,244 ns/op
+# Warmup Iteration   2: 2,036 ns/op
+# Warmup Iteration   3: 2,030 ns/op
+# Warmup Iteration   4: 2,082 ns/op
+# Warmup Iteration   5: 2,215 ns/op
+Iteration   1: 2,352 ns/op
+Iteration   2: 2,085 ns/op
+Iteration   3: 2,194 ns/op
+Iteration   4: 2,287 ns/op
+Iteration   5: 2,325 ns/op
+
+
+Result "benchmarks.CartBeanBenchmark.contiene":
+  2,220 ±(99.9%) 0,141 ns/op [Average]
+  (min, avg, max) = (2,085, 2,220, 2,352), stdev = 0,093
+  CI (99.9%): [2,079, 2,360] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.CartBeanBenchmark.contiene
+# Parameters: (prodotti = 10)
+
+# Run progress: 44,00% complete, ETA 00:05:01
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 11,710 ns/op
+# Warmup Iteration   2: 13,280 ns/op
+# Warmup Iteration   3: 11,272 ns/op
+# Warmup Iteration   4: 11,082 ns/op
+# Warmup Iteration   5: 12,091 ns/op
+Iteration   1: 11,085 ns/op
+Iteration   2: 13,282 ns/op
+Iteration   3: 11,685 ns/op
+Iteration   4: 13,394 ns/op
+Iteration   5: 12,783 ns/op
+
+# Run progress: 46,00% complete, ETA 00:04:50
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 11,116 ns/op
+# Warmup Iteration   2: 12,469 ns/op
+# Warmup Iteration   3: 11,323 ns/op
+# Warmup Iteration   4: 12,437 ns/op
+# Warmup Iteration   5: 12,229 ns/op
+Iteration   1: 10,914 ns/op
+Iteration   2: 11,795 ns/op
+Iteration   3: 11,808 ns/op
+Iteration   4: 11,845 ns/op
+Iteration   5: 13,248 ns/op
+
+
+Result "benchmarks.CartBeanBenchmark.contiene":
+  12,184 ±(99.9%) 1,393 ns/op [Average]
+  (min, avg, max) = (10,914, 12,184, 13,394), stdev = 0,921
+  CI (99.9%): [10,791, 13,577] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.CartBeanBenchmark.contiene
+# Parameters: (prodotti = 50)
+
+# Run progress: 48,00% complete, ETA 00:04:39
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 43,913 ns/op
+# Warmup Iteration   2: 42,163 ns/op
+# Warmup Iteration   3: 43,250 ns/op
+# Warmup Iteration   4: 43,670 ns/op
+# Warmup Iteration   5: 45,922 ns/op
+Iteration   1: 42,144 ns/op
+Iteration   2: 39,782 ns/op
+Iteration   3: 45,627 ns/op
+Iteration   4: 45,880 ns/op
+Iteration   5: 43,897 ns/op
+
+# Run progress: 50,00% complete, ETA 00:04:28
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 39,934 ns/op
+# Warmup Iteration   2: 40,223 ns/op
+# Warmup Iteration   3: 43,099 ns/op
+# Warmup Iteration   4: 44,603 ns/op
+# Warmup Iteration   5: 42,520 ns/op
+Iteration   1: 40,880 ns/op
+Iteration   2: 38,839 ns/op
+Iteration   3: 41,611 ns/op
+Iteration   4: 43,611 ns/op
+Iteration   5: 40,651 ns/op
+
+
+Result "benchmarks.CartBeanBenchmark.contiene":
+  42,292 ±(99.9%) 3,624 ns/op [Average]
+  (min, avg, max) = (38,839, 42,292, 45,880), stdev = 2,397
+  CI (99.9%): [38,668, 45,916] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.CartBeanBenchmark.getQuantitaOrdinata
+# Parameters: (prodotti = 1)
+
+# Run progress: 52,00% complete, ETA 00:04:17
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 2,442 ns/op
+# Warmup Iteration   2: 2,594 ns/op
+# Warmup Iteration   3: 2,433 ns/op
+# Warmup Iteration   4: 2,476 ns/op
+# Warmup Iteration   5: 2,376 ns/op
+Iteration   1: 2,397 ns/op
+Iteration   2: 2,735 ns/op
+Iteration   3: 2,412 ns/op
+Iteration   4: 2,458 ns/op
+Iteration   5: 2,495 ns/op
+
+# Run progress: 54,00% complete, ETA 00:04:06
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 2,389 ns/op
+# Warmup Iteration   2: 2,501 ns/op
+# Warmup Iteration   3: 2,565 ns/op
+# Warmup Iteration   4: 2,462 ns/op
+# Warmup Iteration   5: 2,639 ns/op
+Iteration   1: 2,702 ns/op
+Iteration   2: 2,559 ns/op
+Iteration   3: 2,754 ns/op
+Iteration   4: 2,923 ns/op
+Iteration   5: 2,649 ns/op
+
+
+Result "benchmarks.CartBeanBenchmark.getQuantitaOrdinata":
+  2,608 ±(99.9%) 0,261 ns/op [Average]
+  (min, avg, max) = (2,397, 2,608, 2,923), stdev = 0,172
+  CI (99.9%): [2,348, 2,869] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.CartBeanBenchmark.getQuantitaOrdinata
+# Parameters: (prodotti = 10)
+
+# Run progress: 56,00% complete, ETA 00:03:55
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 11,471 ns/op
+# Warmup Iteration   2: 9,881 ns/op
+# Warmup Iteration   3: 9,615 ns/op
+# Warmup Iteration   4: 9,634 ns/op
+# Warmup Iteration   5: 9,558 ns/op
+Iteration   1: 9,653 ns/op
+Iteration   2: 10,501 ns/op
+Iteration   3: 9,986 ns/op
+Iteration   4: 10,613 ns/op
+Iteration   5: 10,185 ns/op
+
+# Run progress: 58,00% complete, ETA 00:03:44
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 12,491 ns/op
+# Warmup Iteration   2: 10,276 ns/op
+# Warmup Iteration   3: 10,024 ns/op
+# Warmup Iteration   4: 12,622 ns/op
+# Warmup Iteration   5: 9,345 ns/op
+Iteration   1: 10,360 ns/op
+Iteration   2: 9,638 ns/op
+Iteration   3: 10,329 ns/op
+Iteration   4: 10,369 ns/op
+Iteration   5: 9,627 ns/op
+
+
+Result "benchmarks.CartBeanBenchmark.getQuantitaOrdinata":
+  10,126 ±(99.9%) 0,567 ns/op [Average]
+  (min, avg, max) = (9,627, 10,126, 10,613), stdev = 0,375
+  CI (99.9%): [9,559, 10,693] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.CartBeanBenchmark.getQuantitaOrdinata
+# Parameters: (prodotti = 50)
+
+# Run progress: 60,00% complete, ETA 00:03:34
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 42,468 ns/op
+# Warmup Iteration   2: 35,022 ns/op
+# Warmup Iteration   3: 30,056 ns/op
+# Warmup Iteration   4: 28,922 ns/op
+# Warmup Iteration   5: 29,860 ns/op
+Iteration   1: 29,841 ns/op
+Iteration   2: 31,998 ns/op
+Iteration   3: 30,362 ns/op
+Iteration   4: 31,614 ns/op
+Iteration   5: 29,057 ns/op
+
+# Run progress: 62,00% complete, ETA 00:03:23
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 40,947 ns/op
+# Warmup Iteration   2: 30,645 ns/op
+# Warmup Iteration   3: 29,388 ns/op
+# Warmup Iteration   4: 28,238 ns/op
+# Warmup Iteration   5: 31,376 ns/op
+Iteration   1: 31,827 ns/op
+Iteration   2: 29,671 ns/op
+Iteration   3: 29,125 ns/op
+Iteration   4: 29,725 ns/op
+Iteration   5: 29,484 ns/op
+
+
+Result "benchmarks.CartBeanBenchmark.getQuantitaOrdinata":
+  30,270 ±(99.9%) 1,707 ns/op [Average]
+  (min, avg, max) = (29,057, 30,270, 31,998), stdev = 1,129
+  CI (99.9%): [28,564, 31,977] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.CartBeanBenchmark.incrementaEDecrementa
+# Parameters: (prodotti = 1)
+
+# Run progress: 64,00% complete, ETA 00:03:12
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 2,809 ns/op
+# Warmup Iteration   2: 2,891 ns/op
+# Warmup Iteration   3: 3,025 ns/op
+# Warmup Iteration   4: 2,888 ns/op
+# Warmup Iteration   5: 2,808 ns/op
+Iteration   1: 2,772 ns/op
+Iteration   2: 2,883 ns/op
+Iteration   3: 2,814 ns/op
+Iteration   4: 2,880 ns/op
+Iteration   5: 2,808 ns/op
+
+# Run progress: 66,00% complete, ETA 00:03:01
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 2,842 ns/op
+# Warmup Iteration   2: 2,848 ns/op
+# Warmup Iteration   3: 2,893 ns/op
+# Warmup Iteration   4: 2,833 ns/op
+# Warmup Iteration   5: 2,962 ns/op
+Iteration   1: 2,953 ns/op
+Iteration   2: 3,150 ns/op
+Iteration   3: 2,868 ns/op
+Iteration   4: 2,900 ns/op
+Iteration   5: 2,784 ns/op
+
+
+Result "benchmarks.CartBeanBenchmark.incrementaEDecrementa":
+  2,881 ±(99.9%) 0,167 ns/op [Average]
+  (min, avg, max) = (2,772, 2,881, 3,150), stdev = 0,110
+  CI (99.9%): [2,715, 3,048] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.CartBeanBenchmark.incrementaEDecrementa
+# Parameters: (prodotti = 10)
+
+# Run progress: 68,00% complete, ETA 00:02:50
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 17,353 ns/op
+# Warmup Iteration   2: 16,519 ns/op
+# Warmup Iteration   3: 18,811 ns/op
+# Warmup Iteration   4: 18,719 ns/op
+# Warmup Iteration   5: 21,422 ns/op
+Iteration   1: 22,497 ns/op
+Iteration   2: 18,252 ns/op
+Iteration   3: 19,946 ns/op
+Iteration   4: 19,961 ns/op
+Iteration   5: 20,739 ns/op
+
+# Run progress: 70,00% complete, ETA 00:02:40
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 18,876 ns/op
+# Warmup Iteration   2: 21,624 ns/op
+# Warmup Iteration   3: 22,575 ns/op
+# Warmup Iteration   4: 23,888 ns/op
+# Warmup Iteration   5: 22,257 ns/op
+Iteration   1: 24,577 ns/op
+Iteration   2: 20,442 ns/op
+Iteration   3: 21,010 ns/op
+Iteration   4: 20,306 ns/op
+Iteration   5: 21,435 ns/op
+
+
+Result "benchmarks.CartBeanBenchmark.incrementaEDecrementa":
+  20,916 ±(99.9%) 2,558 ns/op [Average]
+  (min, avg, max) = (18,252, 20,916, 24,577), stdev = 1,692
+  CI (99.9%): [18,359, 23,474] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.CartBeanBenchmark.incrementaEDecrementa
+# Parameters: (prodotti = 50)
+
+# Run progress: 72,00% complete, ETA 00:02:29
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 68,009 ns/op
+# Warmup Iteration   2: 68,069 ns/op
+# Warmup Iteration   3: 88,117 ns/op
+# Warmup Iteration   4: 79,188 ns/op
+# Warmup Iteration   5: 81,149 ns/op
+Iteration   1: 80,538 ns/op
+Iteration   2: 78,400 ns/op
+Iteration   3: 81,178 ns/op
+Iteration   4: 82,123 ns/op
+Iteration   5: 89,120 ns/op
+
+# Run progress: 74,00% complete, ETA 00:02:18
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 62,360 ns/op
+# Warmup Iteration   2: 67,704 ns/op
+# Warmup Iteration   3: 94,192 ns/op
+# Warmup Iteration   4: 94,334 ns/op
+# Warmup Iteration   5: 91,225 ns/op
+Iteration   1: 95,819 ns/op
+Iteration   2: 81,140 ns/op
+Iteration   3: 85,477 ns/op
+Iteration   4: 95,836 ns/op
+Iteration   5: 85,274 ns/op
+
+
+Result "benchmarks.CartBeanBenchmark.incrementaEDecrementa":
+  85,490 ±(99.9%) 9,436 ns/op [Average]
+  (min, avg, max) = (78,400, 85,490, 95,836), stdev = 6,241
+  CI (99.9%): [76,054, 94,926] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.HtmlEscapeBenchmark.escape
+# Parameters: (tipo = NOME)
+
+# Run progress: 76,00% complete, ETA 00:02:07
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 98,904 ns/op
+# Warmup Iteration   2: 96,508 ns/op
+# Warmup Iteration   3: 84,451 ns/op
+# Warmup Iteration   4: 81,689 ns/op
+# Warmup Iteration   5: 88,677 ns/op
+Iteration   1: 91,213 ns/op
+Iteration   2: 93,264 ns/op
+Iteration   3: 89,180 ns/op
+Iteration   4: 98,138 ns/op
+Iteration   5: 88,611 ns/op
+
+# Run progress: 78,00% complete, ETA 00:01:57
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 94,235 ns/op
+# Warmup Iteration   2: 96,801 ns/op
+# Warmup Iteration   3: 90,227 ns/op
+# Warmup Iteration   4: 84,892 ns/op
+# Warmup Iteration   5: 86,384 ns/op
+Iteration   1: 84,805 ns/op
+Iteration   2: 88,599 ns/op
+Iteration   3: 86,848 ns/op
+Iteration   4: 88,918 ns/op
+Iteration   5: 84,253 ns/op
+
+
+Result "benchmarks.HtmlEscapeBenchmark.escape":
+  89,383 ±(99.9%) 6,177 ns/op [Average]
+  (min, avg, max) = (84,253, 89,383, 98,138), stdev = 4,086
+  CI (99.9%): [83,206, 95,560] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.HtmlEscapeBenchmark.escape
+# Parameters: (tipo = DESCRIZIONE)
+
+# Run progress: 80,00% complete, ETA 00:01:46
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 1151,734 ns/op
+# Warmup Iteration   2: 1175,244 ns/op
+# Warmup Iteration   3: 1098,550 ns/op
+# Warmup Iteration   4: 1071,245 ns/op
+# Warmup Iteration   5: 1110,670 ns/op
+Iteration   1: 1135,152 ns/op
+Iteration   2: 1166,098 ns/op
+Iteration   3: 1198,920 ns/op
+Iteration   4: 1168,457 ns/op
+Iteration   5: 1173,963 ns/op
+
+# Run progress: 82,00% complete, ETA 00:01:35
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 1275,235 ns/op
+# Warmup Iteration   2: 1175,960 ns/op
+# Warmup Iteration   3: 1096,799 ns/op
+# Warmup Iteration   4: 1164,468 ns/op
+# Warmup Iteration   5: 1125,501 ns/op
+Iteration   1: 1076,060 ns/op
+Iteration   2: 1143,752 ns/op
+Iteration   3: 1096,162 ns/op
+Iteration   4: 1107,626 ns/op
+Iteration   5: 1192,404 ns/op
+
+
+Result "benchmarks.HtmlEscapeBenchmark.escape":
+  1145,859 ±(99.9%) 62,973 ns/op [Average]
+  (min, avg, max) = (1076,060, 1145,859, 1198,920), stdev = 41,653
+  CI (99.9%): [1082,886, 1208,832] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.HtmlEscapeBenchmark.escape
+# Parameters: (tipo = RECENSIONE)
+
+# Run progress: 84,00% complete, ETA 00:01:25
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 950,484 ns/op
+# Warmup Iteration   2: 958,617 ns/op
+# Warmup Iteration   3: 929,693 ns/op
+# Warmup Iteration   4: 999,792 ns/op
+# Warmup Iteration   5: 958,836 ns/op
+Iteration   1: 835,556 ns/op
+Iteration   2: 949,869 ns/op
+Iteration   3: 897,440 ns/op
+Iteration   4: 936,609 ns/op
+Iteration   5: 857,051 ns/op
+
+# Run progress: 86,00% complete, ETA 00:01:14
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 1052,430 ns/op
+# Warmup Iteration   2: 910,913 ns/op
+# Warmup Iteration   3: 1028,125 ns/op
+# Warmup Iteration   4: 1005,311 ns/op
+# Warmup Iteration   5: 1011,309 ns/op
+Iteration   1: 905,974 ns/op
+Iteration   2: 986,169 ns/op
+Iteration   3: 936,154 ns/op
+Iteration   4: 871,192 ns/op
+Iteration   5: 894,705 ns/op
+
+
+Result "benchmarks.HtmlEscapeBenchmark.escape":
+  907,072 ±(99.9%) 69,387 ns/op [Average]
+  (min, avg, max) = (835,556, 907,072, 986,169), stdev = 45,895
+  CI (99.9%): [837,685, 976,458] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.HtmlEscapeBenchmark.escapeCandidato
+# Parameters: (tipo = NOME)
+
+# Run progress: 88,00% complete, ETA 00:01:03
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 52,690 ns/op
+# Warmup Iteration   2: 47,892 ns/op
+# Warmup Iteration   3: 55,342 ns/op
+# Warmup Iteration   4: 56,195 ns/op
+# Warmup Iteration   5: 51,088 ns/op
+Iteration   1: 47,256 ns/op
+Iteration   2: 48,705 ns/op
+Iteration   3: 48,396 ns/op
+Iteration   4: 47,302 ns/op
+Iteration   5: 48,564 ns/op
+
+# Run progress: 90,00% complete, ETA 00:00:53
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 52,751 ns/op
+# Warmup Iteration   2: 51,306 ns/op
+# Warmup Iteration   3: 50,911 ns/op
+# Warmup Iteration   4: 46,613 ns/op
+# Warmup Iteration   5: 49,235 ns/op
+Iteration   1: 51,928 ns/op
+Iteration   2: 54,678 ns/op
+Iteration   3: 51,412 ns/op
+Iteration   4: 45,840 ns/op
+Iteration   5: 80,177 ns/op
+
+
+Result "benchmarks.HtmlEscapeBenchmark.escapeCandidato":
+  52,426 ±(99.9%) 15,267 ns/op [Average]
+  (min, avg, max) = (45,840, 52,426, 80,177), stdev = 10,098
+  CI (99.9%): [37,158, 67,693] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.HtmlEscapeBenchmark.escapeCandidato
+# Parameters: (tipo = DESCRIZIONE)
+
+# Run progress: 92,00% complete, ETA 00:00:42
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 609,448 ns/op
+# Warmup Iteration   2: 557,279 ns/op
+# Warmup Iteration   3: 539,100 ns/op
+# Warmup Iteration   4: 545,761 ns/op
+# Warmup Iteration   5: 576,735 ns/op
+Iteration   1: 532,931 ns/op
+Iteration   2: 548,878 ns/op
+Iteration   3: 547,120 ns/op
+Iteration   4: 548,235 ns/op
+Iteration   5: 524,325 ns/op
+
+# Run progress: 94,00% complete, ETA 00:00:31
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 582,509 ns/op
+# Warmup Iteration   2: 598,849 ns/op
+# Warmup Iteration   3: 633,619 ns/op
+# Warmup Iteration   4: 575,401 ns/op
+# Warmup Iteration   5: 573,704 ns/op
+Iteration   1: 542,808 ns/op
+Iteration   2: 528,368 ns/op
+Iteration   3: 515,749 ns/op
+Iteration   4: 554,107 ns/op
+Iteration   5: 579,778 ns/op
+
+
+Result "benchmarks.HtmlEscapeBenchmark.escapeCandidato":
+  542,230 ±(99.9%) 27,399 ns/op [Average]
+  (min, avg, max) = (515,749, 542,230, 579,778), stdev = 18,123
+  CI (99.9%): [514,831, 569,629] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.HtmlEscapeBenchmark.escapeCandidato
+# Parameters: (tipo = RECENSIONE)
+
+# Run progress: 96,00% complete, ETA 00:00:21
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 1309,376 ns/op
+# Warmup Iteration   2: 13450,924 ns/op
+# Warmup Iteration   3: 15909,760 ns/op
+# Warmup Iteration   4: 3383,245 ns/op
+# Warmup Iteration   5: 1028,586 ns/op
+Iteration   1: 1242,620 ns/op
+Iteration   2: 1096,326 ns/op
+Iteration   3: 1056,262 ns/op
+Iteration   4: 1190,543 ns/op
+Iteration   5: 1020,897 ns/op
+
+# Run progress: 98,00% complete, ETA 00:00:10
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 1114,738 ns/op
+# Warmup Iteration   2: 980,593 ns/op
+# Warmup Iteration   3: 1231,335 ns/op
+# Warmup Iteration   4: 1131,622 ns/op
+# Warmup Iteration   5: 1139,722 ns/op
+Iteration   1: 1018,864 ns/op
+Iteration   2: 1152,208 ns/op
+Iteration   3: 1226,281 ns/op
+Iteration   4: 1209,582 ns/op
+Iteration   5: 1175,672 ns/op
+
+
+Result "benchmarks.HtmlEscapeBenchmark.escapeCandidato":
+  1138,925 ±(99.9%) 128,048 ns/op [Average]
+  (min, avg, max) = (1018,864, 1138,925, 1242,620), stdev = 84,696
+  CI (99.9%): [1010,877, 1266,973] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:08:52
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark                                                                                           (prodotti)       (tipo)  Mode  Cnt     Score     Error  Units
+Model.Bean.CartBeanTest_JU5Benchmark.benchmark_addProduct_prodottoNuovo_vieneAggiuntoAllaLista             N/A          N/A  avgt   10  1788,469 ± 361,597  us/op
+Model.Bean.CartBeanTest_JU5Benchmark.benchmark_decrementa_quantitaUno_prodottoRimosso                      N/A          N/A  avgt   10  1683,264 ± 231,455  us/op
+Model.Bean.CartBeanTest_JU5Benchmark.benchmark_deleteProduct_stessoIdPrezzoDiverso_prodottoRimosso         N/A          N/A  avgt   10  2184,605 ± 751,816  us/op
+Model.Bean.CartBeanTest_JU5Benchmark.benchmark_incrementa_prodottoIdentico_quantitaDaUnoADue               N/A          N/A  avgt   10  2306,298 ± 890,435  us/op
+benchmarks.CartBeanBenchmark.aggiungiERimuovi                                                                1          N/A  avgt   10    90,151 ±   7,375  ns/op
+benchmarks.CartBeanBenchmark.aggiungiERimuovi                                                               10          N/A  avgt   10   103,717 ±   6,160  ns/op
+benchmarks.CartBeanBenchmark.aggiungiERimuovi                                                               50          N/A  avgt   10   125,445 ±  13,091  ns/op
+benchmarks.CartBeanBenchmark.aggiungiERimuoviSenzaStampa                                                     1          N/A  avgt   10     8,494 ±   1,406  ns/op
+benchmarks.CartBeanBenchmark.aggiungiERimuoviSenzaStampa                                                    10          N/A  avgt   10    18,200 ±   3,350  ns/op
+benchmarks.CartBeanBenchmark.aggiungiERimuoviSenzaStampa                                                    50          N/A  avgt   10    50,762 ±   7,199  ns/op
+benchmarks.CartBeanBenchmark.contiene                                                                        1          N/A  avgt   10     2,220 ±   0,141  ns/op
+benchmarks.CartBeanBenchmark.contiene                                                                       10          N/A  avgt   10    12,184 ±   1,393  ns/op
+benchmarks.CartBeanBenchmark.contiene                                                                       50          N/A  avgt   10    42,292 ±   3,624  ns/op
+benchmarks.CartBeanBenchmark.getQuantitaOrdinata                                                             1          N/A  avgt   10     2,608 ±   0,261  ns/op
+benchmarks.CartBeanBenchmark.getQuantitaOrdinata                                                            10          N/A  avgt   10    10,126 ±   0,567  ns/op
+benchmarks.CartBeanBenchmark.getQuantitaOrdinata                                                            50          N/A  avgt   10    30,270 ±   1,707  ns/op
+benchmarks.CartBeanBenchmark.incrementaEDecrementa                                                           1          N/A  avgt   10     2,881 ±   0,167  ns/op
+benchmarks.CartBeanBenchmark.incrementaEDecrementa                                                          10          N/A  avgt   10    20,916 ±   2,558  ns/op
+benchmarks.CartBeanBenchmark.incrementaEDecrementa                                                          50          N/A  avgt   10    85,490 ±   9,436  ns/op
+benchmarks.HtmlEscapeBenchmark.escape                                                                      N/A         NOME  avgt   10    89,383 ±   6,177  ns/op
+benchmarks.HtmlEscapeBenchmark.escape                                                                      N/A  DESCRIZIONE  avgt   10  1145,859 ±  62,973  ns/op
+benchmarks.HtmlEscapeBenchmark.escape                                                                      N/A   RECENSIONE  avgt   10   907,072 ±  69,387  ns/op
+benchmarks.HtmlEscapeBenchmark.escapeCandidato                                                             N/A         NOME  avgt   10    52,426 ±  15,267  ns/op
+benchmarks.HtmlEscapeBenchmark.escapeCandidato                                                             N/A  DESCRIZIONE  avgt   10   542,230 ±  27,399  ns/op
+benchmarks.HtmlEscapeBenchmark.escapeCandidato                                                             N/A   RECENSIONE  avgt   10  1138,925 ± 128,048  ns/op
+
+Benchmark result is saved to risultati-jmh/02-progetto-prima.json
