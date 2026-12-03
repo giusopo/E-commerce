@@ -1,0 +1,123 @@
+[
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "Model.Bean.CartBeanTest_JU5Benchmark.benchmark_addProduct_prodottoNuovo_vieneAggiuntoAllaLista",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 2,
+        "jvm" : "C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.13.10002-hotspot\\bin\\java.exe",
+        "jvmArgs" : [
+        ],
+        "jdkVersion" : "21.0.13.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "21.0.13.1+2-LTS",
+        "warmupIterations" : 5,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "primaryMetric" : {
+            "score" : 3805.5597299170195,
+            "scoreError" : 650.1422446662394,
+            "scoreConfidence" : [
+                3155.41748525078,
+                4455.701974583259
+            ],
+            "scorePercentiles" : {
+                "0.0" : 3320.950653594771,
+                "50.0" : 3689.4718680963415,
+                "90.0" : 4781.771106719368,
+                "95.0" : 4868.982125603865,
+                "99.0" : 4868.982125603865,
+                "99.9" : 4868.982125603865,
+                "99.99" : 4868.982125603865,
+                "99.999" : 4868.982125603865,
+                "99.9999" : 4868.982125603865,
+                "100.0" : 4868.982125603865
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    4868.982125603865,
+                    3966.74765625,
+                    3750.423880597015,
+                    3628.5198555956677,
+                    3522.2840830449827
+                ],
+                [
+                    3996.8719367588933,
+                    3869.2625954198475,
+                    3600.0604982206405,
+                    3531.494014084507,
+                    3320.950653594771
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "benchmarks.HtmlEscapeBenchmark.escape",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 2,
+        "jvm" : "C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.13.10002-hotspot\\bin\\java.exe",
+        "jvmArgs" : [
+        ],
+        "jdkVersion" : "21.0.13.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "21.0.13.1+2-LTS",
+        "warmupIterations" : 5,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "tipo" : "DESCRIZIONE"
+        },
+        "primaryMetric" : {
+            "score" : 201.65658062470519,
+            "scoreError" : 10.748909548659114,
+            "scoreConfidence" : [
+                190.90767107604609,
+                212.40549017336429
+            ],
+            "scorePercentiles" : {
+                "0.0" : 193.04550905547111,
+                "50.0" : 202.83556026647244,
+                "90.0" : 213.2232442960382,
+                "95.0" : 213.5311875052277,
+                "99.0" : 213.5311875052277,
+                "99.9" : 213.5311875052277,
+                "99.99" : 213.5311875052277,
+                "99.999" : 213.5311875052277,
+                "99.9999" : 213.5311875052277,
+                "100.0" : 213.5311875052277
+            },
+            "scoreUnit" : "ns/op",
+            "rawData" : [
+                [
+                    195.87993398705143,
+                    202.10991943725327,
+                    195.48604368873535,
+                    193.31719486820714,
+                    193.04550905547111
+                ],
+                [
+                    210.45175541333253,
+                    204.1602763818124,
+                    203.56120109569162,
+                    205.02278481426956,
+                    213.5311875052277
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    }
+]
+
+
