@@ -35,6 +35,15 @@ La configurazione OpenJML e i risultati ESC e RAC del Lab 5 sono in
 [verification.md](verification.md); la verifica si riesegue in locale con `scripts/Invoke-OpenJml.ps1` o dal
 workflow *OpenJML Verification* (vedi [CICD.md](CICD.md)).
 
+I microbenchmark JMH del Lab 6, con JU2JMH e il warm-up dinamico di AMBER, sono descritti in
+[benchmarking.md](benchmarking.md): metodi misurati e perché, configurazione, risultati e miglioramenti di
+prestazioni. Si eseguono con il profilo Maven `jmh`:
+
+```powershell
+./mvnw -Pjmh clean package -DskipTests
+java -jar target/jmh/benchmarks.jar HtmlEscapeBenchmark
+```
+
 ### Copertura e mutation testing
 
 JaCoCo misura la copertura a ogni push: la pipeline la invia a Codecov e fallisce se le soglie non sono
@@ -78,6 +87,7 @@ esistente e risoluzione dei problemi sono descritti in [esecuzioneLocaleVS.md](d
   con lo schema precedente.
 - `src/main/java/dev/LocalServer.java`: launcher Tomcat per sviluppo e debug, escluso dal WAR.
 - `.vscode/`: configurazioni F5, task di build e gestione del database.
+- `src/jmh/java`: microbenchmark JMH (Lab 6); risultati in `risultati-jmh/`, AMBER in `libs/`.
 - `pom.xml`, `mvnw`, `mvnw.cmd`: build e dipendenze riproducibili.
 
 Architettura, dati, stato della sessione e contratti dei componenti sono descritti in [design.md](docs/design.md).

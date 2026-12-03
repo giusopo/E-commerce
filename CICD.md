@@ -3,6 +3,7 @@
 La pipeline è definita in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) ed eseguita da GitHub Actions.
 Il mutation testing ha un workflow a parte, avviato a mano: vedi [Mutation testing](#mutation-testing-a-comando).
 Lo stesso vale per la verifica delle specifiche JML del Lab 5: vedi [Verifica JML](#verifica-jml-a-comando).
+I microbenchmark JMH del Lab 6 girano una volta a settimana o a mano: vedi [Microbenchmark](#microbenchmark-settimanali-e-a-comando).
 Il compito è verificare automaticamente che ogni modifica al codice superi i test, offrendo un livello di verifica ulteriore prima che il programma arrivi al deploy.
 ## Quando parte
 
@@ -88,6 +89,25 @@ locale, [`scripts/Invoke-OpenJml.ps1`](scripts/Invoke-OpenJml.ps1), con la distr
   `openjml-results`.
 
 Un runner più lento può mandare in timeout qualche metodo in più rispetto all'esecuzione in locale.
+
+## Microbenchmark settimanali e a comando
+
+I microbenchmark JMH del Lab 6 sono descritti in [benchmarking.md](benchmarking.md). Il workflow
+[`.github/workflows/benchmarks.yml`](.github/workflows/benchmarks.yml) parte ogni domenica alle 00:00 UTC e a
+mano da *Actions* → *Microbenchmarks* → *Run workflow*, dove si scelgono i benchmark (espressione regolare) e il
+modello di AMBER per il warm-up dinamico (`oscnn`, `fcn`, `rocket` oppure `none` per il warm-up fisso).
+I runner sono macchine condivise e i tempi variano tra una run e l'altra: il workflow serve a notare regressioni
+grandi, i confronti fini si fanno in locale.
+
+- **Install AMBER**: installa `libs/jmh-core-1.37-all.jar` nel repository Maven locale come
+  `jmh-core:1.37-extended`.
+- **Build benchmarks jar**: crea `target/jmh/benchmarks.jar` con il profilo Maven `jmh`.
+- **Start jpt_service**: costruisce dal repository di AMBER, a un commit fissato, l'immagine Docker del servizio
+  con i modelli e la avvia sulla porta 5001 con [`scripts/jpt_service_avvio.py`](scripts/jpt_service_avvio.py),
+  che corregge tre difetti dell'avvio originale; saltato con `none`.
+- **Run benchmarks** e **Benchmark summary**: esegue JMH e scrive la tabella dei risultati nella pagina della
+  run.
+- **Upload benchmark results**: carica l'output e i risultati JSON come artefatto `benchmark-results`.
 
 ## Riproducibilità della build
 

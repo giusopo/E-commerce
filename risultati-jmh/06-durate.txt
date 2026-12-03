@@ -1,0 +1,9 @@
+inizio 16:31:45
+batteria: stato 1 (1 = in scarica, 2 = alimentatore), carica 28%
+esempio-oscnn exit=0 durata=38s
+fisso exit=0 durata=47s
+oscnn exit=0 durata=66s
+fcn exit=0 durata=85s
+rocket exit=0 durata=68s
+fine 16:36:50
+batteria: stato 1 (1 = in scarica, 2 = alimentatore), carica 24%

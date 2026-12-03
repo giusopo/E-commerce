@@ -6,10 +6,12 @@
     <groupId>it.beautyblind</groupId>
     <artifactId>beautyblind</artifactId>
     <version>1.0-SNAPSHOT</version>
-    <packaging>war</packaging>
+    <!-- war per l'applicazione; il profilo jmh (Lab 6) lo cambia in jar per creare il jar eseguibile dei benchmark. -->
+    <packaging>${packaging.type}</packaging>
     <name>BeautyBlind</name>
 
     <properties>
+        <packaging.type>war</packaging.type>
         <maven.compiler.release>11</maven.compiler.release>
         <!-- JUnit 6 richiede almeno Java 17: solo i test sono compilati per Java 21, come la CI. -->
         <maven.compiler.testRelease>21</maven.compiler.testRelease>
@@ -31,6 +33,15 @@
         <test.esclusi>rac</test.esclusi>
         <pit.mutationThreshold>80</pit.mutationThreshold>
         <pit.coverageThreshold>80</pit.coverageThreshold>
+
+        <!-- Lab 6 - JMH: versioni fissate, mai LATEST. Usate solo dal profilo jmh.
+             jmh-core è AMBER (JMH 1.37 con @DynamicHalt), non pubblicato su Maven Central: si installa una volta
+             nel repository locale da libs/ con
+               ./mvnw install:install-file -Dfile=libs/jmh-core-1.37-all.jar -DgroupId=org.openjdk.jmh
+                      -DartifactId=jmh-core -Dversion=1.37-extended -Dpackaging=jar
+             Il generatore (jmh-generator-annprocess) resta quello ufficiale 1.37. -->
+        <jmh.version>1.37</jmh.version>
+        <jmh.core.version>1.37-extended</jmh.core.version>
     </properties>
 
     <dependencies>
@@ -275,6 +286,163 @@
                             </additionalClasspathElements>
                             <enableAssertions>true</enableAssertions>
                         </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <!-- Lab 6 - Microbenchmark con JMH. Crea il jar eseguibile dei benchmark:
+               ./mvnw -Pjmh clean package -DskipTests
+               java -jar target/jmh/benchmarks.jar
+             Il progetto è un war: il profilo passa a jar (lo shade plugin lavora sul jar del progetto) e
+             compila in target/jmh, così classi e pacchetto dell'applicazione in target/ non cambiano.
+             I benchmark sono in src/jmh/java. -->
+        <profile>
+            <id>jmh</id>
+            <properties>
+                <packaging.type>jar</packaging.type>
+                <!-- JUnit 6, usato dai benchmark generati da JU2JMH, richiede almeno Java 17. -->
+                <maven.compiler.release>21</maven.compiler.release>
+            </properties>
+            <dependencies>
+                <dependency>
+                    <groupId>org.openjdk.jmh</groupId>
+                    <artifactId>jmh-core</artifactId>
+                    <version>${jmh.core.version}</version>
+                </dependency>
+                <dependency>
+                    <groupId>org.openjdk.jmh</groupId>
+                    <artifactId>jmh-generator-annprocess</artifactId>
+                    <version>${jmh.version}</version>
+                    <scope>provided</scope>
+                </dependency>
+                <!-- I benchmark generati da JU2JMH (modalità runner) eseguono i test con il Launcher di
+                     JUnit: JUnit serve anche a runtime, quindi qui ha scope compile ed entra nel jar. -->
+                <dependency>
+                    <groupId>org.junit.jupiter</groupId>
+                    <artifactId>junit-jupiter</artifactId>
+                    <version>${junit.version}</version>
+                    <scope>compile</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.junit.platform</groupId>
+                    <artifactId>junit-platform-launcher</artifactId>
+                    <version>${junit.version}</version>
+                    <scope>compile</scope>
+                </dependency>
+            </dependencies>
+            <build>
+                <directory>${project.basedir}/target/jmh</directory>
+                <finalName>benchmarks</finalName>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <version>3.6.0</version>
+                        <executions>
+                            <execution>
+                                <id>sorgenti-jmh</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>add-source</goal>
+                                </goals>
+                                <configuration>
+                                    <sources>
+                                        <source>src/jmh/java</source>
+                                    </sources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <!-- Registra il generatore di JMH, che trasforma i metodi @Benchmark nel codice che li
+                         esegue e misura. Il generatore usa il jmh-core di AMBER al posto di quello ufficiale
+                         che porterebbe con sé: con quello ufficiale scrive META-INF/BenchmarkList senza i
+                         campi di @DynamicHalt e il runtime di AMBER non riesce a leggerlo
+                         ("unexpected tag"). -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-compiler-plugin</artifactId>
+                        <configuration>
+                            <annotationProcessorPaths>
+                                <path>
+                                    <groupId>org.openjdk.jmh</groupId>
+                                    <artifactId>jmh-core</artifactId>
+                                    <version>${jmh.core.version}</version>
+                                </path>
+                                <path>
+                                    <groupId>org.openjdk.jmh</groupId>
+                                    <artifactId>jmh-generator-annprocess</artifactId>
+                                    <version>${jmh.version}</version>
+                                    <exclusions>
+                                        <exclusion>
+                                            <groupId>org.openjdk.jmh</groupId>
+                                            <artifactId>jmh-core</artifactId>
+                                        </exclusion>
+                                    </exclusions>
+                                </path>
+                            </annotationProcessorPaths>
+                        </configuration>
+                    </plugin>
+                    <!-- Copia le classi di test tra quelle del jar: i benchmark di JU2JMH le caricano per nome. -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-resources-plugin</artifactId>
+                        <version>3.3.1</version>
+                        <executions>
+                            <execution>
+                                <id>classi-di-test-nel-jar</id>
+                                <phase>process-test-classes</phase>
+                                <goals>
+                                    <goal>copy-resources</goal>
+                                </goals>
+                                <configuration>
+                                    <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+                                    <resources>
+                                        <resource>
+                                            <directory>${project.build.testOutputDirectory}</directory>
+                                        </resource>
+                                    </resources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <!-- Jar eseguibile con tutte le dipendenze; il main è quello di JMH. -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-shade-plugin</artifactId>
+                        <version>3.4.1</version>
+                        <executions>
+                            <execution>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>shade</goal>
+                                </goals>
+                                <configuration>
+                                    <createDependencyReducedPom>true</createDependencyReducedPom>
+                                    <dependencyReducedPomLocation>${project.build.directory}/dependency-reduced-pom.xml</dependencyReducedPomLocation>
+                                    <transformers>
+                                        <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                            <mainClass>org.openjdk.jmh.Main</mainClass>
+                                        </transformer>
+                                        <!-- Unisce i file META-INF/services: senza, il Launcher di JUnit
+                                             potrebbe non trovare il motore Jupiter. -->
+                                        <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                                    </transformers>
+                                    <filters>
+                                        <filter>
+                                            <artifact>*:*</artifact>
+                                            <excludes>
+                                                <exclude>META-INF/*.SF</exclude>
+                                                <exclude>META-INF/*.DSA</exclude>
+                                                <exclude>META-INF/*.RSA</exclude>
+                                                <exclude>module-info.class</exclude>
+                                                <exclude>META-INF/versions/*/module-info.class</exclude>
+                                            </excludes>
+                                        </filter>
+                                    </filters>
+                                </configuration>
+                            </execution>
+                        </executions>
                     </plugin>
                 </plugins>
             </build>

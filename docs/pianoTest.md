@@ -266,7 +266,7 @@ Si testano l'inserimento e la modifica delle recensioni (`doPost`), la scheda de
 
 | # | Test | Descrizione |
 |---|------|-------------|
-| 79 | `escape_caratteriSpeciali_entita` | Test parametrizzato con una classe per carattere speciale: `&`, `<`, `>`, `"` e `'` diventano entità HTML, anche dentro un'entità già scritta (la `&` per prima); il testo senza caratteri speciali non cambia e `null` diventa la stringa vuota. |
+| 79 | `escape_caratteriSpeciali_entita` | Test parametrizzato con una classe per carattere speciale: `&`, `<`, `>`, `"` e `'` diventano entità HTML, anche dentro un'entità già scritta (la `&` per prima); il testo senza caratteri speciali non cambia e `null` diventa la stringa vuota. Un caso con più caratteri speciali diversi (`x > 1 & y < 2`) verifica che l'escape parta dal primo carattere speciale del testo (Lab 6). |
 
 ## 14. `verifica.RacTest` (solo con OpenJML)
 
