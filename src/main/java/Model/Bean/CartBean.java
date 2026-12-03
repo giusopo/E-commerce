@@ -17,13 +17,13 @@ public class CartBean {
     /*@ public normal_behavior
       @   requires p != null && products.size() < Integer.MAX_VALUE;
       @   old Object[] prima = products.toArray();
-      @   assignable products.objectState, System.out.objectState;
+      @   assignable products.objectState;
       @   ensures products.size() == prima.length + 1 && products.get(prima.length) == p;
       @   ensures (\forall int i; 0 <= i && i < prima.length; products.get(i) == prima[i]);
       @*/
+    // Niente stampa di debug su System.out: costava circa dieci volte l'aggiunta stessa (benchmarking.md, Lab 6).
     public void addProduct(ProductBean p) {
         products.add(p);
-        System.out.println("Aggiunto nel carrello");
     }
     
 	/*@ public normal_behavior
