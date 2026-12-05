@@ -61,8 +61,11 @@ if ($Compila -or -not (Test-Path -LiteralPath $jar -PathType Leaf)) {
 $altreOpzioni = @($Opzioni -split '\s+' | Where-Object { $_ })
 Write-Host "== JMH: $Benchmark $Opzioni"
 Write-Host "   inizio $(Get-Date -Format 'HH:mm:ss'); l'output va in risultati-jmh/$Nome.txt"
+# Avvisi su stderr (Mockito, agenti Java) non devono interrompere JMH, nemmeno se l'output è rediretto.
+$ErrorActionPreference = 'Continue'
 & $Java -jar $jar $Benchmark @altreOpzioni -rf json -rff "$base.json" -o "$base.txt"
 $codice = $LASTEXITCODE
+$ErrorActionPreference = 'Stop'
 if (-not (Test-Path -LiteralPath "$base.txt")) {
     throw "JMH terminato con codice $codice senza scrivere risultati: controllare -Benchmark e -Opzioni."
 }

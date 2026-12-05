@@ -68,8 +68,11 @@ foreach ($strategia in $elencoStrategie) {
     if ($strategia -ne 'fisso') { $opzioni = @('-hmodel', $strategia, '-w', '100ms', '-r', '100ms') }
     Write-Host "== ${strategia}: $(Get-Date -Format 'HH:mm:ss')"
     $orologio = [System.Diagnostics.Stopwatch]::StartNew()
+    # Avvisi su stderr (Mockito, agenti Java) non devono interrompere JMH, nemmeno se l'output è rediretto.
+    $ErrorActionPreference = 'Continue'
     & $Java -jar $jar $Benchmark @opzioniParametri @opzioni -rf json -rff "$base.json" -o "$base.txt"
     $codice = $LASTEXITCODE
+    $ErrorActionPreference = 'Stop'
     $orologio.Stop()
     $riga = '{0} exit={1} durata={2:N0}s' -f $strategia, $codice, $orologio.Elapsed.TotalSeconds
     $righe.Add($riga)
