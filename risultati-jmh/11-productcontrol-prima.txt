@@ -1,0 +1,312 @@
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Users\megli\.jdks\jdk-21.0.13.1+2\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.HtmlEscapeBenchmark.escape
+# Parameters: (tipo = RECENSIONE)
+
+# Run progress: 0,00% complete, ETA 00:02:00
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 668,221 ns/op
+# Warmup Iteration   2: 655,993 ns/op
+# Warmup Iteration   3: 577,021 ns/op
+# Warmup Iteration   4: 552,954 ns/op
+# Warmup Iteration   5: 556,426 ns/op
+Iteration   1: 594,007 ns/op
+Iteration   2: 575,835 ns/op
+Iteration   3: 654,754 ns/op
+Iteration   4: 906,005 ns/op
+Iteration   5: 921,251 ns/op
+
+# Run progress: 8,33% complete, ETA 00:01:54
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 707,262 ns/op
+# Warmup Iteration   2: 589,264 ns/op
+# Warmup Iteration   3: 565,054 ns/op
+# Warmup Iteration   4: 550,602 ns/op
+# Warmup Iteration   5: 550,713 ns/op
+Iteration   1: 565,415 ns/op
+Iteration   2: 551,041 ns/op
+Iteration   3: 583,572 ns/op
+Iteration   4: 633,866 ns/op
+Iteration   5: 752,194 ns/op
+
+
+Result "benchmarks.HtmlEscapeBenchmark.escape":
+  673,794 ±(99.9%) 210,322 ns/op [Average]
+  (min, avg, max) = (551,041, 673,794, 921,251), stdev = 139,115
+  CI (99.9%): [463,472, 884,116] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Users\megli\.jdks\jdk-21.0.13.1+2\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.HtmlEscapeBenchmark.escapeOriginale
+# Parameters: (tipo = RECENSIONE)
+
+# Run progress: 16,67% complete, ETA 00:01:44
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 632,205 ns/op
+# Warmup Iteration   2: 617,335 ns/op
+# Warmup Iteration   3: 529,323 ns/op
+# Warmup Iteration   4: 522,645 ns/op
+# Warmup Iteration   5: 534,925 ns/op
+Iteration   1: 509,294 ns/op
+Iteration   2: 503,569 ns/op
+Iteration   3: 507,745 ns/op
+Iteration   4: 504,608 ns/op
+Iteration   5: 545,785 ns/op
+
+# Run progress: 25,00% complete, ETA 00:01:33
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 651,348 ns/op
+# Warmup Iteration   2: 681,362 ns/op
+# Warmup Iteration   3: 548,584 ns/op
+# Warmup Iteration   4: 545,144 ns/op
+# Warmup Iteration   5: 562,295 ns/op
+Iteration   1: 539,683 ns/op
+Iteration   2: 543,620 ns/op
+Iteration   3: 515,082 ns/op
+Iteration   4: 529,460 ns/op
+Iteration   5: 558,467 ns/op
+
+
+Result "benchmarks.HtmlEscapeBenchmark.escapeOriginale":
+  525,731 ±(99.9%) 30,433 ns/op [Average]
+  (min, avg, max) = (503,569, 525,731, 558,467), stdev = 20,130
+  CI (99.9%): [495,298, 556,165] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Users\megli\.jdks\jdk-21.0.13.1+2\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: control.ProductControlBenchmark.read
+# Parameters: (recensioni = 0)
+
+# Run progress: 33,33% complete, ETA 00:01:23
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 358,768 ns/op
+# Warmup Iteration   2: 275,553 ns/op
+# Warmup Iteration   3: 276,778 ns/op
+# Warmup Iteration   4: 272,973 ns/op
+# Warmup Iteration   5: 265,547 ns/op
+Iteration   1: 274,431 ns/op
+Iteration   2: 278,654 ns/op
+Iteration   3: 274,570 ns/op
+Iteration   4: 261,968 ns/op
+Iteration   5: 260,265 ns/op
+
+# Run progress: 41,67% complete, ETA 00:01:12
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 326,013 ns/op
+# Warmup Iteration   2: 263,030 ns/op
+# Warmup Iteration   3: 258,281 ns/op
+# Warmup Iteration   4: 260,320 ns/op
+# Warmup Iteration   5: 268,232 ns/op
+Iteration   1: 264,513 ns/op
+Iteration   2: 270,369 ns/op
+Iteration   3: 257,415 ns/op
+Iteration   4: 272,734 ns/op
+Iteration   5: 265,264 ns/op
+
+
+Result "control.ProductControlBenchmark.read":
+  268,018 ±(99.9%) 10,737 ns/op [Average]
+  (min, avg, max) = (257,415, 268,018, 278,654), stdev = 7,102
+  CI (99.9%): [257,281, 278,755] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Users\megli\.jdks\jdk-21.0.13.1+2\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: control.ProductControlBenchmark.read
+# Parameters: (recensioni = 10)
+
+# Run progress: 50,00% complete, ETA 00:01:02
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 3365,440 ns/op
+# Warmup Iteration   2: 2425,016 ns/op
+# Warmup Iteration   3: 2351,553 ns/op
+# Warmup Iteration   4: 2307,807 ns/op
+# Warmup Iteration   5: 2235,148 ns/op
+Iteration   1: 2249,237 ns/op
+Iteration   2: 2287,262 ns/op
+Iteration   3: 2473,295 ns/op
+Iteration   4: 2508,314 ns/op
+Iteration   5: 2360,633 ns/op
+
+# Run progress: 58,33% complete, ETA 00:00:52
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 3860,990 ns/op
+# Warmup Iteration   2: 2305,722 ns/op
+# Warmup Iteration   3: 2446,491 ns/op
+# Warmup Iteration   4: 2386,974 ns/op
+# Warmup Iteration   5: 2637,370 ns/op
+Iteration   1: 2446,586 ns/op
+Iteration   2: 2401,528 ns/op
+Iteration   3: 2408,103 ns/op
+Iteration   4: 2303,541 ns/op
+Iteration   5: 2340,333 ns/op
+
+
+Result "control.ProductControlBenchmark.read":
+  2377,883 ±(99.9%) 127,794 ns/op [Average]
+  (min, avg, max) = (2249,237, 2377,883, 2508,314), stdev = 84,528
+  CI (99.9%): [2250,089, 2505,677] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Users\megli\.jdks\jdk-21.0.13.1+2\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: control.ProductControlBenchmark.read
+# Parameters: (recensioni = 50)
+
+# Run progress: 66,67% complete, ETA 00:00:41
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 15387,623 ns/op
+# Warmup Iteration   2: 10240,192 ns/op
+# Warmup Iteration   3: 11109,984 ns/op
+# Warmup Iteration   4: 10329,406 ns/op
+# Warmup Iteration   5: 10361,733 ns/op
+Iteration   1: 10516,607 ns/op
+Iteration   2: 10517,665 ns/op
+Iteration   3: 10493,752 ns/op
+Iteration   4: 10300,521 ns/op
+Iteration   5: 10333,397 ns/op
+
+# Run progress: 75,00% complete, ETA 00:00:31
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 15489,779 ns/op
+# Warmup Iteration   2: 10468,140 ns/op
+# Warmup Iteration   3: 10527,414 ns/op
+# Warmup Iteration   4: 10237,438 ns/op
+# Warmup Iteration   5: 10156,438 ns/op
+Iteration   1: 10111,281 ns/op
+Iteration   2: 10242,699 ns/op
+Iteration   3: 10351,212 ns/op
+Iteration   4: 10109,513 ns/op
+Iteration   5: 10261,110 ns/op
+
+
+Result "control.ProductControlBenchmark.read":
+  10323,776 ±(99.9%) 229,073 ns/op [Average]
+  (min, avg, max) = (10109,513, 10323,776, 10517,665), stdev = 151,518
+  CI (99.9%): [10094,703, 10552,848] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Users\megli\.jdks\jdk-21.0.13.1+2\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: control.ProductControlTest_JU5Benchmark.benchmark_read_prodottoEsistente_attributiEForward
+
+# Run progress: 83,33% complete, ETA 00:00:20
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+5995,335 us/op
+# Warmup Iteration   2: 3707,064 us/op
+# Warmup Iteration   3: 2715,283 us/op
+# Warmup Iteration   4: 2500,981 us/op
+# Warmup Iteration   5: 2188,556 us/op
+Iteration   1: 1706,526 us/op
+Iteration   2: 1725,275 us/op
+Iteration   3: 1722,557 us/op
+Iteration   4: 1725,334 us/op
+Iteration   5: 1481,063 us/op
+
+# Run progress: 91,67% complete, ETA 00:00:10
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+6921,511 us/op
+# Warmup Iteration   2: 4236,035 us/op
+# Warmup Iteration   3: 3860,914 us/op
+# Warmup Iteration   4: 2857,514 us/op
+# Warmup Iteration   5: 2248,322 us/op
+Iteration   1: 1873,858 us/op
+Iteration   2: 1591,161 us/op
+Iteration   3: 1730,871 us/op
+Iteration   4: 1662,405 us/op
+Iteration   5: 1603,546 us/op
+
+
+Result "control.ProductControlTest_JU5Benchmark.benchmark_read_prodottoEsistente_attributiEForward":
+  1682,259 ±(99.9%) 159,651 us/op [Average]
+  (min, avg, max) = (1481,063, 1682,259, 1873,858), stdev = 105,599
+  CI (99.9%): [1522,609, 1841,910] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:02:08
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark                                                                                   (recensioni)      (tipo)  Mode  Cnt      Score     Error  Units
+benchmarks.HtmlEscapeBenchmark.escape                                                                N/A  RECENSIONE  avgt   10    673,794 ± 210,322  ns/op
+benchmarks.HtmlEscapeBenchmark.escapeOriginale                                                       N/A  RECENSIONE  avgt   10    525,731 ±  30,433  ns/op
+control.ProductControlBenchmark.read                                                                   0         N/A  avgt   10    268,018 ±  10,737  ns/op
+control.ProductControlBenchmark.read                                                                  10         N/A  avgt   10   2377,883 ± 127,794  ns/op
+control.ProductControlBenchmark.read                                                                  50         N/A  avgt   10  10323,776 ± 229,073  ns/op
+control.ProductControlTest_JU5Benchmark.benchmark_read_prodottoEsistente_attributiEForward           N/A         N/A  avgt   10   1682,259 ± 159,651  us/op
+
+Benchmark result is saved to C:\Users\megli\OneDrive\Desktop\TSW-E-commerce\risultati-jmh\11-productcontrol-prima.json
