@@ -1,0 +1,6 @@
+inizio 2026-12-05 16:10:05 | alimentatore, carica 100%
+fisso exit=0 durata=87s
+oscnn exit=0 durata=128s
+fcn exit=0 durata=120s
+rocket exit=0 durata=128s
+fine 2026-12-05 16:17:48 | alimentatore, carica 100%

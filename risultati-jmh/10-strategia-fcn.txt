@@ -1,0 +1,1069 @@
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Users\megli\.jdks\jdk-21.0.13.1+2\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 100 ms each
+# Measurement: 5 iterations, 100 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: Model.Bean.CartBeanTest_JU5Benchmark.benchmark_addProduct_prodottoNuovo_vieneAggiuntoAllaLista
+
+# Run progress: 0,00% complete, ETA 00:00:08
+# Fork: 1 of 2
+# Warmup Iteration   1: 5523,026 us/op
+# Warmup Iteration   2: 5803,921 us/op
+# Warmup Iteration   3: 3660,465 us/op
+# Warmup Iteration   4: 2794,659 us/op
+# Warmup Iteration   5: 3070,691 us/op
+# Warmup Iteration   6: 3252,745 us/op
+# Warmup Iteration   7: 3185,806 us/op
+# Warmup Iteration   8: 3609,470 us/op
+# Warmup Iteration   9: 2473,313 us/op
+# Warmup Iteration  10: 2333,532 us/op
+# Warmup Iteration  11: 2143,347 us/op
+# Warmup Iteration  12: 2192,016 us/op
+# Warmup Iteration  13: 2036,665 us/op
+# Warmup Iteration  14: 1576,441 us/op
+# Warmup Iteration  15: 1371,110 us/op
+# Warmup Iteration  16: 1724,275 us/op
+# Warmup Iteration  17: 1451,028 us/op
+# Warmup Iteration  18: 1505,086 us/op
+# Warmup Iteration  19: 1571,780 us/op
+# Warmup Iteration  20: 1572,734 us/op
+# Warmup Iteration  21: 1415,203 us/op
+# Warmup Iteration  22: 1444,270 us/op
+# Warmup Iteration  23: 1707,937 us/op
+# Warmup Iteration  24: 1161,412 us/op
+# Warmup Iteration  25: 1262,181 us/op
+# Warmup Iteration  26: 977,886 us/op
+# Warmup Iteration  27: 901,434 us/op
+# Warmup Iteration  28: 1185,394 us/op
+# Warmup Iteration  29: 827,154 us/op
+# Warmup Iteration  30: 888,051 us/op
+# Warmup Iteration  31: 907,191 us/op
+# Warmup Iteration  32: 908,368 us/op
+# Warmup Iteration  33: 937,998 us/op
+# Warmup Iteration  34: 904,454 us/op
+# Warmup Iteration  35: 714,795 us/op
+# Warmup Iteration  36: 741,898 us/op
+# Warmup Iteration  37: 764,863 us/op
+# Warmup Iteration  38: 771,294 us/op
+# Warmup Iteration  39: 788,035 us/op
+# Warmup Iteration  40: 800,734 us/op
+# Warmup Iteration  41: 717,114 us/op
+# Warmup Iteration  42: 629,749 us/op
+# Warmup Iteration  43: 680,724 us/op
+# Warmup Iteration  44: 722,658 us/op
+# Warmup Iteration  45: 1082,293 us/op
+# Warmup Iteration  46: 838,902 us/op
+# Warmup Iteration  47: 846,307 us/op
+# Warmup Iteration  48: 766,035 us/op
+# Warmup Iteration  49: 934,628 us/op
+# Warmup Iteration  50: 724,248 us/op
+# Warmup Iteration  51: 735,163 us/op
+# Warmup Iteration  52: 905,984 us/op
+# Warmup Iteration  53: 696,167 us/op
+# Warmup Iteration  54: 601,094 us/op
+# Warmup Iteration  55: 853,258 us/op
+# Warmup Iteration  56: 550,857 us/op
+# Warmup Iteration  57: 638,695 us/op
+# Warmup Iteration  58: 568,074 us/op
+# Warmup Iteration  59: 463,273 us/op
+# Warmup Iteration  60: 489,594 us/op
+# Warmup Iteration  61: 536,630 us/op
+# Warmup Iteration  62: 697,427 us/op
+# Warmup Iteration  63: 654,522 us/op
+# Warmup Iteration  64: 593,878 us/op
+# Warmup Iteration  65: 501,731 us/op
+# Warmup Iteration  66: 701,015 us/op
+# Warmup Iteration  67: 523,459 us/op
+# Warmup Iteration  68: 482,098 us/op
+# Warmup Iteration  69: 405,904 us/op
+# Warmup Iteration  70: 383,492 us/op
+# Warmup Iteration  71: 519,452 us/op
+# Warmup Iteration  72: 454,890 us/op
+# Warmup Iteration  73: 431,019 us/op
+# Warmup Iteration  74: 401,353 us/op
+# Warmup Iteration  75: 432,955 us/op
+# Warmup Iteration  76: 396,914 us/op
+# Warmup Iteration  77: 376,673 us/op
+# Warmup Iteration  78: 362,908 us/op
+# Warmup Iteration  79: 364,956 us/op
+# Warmup Iteration  80: 345,788 us/op
+# Warmup Iteration  81: 334,531 us/op
+# Warmup Iteration  82: 455,305 us/op
+# Warmup Iteration  83: 593,744 us/op
+# Warmup Iteration  84: 473,158 us/op
+# Warmup Iteration  85: 389,187 us/op
+# Warmup Iteration  86: 368,842 us/op
+# Warmup Iteration  87: 418,352 us/op
+# Warmup Iteration  88: 363,076 us/op
+# Warmup Iteration  89: 405,759 us/op
+# Warmup Iteration  90: 364,057 us/op
+# Warmup Iteration  91: 499,377 us/op
+# Warmup Iteration  92: 394,224 us/op
+# Warmup Iteration  93: 362,448 us/op
+# Warmup Iteration  94: 354,304 us/op
+# Warmup Iteration  95: 343,293 us/op
+# Warmup Iteration  96: 362,505 us/op
+# Warmup Iteration  97: 484,278 us/op
+# Warmup Iteration  98: 656,507 us/op
+# Warmup Iteration  99: 457,989 us/op
+# Warmup Iteration 100: 373,361 us/op
+# Warmup Iteration 101: 378,663 us/op
+# Warmup Iteration 102: 362,541 us/op
+# Warmup Iteration 103: 384,527 us/op
+# Warmup Iteration 104: 334,128 us/op
+# Warmup Iteration 105: 491,992 us/op
+# Warmup Iteration 106: 547,478 us/op
+# Warmup Iteration 107: 416,052 us/op
+# Warmup Iteration 108: 324,963 us/op
+# Warmup Iteration 109: 337,641 us/op
+# Warmup Iteration 110: 323,757 us/op
+# Warmup Iteration 111: 322,725 us/op
+# Warmup Iteration 112: 327,986 us/op
+# Warmup Iteration 113: 290,084 us/op
+# Warmup Iteration 114: 308,108 us/op
+# Warmup Iteration 115: 286,774 us/op
+# Warmup Iteration 116: 284,728 us/op
+# Warmup Iteration 117: 296,877 us/op
+# Warmup Iteration 118: 288,337 us/op
+# Warmup Iteration 119: 290,352 us/op
+# Warmup Iteration 120: 331,745 us/op
+# Warmup Iteration 121: 370,984 us/op
+# Warmup Iteration 122: 309,120 us/op
+# Warmup Iteration 123: 312,456 us/op
+# Warmup Iteration 124: 295,623 us/op
+# Warmup Iteration 125: 306,807 us/op
+# Warmup Iteration 126: 300,553 us/op
+# Warmup Iteration 127: 312,895 us/op
+# Warmup Iteration 128: 304,307 us/op
+# Warmup Iteration 129: 299,230 us/op
+# Warmup Iteration 130: 294,538 us/op
+# Warmup Iteration 131: 296,025 us/op
+# Warmup Iteration 132: 296,527 us/op
+# Warmup Iteration 133: 289,429 us/op
+# Warmup Iteration 134: 294,523 us/op
+# Warmup Iteration 135: 288,808 us/op
+# Warmup Iteration 136: 292,728 us/op
+# Warmup Iteration 137: 294,975 us/op
+# Warmup Iteration 138: 299,020 us/op
+# Warmup Iteration 139: 289,050 us/op
+# Warmup Iteration 140: 289,263 us/op
+# Warmup Iteration 141: 297,157 us/op
+# Warmup Iteration 142: 296,651 us/op
+# Warmup Iteration 143: 320,183 us/op
+# Warmup Iteration 144: 291,388 us/op
+# Warmup Iteration 145: 295,804 us/op
+# Warmup Iteration 146: 282,658 us/op
+# Warmup Iteration 147: 295,210 us/op
+# Warmup Iteration 148: 294,745 us/op
+# Warmup Iteration 149: 292,503 us/op
+# Warmup Iteration 150: 298,486 us/op
+# Warmup Iteration 151: 367,904 us/op
+# Warmup Iteration 152: 298,592 us/op
+# Warmup Iteration 153: 295,781 us/op
+# Warmup Iteration 154: 294,087 us/op
+# Warmup Iteration 155: 299,929 us/op
+# Warmup Iteration 156: 334,303 us/op
+# Warmup Iteration 157: 291,244 us/op
+# Warmup Iteration 158: 296,937 us/op
+# Warmup Iteration 159: 292,217 us/op
+# Warmup Iteration 160: 288,420 us/op
+# Warmup Iteration 161: 286,817 us/op
+# Warmup Iteration 162: 288,042 us/op
+# Warmup Iteration 163: 297,610 us/op
+# Warmup Iteration 164: 311,461 us/op
+# Warmup Iteration 165: 360,222 us/op
+# Warmup Iteration 166: 332,465 us/op
+# Warmup Iteration 167: 310,126 us/op
+# Warmup Iteration 168: 305,458 us/op
+# Warmup Iteration 169: 304,589 us/op
+# Warmup Iteration 170: 292,998 us/op
+# Warmup Iteration 171: 307,474 us/op
+# Warmup Iteration 172: 299,700 us/op
+# Warmup Iteration 173: 294,160 us/op
+# Warmup Iteration 174: 291,314 us/op
+# Warmup Iteration 175: 293,498 us/op
+# Warmup Iteration 176: 297,595 us/op
+# Warmup Iteration 177: 304,410 us/op
+# Warmup Iteration 178: 328,493 us/op
+# Warmup Iteration 179: 302,835 us/op
+# Warmup Iteration 180: 297,994 us/op
+# Warmup Iteration 181: 376,281 us/op
+# Warmup Iteration 182: 311,711 us/op
+# Warmup Iteration 183: 306,712 us/op
+# Warmup Iteration 184: 307,546 us/op
+# Warmup Iteration 185: 317,014 us/op
+# Warmup Iteration 186: 292,917 us/op
+# Warmup Iteration 187: 301,004 us/op
+# Warmup Iteration 188: 289,860 us/op
+# Warmup Iteration 189: 305,216 us/op
+# Warmup Iteration 190: 287,360 us/op
+# Warmup Iteration 191: 308,261 us/op
+# Warmup Iteration 192: 299,395 us/op
+# Warmup Iteration 193: 288,417 us/op
+# Warmup Iteration 194: 284,985 us/op
+# Warmup Iteration 195: 285,851 us/op
+# Warmup Iteration 196: 296,692 us/op
+# Warmup Iteration 197: 290,620 us/op
+# Warmup Iteration 198: 289,770 us/op
+# Warmup Iteration 199: 308,542 us/op
+# Warmup Iteration 200: 289,287 us/op
+# Warmup Iteration 201: 316,970 us/op
+# Warmup Iteration 202: 298,040 us/op
+# Warmup Iteration 203: 300,934 us/op
+# Warmup Iteration 204: 293,381 us/op
+# Warmup Iteration 205: 290,885 us/op
+# Warmup Iteration 206: 312,328 us/op
+
+# Run progress: 12,50% complete, ETA 00:03:34
+# Fork: 2 of 2
+# Warmup Iteration   1: 6857,375 us/op
+# Warmup Iteration   2: 7348,733 us/op
+# Warmup Iteration   3: 5413,295 us/op
+# Warmup Iteration   4: 4559,446 us/op
+# Warmup Iteration   5: 4080,384 us/op
+# Warmup Iteration   6: 3522,829 us/op
+# Warmup Iteration   7: 2924,863 us/op
+# Warmup Iteration   8: 2744,308 us/op
+# Warmup Iteration   9: 2492,102 us/op
+# Warmup Iteration  10: 2325,602 us/op
+# Warmup Iteration  11: 2098,598 us/op
+# Warmup Iteration  12: 2048,402 us/op
+# Warmup Iteration  13: 2042,322 us/op
+# Warmup Iteration  14: 2141,192 us/op
+# Warmup Iteration  15: 2076,525 us/op
+# Warmup Iteration  16: 1650,171 us/op
+# Warmup Iteration  17: 2036,711 us/op
+# Warmup Iteration  18: 2065,768 us/op
+# Warmup Iteration  19: 1763,718 us/op
+# Warmup Iteration  20: 1607,341 us/op
+# Warmup Iteration  21: 1464,205 us/op
+# Warmup Iteration  22: 1108,977 us/op
+# Warmup Iteration  23: 1089,014 us/op
+# Warmup Iteration  24: 1209,996 us/op
+# Warmup Iteration  25: 1293,677 us/op
+# Warmup Iteration  26: 1331,214 us/op
+# Warmup Iteration  27: 1129,766 us/op
+# Warmup Iteration  28: 1101,009 us/op
+# Warmup Iteration  29: 1149,345 us/op
+# Warmup Iteration  30: 1034,361 us/op
+# Warmup Iteration  31: 909,566 us/op
+# Warmup Iteration  32: 999,091 us/op
+# Warmup Iteration  33: 944,775 us/op
+# Warmup Iteration  34: 847,070 us/op
+# Warmup Iteration  35: 771,144 us/op
+# Warmup Iteration  36: 1045,388 us/op
+# Warmup Iteration  37: 1035,075 us/op
+# Warmup Iteration  38: 804,128 us/op
+# Warmup Iteration  39: 842,468 us/op
+# Warmup Iteration  40: 903,860 us/op
+# Warmup Iteration  41: 974,183 us/op
+# Warmup Iteration  42: 745,006 us/op
+# Warmup Iteration  43: 696,430 us/op
+# Warmup Iteration  44: 697,183 us/op
+# Warmup Iteration  45: 714,408 us/op
+# Warmup Iteration  46: 915,756 us/op
+# Warmup Iteration  47: 1220,360 us/op
+# Warmup Iteration  48: 808,655 us/op
+# Warmup Iteration  49: 719,352 us/op
+# Warmup Iteration  50: 801,461 us/op
+# Warmup Iteration  51: 812,551 us/op
+# Warmup Iteration  52: 643,920 us/op
+# Warmup Iteration  53: 551,150 us/op
+# Warmup Iteration  54: 719,946 us/op
+# Warmup Iteration  55: 547,499 us/op
+# Warmup Iteration  56: 650,647 us/op
+# Warmup Iteration  57: 577,421 us/op
+# Warmup Iteration  58: 568,160 us/op
+# Warmup Iteration  59: 564,936 us/op
+# Warmup Iteration  60: 453,598 us/op
+# Warmup Iteration  61: 472,940 us/op
+# Warmup Iteration  62: 467,302 us/op
+# Warmup Iteration  63: 575,288 us/op
+# Warmup Iteration  64: 723,509 us/op
+# Warmup Iteration  65: 593,009 us/op
+# Warmup Iteration  66: 478,444 us/op
+# Warmup Iteration  67: 503,361 us/op
+# Warmup Iteration  68: 508,343 us/op
+# Warmup Iteration  69: 458,646 us/op
+# Warmup Iteration  70: 417,799 us/op
+# Warmup Iteration  71: 411,260 us/op
+# Warmup Iteration  72: 574,657 us/op
+# Warmup Iteration  73: 454,839 us/op
+# Warmup Iteration  74: 426,264 us/op
+# Warmup Iteration  75: 404,360 us/op
+# Warmup Iteration  76: 408,694 us/op
+# Warmup Iteration  77: 363,783 us/op
+# Warmup Iteration  78: 341,974 us/op
+# Warmup Iteration  79: 364,212 us/op
+# Warmup Iteration  80: 419,071 us/op
+# Warmup Iteration  81: 366,868 us/op
+# Warmup Iteration  82: 360,791 us/op
+# Warmup Iteration  83: 431,648 us/op
+# Warmup Iteration  84: 417,744 us/op
+# Warmup Iteration  85: 371,092 us/op
+# Warmup Iteration  86: 347,889 us/op
+# Warmup Iteration  87: 391,256 us/op
+# Warmup Iteration  88: 479,808 us/op
+# Warmup Iteration  89: 375,036 us/op
+# Warmup Iteration  90: 366,034 us/op
+# Warmup Iteration  91: 655,918 us/op
+# Warmup Iteration  92: 491,051 us/op
+# Warmup Iteration  93: 430,152 us/op
+# Warmup Iteration  94: 379,515 us/op
+# Warmup Iteration  95: 423,442 us/op
+# Warmup Iteration  96: 431,028 us/op
+# Warmup Iteration  97: 360,834 us/op
+# Warmup Iteration  98: 352,762 us/op
+# Warmup Iteration  99: 436,975 us/op
+# Warmup Iteration 100: 397,472 us/op
+# Warmup Iteration 101: 657,141 us/op
+# Warmup Iteration 102: 457,271 us/op
+# Warmup Iteration 103: 573,077 us/op
+# Warmup Iteration 104: 538,276 us/op
+# Warmup Iteration 105: 495,605 us/op
+# Warmup Iteration 106: 658,459 us/op
+# Warmup Iteration 107: 574,067 us/op
+# Warmup Iteration 108: 401,310 us/op
+# Warmup Iteration 109: 426,319 us/op
+# Warmup Iteration 110: 385,108 us/op
+# Warmup Iteration 111: 355,418 us/op
+# Warmup Iteration 112: 403,386 us/op
+# Warmup Iteration 113: 328,671 us/op
+# Warmup Iteration 114: 340,042 us/op
+# Warmup Iteration 115: 335,816 us/op
+# Warmup Iteration 116: 440,253 us/op
+# Warmup Iteration 117: 358,410 us/op
+# Warmup Iteration 118: 311,921 us/op
+# Warmup Iteration 119: 347,290 us/op
+# Warmup Iteration 120: 301,032 us/op
+
+
+Result "Model.Bean.CartBeanTest_JU5Benchmark.benchmark_addProduct_prodottoNuovo_vieneAggiuntoAllaLista":
+  460,846 ±(99.9%) 59,339 us/op [Average]
+  (min, avg, max) = (282,658, 460,846, 1464,205), stdev = 251,247
+  CI (99.9%): [401,506, 520,185] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Users\megli\.jdks\jdk-21.0.13.1+2\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 100 ms each
+# Measurement: 5 iterations, 100 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.CartBeanBenchmark.contiene
+# Parameters: (prodotti = 50)
+
+# Run progress: 25,00% complete, ETA 00:02:17
+# Fork: 1 of 2
+# Warmup Iteration   1: 24,632 ns/op
+# Warmup Iteration   2: 23,038 ns/op
+# Warmup Iteration   3: 29,949 ns/op
+# Warmup Iteration   4: 28,315 ns/op
+# Warmup Iteration   5: 26,330 ns/op
+# Warmup Iteration   6: 25,589 ns/op
+# Warmup Iteration   7: 25,563 ns/op
+# Warmup Iteration   8: 24,644 ns/op
+# Warmup Iteration   9: 25,143 ns/op
+# Warmup Iteration  10: 25,953 ns/op
+# Warmup Iteration  11: 26,501 ns/op
+# Warmup Iteration  12: 26,026 ns/op
+# Warmup Iteration  13: 25,231 ns/op
+# Warmup Iteration  14: 24,705 ns/op
+# Warmup Iteration  15: 24,180 ns/op
+# Warmup Iteration  16: 25,002 ns/op
+# Warmup Iteration  17: 24,967 ns/op
+# Warmup Iteration  18: 24,203 ns/op
+# Warmup Iteration  19: 25,083 ns/op
+# Warmup Iteration  20: 24,083 ns/op
+# Warmup Iteration  21: 25,686 ns/op
+# Warmup Iteration  22: 25,711 ns/op
+# Warmup Iteration  23: 28,402 ns/op
+# Warmup Iteration  24: 25,457 ns/op
+# Warmup Iteration  25: 25,893 ns/op
+# Warmup Iteration  26: 25,967 ns/op
+# Warmup Iteration  27: 24,558 ns/op
+# Warmup Iteration  28: 24,767 ns/op
+# Warmup Iteration  29: 24,873 ns/op
+# Warmup Iteration  30: 25,438 ns/op
+# Warmup Iteration  31: 26,361 ns/op
+# Warmup Iteration  32: 26,134 ns/op
+# Warmup Iteration  33: 25,831 ns/op
+# Warmup Iteration  34: 24,789 ns/op
+# Warmup Iteration  35: 25,000 ns/op
+# Warmup Iteration  36: 24,797 ns/op
+# Warmup Iteration  37: 25,133 ns/op
+# Warmup Iteration  38: 25,564 ns/op
+# Warmup Iteration  39: 25,347 ns/op
+# Warmup Iteration  40: 25,652 ns/op
+# Warmup Iteration  41: 24,592 ns/op
+# Warmup Iteration  42: 25,650 ns/op
+# Warmup Iteration  43: 25,865 ns/op
+# Warmup Iteration  44: 25,036 ns/op
+# Warmup Iteration  45: 24,841 ns/op
+# Warmup Iteration  46: 25,053 ns/op
+# Warmup Iteration  47: 23,721 ns/op
+# Warmup Iteration  48: 25,942 ns/op
+# Warmup Iteration  49: 26,336 ns/op
+# Warmup Iteration  50: 25,575 ns/op
+# Warmup Iteration  51: 25,737 ns/op
+# Warmup Iteration  52: 26,104 ns/op
+# Warmup Iteration  53: 26,650 ns/op
+# Warmup Iteration  54: 25,070 ns/op
+# Warmup Iteration  55: 25,457 ns/op
+# Warmup Iteration  56: 24,549 ns/op
+# Warmup Iteration  57: 24,937 ns/op
+# Warmup Iteration  58: 25,606 ns/op
+# Warmup Iteration  59: 25,706 ns/op
+# Warmup Iteration  60: 25,426 ns/op
+# Warmup Iteration  61: 24,846 ns/op
+# Warmup Iteration  62: 24,396 ns/op
+# Warmup Iteration  63: 24,901 ns/op
+# Warmup Iteration  64: 26,003 ns/op
+# Warmup Iteration  65: 25,851 ns/op
+# Warmup Iteration  66: 25,801 ns/op
+# Warmup Iteration  67: 24,527 ns/op
+# Warmup Iteration  68: 25,046 ns/op
+# Warmup Iteration  69: 25,075 ns/op
+# Warmup Iteration  70: 24,287 ns/op
+# Warmup Iteration  71: 24,971 ns/op
+# Warmup Iteration  72: 25,263 ns/op
+# Warmup Iteration  73: 26,424 ns/op
+# Warmup Iteration  74: 24,437 ns/op
+# Warmup Iteration  75: 26,637 ns/op
+# Warmup Iteration  76: 24,620 ns/op
+# Warmup Iteration  77: 23,913 ns/op
+# Warmup Iteration  78: 24,462 ns/op
+# Warmup Iteration  79: 23,701 ns/op
+# Warmup Iteration  80: 24,033 ns/op
+# Warmup Iteration  81: 24,292 ns/op
+# Warmup Iteration  82: 24,402 ns/op
+# Warmup Iteration  83: 23,969 ns/op
+# Warmup Iteration  84: 25,330 ns/op
+# Warmup Iteration  85: 25,569 ns/op
+# Warmup Iteration  86: 25,400 ns/op
+# Warmup Iteration  87: 25,227 ns/op
+# Warmup Iteration  88: 24,556 ns/op
+# Warmup Iteration  89: 25,071 ns/op
+# Warmup Iteration  90: 25,119 ns/op
+# Warmup Iteration  91: 25,859 ns/op
+# Warmup Iteration  92: 25,909 ns/op
+# Warmup Iteration  93: 26,025 ns/op
+# Warmup Iteration  94: 26,627 ns/op
+# Warmup Iteration  95: 26,812 ns/op
+# Warmup Iteration  96: 25,952 ns/op
+# Warmup Iteration  97: 24,944 ns/op
+# Warmup Iteration  98: 25,264 ns/op
+# Warmup Iteration  99: 25,680 ns/op
+# Warmup Iteration 100: 25,312 ns/op
+
+# Run progress: 37,50% complete, ETA 00:01:35
+# Fork: 2 of 2
+# Warmup Iteration   1: 22,460 ns/op
+# Warmup Iteration   2: 21,837 ns/op
+# Warmup Iteration   3: 25,643 ns/op
+# Warmup Iteration   4: 25,985 ns/op
+# Warmup Iteration   5: 25,762 ns/op
+# Warmup Iteration   6: 26,229 ns/op
+# Warmup Iteration   7: 25,438 ns/op
+# Warmup Iteration   8: 25,766 ns/op
+# Warmup Iteration   9: 25,488 ns/op
+# Warmup Iteration  10: 25,487 ns/op
+# Warmup Iteration  11: 24,607 ns/op
+# Warmup Iteration  12: 24,773 ns/op
+# Warmup Iteration  13: 24,854 ns/op
+# Warmup Iteration  14: 25,035 ns/op
+# Warmup Iteration  15: 25,445 ns/op
+# Warmup Iteration  16: 25,209 ns/op
+# Warmup Iteration  17: 24,934 ns/op
+# Warmup Iteration  18: 24,726 ns/op
+# Warmup Iteration  19: 25,458 ns/op
+# Warmup Iteration  20: 25,911 ns/op
+# Warmup Iteration  21: 25,456 ns/op
+# Warmup Iteration  22: 25,763 ns/op
+# Warmup Iteration  23: 25,769 ns/op
+# Warmup Iteration  24: 24,858 ns/op
+# Warmup Iteration  25: 25,081 ns/op
+# Warmup Iteration  26: 25,984 ns/op
+# Warmup Iteration  27: 25,551 ns/op
+# Warmup Iteration  28: 24,362 ns/op
+# Warmup Iteration  29: 24,192 ns/op
+# Warmup Iteration  30: 24,666 ns/op
+# Warmup Iteration  31: 24,499 ns/op
+# Warmup Iteration  32: 25,713 ns/op
+# Warmup Iteration  33: 25,506 ns/op
+# Warmup Iteration  34: 25,474 ns/op
+# Warmup Iteration  35: 25,265 ns/op
+# Warmup Iteration  36: 25,587 ns/op
+# Warmup Iteration  37: 26,880 ns/op
+# Warmup Iteration  38: 26,213 ns/op
+# Warmup Iteration  39: 25,937 ns/op
+# Warmup Iteration  40: 24,008 ns/op
+# Warmup Iteration  41: 24,366 ns/op
+# Warmup Iteration  42: 25,426 ns/op
+# Warmup Iteration  43: 24,335 ns/op
+# Warmup Iteration  44: 24,851 ns/op
+# Warmup Iteration  45: 25,330 ns/op
+# Warmup Iteration  46: 25,388 ns/op
+# Warmup Iteration  47: 25,657 ns/op
+# Warmup Iteration  48: 25,481 ns/op
+# Warmup Iteration  49: 24,296 ns/op
+# Warmup Iteration  50: 25,195 ns/op
+# Warmup Iteration  51: 25,419 ns/op
+# Warmup Iteration  52: 26,082 ns/op
+# Warmup Iteration  53: 25,229 ns/op
+# Warmup Iteration  54: 25,438 ns/op
+# Warmup Iteration  55: 25,813 ns/op
+# Warmup Iteration  56: 24,964 ns/op
+# Warmup Iteration  57: 25,233 ns/op
+# Warmup Iteration  58: 25,417 ns/op
+# Warmup Iteration  59: 25,503 ns/op
+# Warmup Iteration  60: 26,114 ns/op
+# Warmup Iteration  61: 25,096 ns/op
+# Warmup Iteration  62: 25,460 ns/op
+# Warmup Iteration  63: 25,600 ns/op
+# Warmup Iteration  64: 25,242 ns/op
+# Warmup Iteration  65: 24,670 ns/op
+# Warmup Iteration  66: 25,304 ns/op
+# Warmup Iteration  67: 25,380 ns/op
+# Warmup Iteration  68: 25,096 ns/op
+# Warmup Iteration  69: 25,853 ns/op
+# Warmup Iteration  70: 25,672 ns/op
+# Warmup Iteration  71: 26,159 ns/op
+# Warmup Iteration  72: 25,850 ns/op
+# Warmup Iteration  73: 26,009 ns/op
+# Warmup Iteration  74: 25,374 ns/op
+# Warmup Iteration  75: 23,703 ns/op
+# Warmup Iteration  76: 24,134 ns/op
+# Warmup Iteration  77: 24,538 ns/op
+# Warmup Iteration  78: 26,160 ns/op
+# Warmup Iteration  79: 25,319 ns/op
+# Warmup Iteration  80: 25,544 ns/op
+# Warmup Iteration  81: 24,821 ns/op
+# Warmup Iteration  82: 25,779 ns/op
+# Warmup Iteration  83: 26,678 ns/op
+# Warmup Iteration  84: 24,684 ns/op
+# Warmup Iteration  85: 25,794 ns/op
+# Warmup Iteration  86: 25,517 ns/op
+# Warmup Iteration  87: 25,526 ns/op
+# Warmup Iteration  88: 25,482 ns/op
+# Warmup Iteration  89: 25,688 ns/op
+# Warmup Iteration  90: 26,209 ns/op
+# Warmup Iteration  91: 24,868 ns/op
+# Warmup Iteration  92: 25,890 ns/op
+# Warmup Iteration  93: 24,762 ns/op
+# Warmup Iteration  94: 24,678 ns/op
+# Warmup Iteration  95: 24,717 ns/op
+# Warmup Iteration  96: 24,732 ns/op
+# Warmup Iteration  97: 24,795 ns/op
+# Warmup Iteration  98: 24,840 ns/op
+# Warmup Iteration  99: 24,838 ns/op
+# Warmup Iteration 100: 25,362 ns/op
+
+
+Result "benchmarks.CartBeanBenchmark.contiene":
+  25,300 ±(99.9%) 0,203 ns/op [Average]
+  (min, avg, max) = (21,837, 25,300, 29,949), stdev = 0,861
+  CI (99.9%): [25,097, 25,504] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Users\megli\.jdks\jdk-21.0.13.1+2\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 100 ms each
+# Measurement: 5 iterations, 100 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: benchmarks.HtmlEscapeBenchmark.escape
+# Parameters: (tipo = DESCRIZIONE)
+
+# Run progress: 50,00% complete, ETA 00:01:08
+# Fork: 1 of 2
+# Warmup Iteration   1: 47,208 ns/op
+# Warmup Iteration   2: 45,210 ns/op
+# Warmup Iteration   3: 57,546 ns/op
+# Warmup Iteration   4: 49,921 ns/op
+# Warmup Iteration   5: 48,113 ns/op
+# Warmup Iteration   6: 49,242 ns/op
+# Warmup Iteration   7: 53,253 ns/op
+# Warmup Iteration   8: 49,530 ns/op
+# Warmup Iteration   9: 52,101 ns/op
+# Warmup Iteration  10: 50,096 ns/op
+# Warmup Iteration  11: 50,612 ns/op
+# Warmup Iteration  12: 52,546 ns/op
+# Warmup Iteration  13: 54,599 ns/op
+# Warmup Iteration  14: 51,170 ns/op
+# Warmup Iteration  15: 51,770 ns/op
+# Warmup Iteration  16: 55,061 ns/op
+# Warmup Iteration  17: 51,668 ns/op
+# Warmup Iteration  18: 53,724 ns/op
+# Warmup Iteration  19: 51,964 ns/op
+# Warmup Iteration  20: 52,988 ns/op
+# Warmup Iteration  21: 51,926 ns/op
+# Warmup Iteration  22: 49,045 ns/op
+# Warmup Iteration  23: 52,048 ns/op
+# Warmup Iteration  24: 52,709 ns/op
+# Warmup Iteration  25: 56,327 ns/op
+# Warmup Iteration  26: 57,428 ns/op
+# Warmup Iteration  27: 56,069 ns/op
+# Warmup Iteration  28: 52,114 ns/op
+# Warmup Iteration  29: 51,866 ns/op
+# Warmup Iteration  30: 52,894 ns/op
+# Warmup Iteration  31: 52,924 ns/op
+# Warmup Iteration  32: 53,532 ns/op
+# Warmup Iteration  33: 55,093 ns/op
+# Warmup Iteration  34: 52,664 ns/op
+# Warmup Iteration  35: 53,017 ns/op
+# Warmup Iteration  36: 51,144 ns/op
+# Warmup Iteration  37: 51,580 ns/op
+# Warmup Iteration  38: 55,618 ns/op
+# Warmup Iteration  39: 52,796 ns/op
+# Warmup Iteration  40: 51,699 ns/op
+# Warmup Iteration  41: 55,707 ns/op
+# Warmup Iteration  42: 51,304 ns/op
+# Warmup Iteration  43: 49,927 ns/op
+# Warmup Iteration  44: 53,823 ns/op
+# Warmup Iteration  45: 48,259 ns/op
+# Warmup Iteration  46: 53,721 ns/op
+# Warmup Iteration  47: 52,117 ns/op
+# Warmup Iteration  48: 49,796 ns/op
+# Warmup Iteration  49: 54,090 ns/op
+# Warmup Iteration  50: 57,240 ns/op
+# Warmup Iteration  51: 51,618 ns/op
+# Warmup Iteration  52: 54,565 ns/op
+# Warmup Iteration  53: 51,307 ns/op
+# Warmup Iteration  54: 52,164 ns/op
+# Warmup Iteration  55: 51,408 ns/op
+# Warmup Iteration  56: 51,413 ns/op
+# Warmup Iteration  57: 52,365 ns/op
+# Warmup Iteration  58: 51,711 ns/op
+# Warmup Iteration  59: 50,715 ns/op
+# Warmup Iteration  60: 48,874 ns/op
+# Warmup Iteration  61: 49,653 ns/op
+# Warmup Iteration  62: 52,647 ns/op
+# Warmup Iteration  63: 51,911 ns/op
+# Warmup Iteration  64: 51,815 ns/op
+# Warmup Iteration  65: 51,092 ns/op
+# Warmup Iteration  66: 52,075 ns/op
+# Warmup Iteration  67: 50,535 ns/op
+# Warmup Iteration  68: 49,704 ns/op
+# Warmup Iteration  69: 50,624 ns/op
+# Warmup Iteration  70: 51,924 ns/op
+# Warmup Iteration  71: 53,340 ns/op
+# Warmup Iteration  72: 54,650 ns/op
+# Warmup Iteration  73: 53,964 ns/op
+# Warmup Iteration  74: 52,293 ns/op
+# Warmup Iteration  75: 50,714 ns/op
+# Warmup Iteration  76: 55,632 ns/op
+# Warmup Iteration  77: 52,018 ns/op
+# Warmup Iteration  78: 49,084 ns/op
+# Warmup Iteration  79: 49,314 ns/op
+# Warmup Iteration  80: 50,660 ns/op
+# Warmup Iteration  81: 52,305 ns/op
+# Warmup Iteration  82: 48,719 ns/op
+# Warmup Iteration  83: 50,690 ns/op
+# Warmup Iteration  84: 54,036 ns/op
+# Warmup Iteration  85: 52,616 ns/op
+# Warmup Iteration  86: 51,767 ns/op
+# Warmup Iteration  87: 53,561 ns/op
+# Warmup Iteration  88: 49,720 ns/op
+# Warmup Iteration  89: 51,753 ns/op
+# Warmup Iteration  90: 49,116 ns/op
+# Warmup Iteration  91: 54,142 ns/op
+# Warmup Iteration  92: 51,996 ns/op
+# Warmup Iteration  93: 55,322 ns/op
+# Warmup Iteration  94: 49,422 ns/op
+# Warmup Iteration  95: 55,123 ns/op
+# Warmup Iteration  96: 52,107 ns/op
+# Warmup Iteration  97: 48,706 ns/op
+# Warmup Iteration  98: 50,400 ns/op
+# Warmup Iteration  99: 55,510 ns/op
+# Warmup Iteration 100: 55,724 ns/op
+
+# Run progress: 62,50% complete, ETA 00:00:47
+# Fork: 2 of 2
+# Warmup Iteration   1: 47,916 ns/op
+# Warmup Iteration   2: 58,080 ns/op
+# Warmup Iteration   3: 54,733 ns/op
+# Warmup Iteration   4: 51,849 ns/op
+# Warmup Iteration   5: 49,143 ns/op
+# Warmup Iteration   6: 50,549 ns/op
+# Warmup Iteration   7: 48,800 ns/op
+# Warmup Iteration   8: 52,556 ns/op
+# Warmup Iteration   9: 53,807 ns/op
+# Warmup Iteration  10: 50,893 ns/op
+# Warmup Iteration  11: 50,741 ns/op
+# Warmup Iteration  12: 51,473 ns/op
+# Warmup Iteration  13: 55,918 ns/op
+# Warmup Iteration  14: 54,891 ns/op
+# Warmup Iteration  15: 55,341 ns/op
+# Warmup Iteration  16: 51,261 ns/op
+# Warmup Iteration  17: 49,936 ns/op
+# Warmup Iteration  18: 50,771 ns/op
+# Warmup Iteration  19: 50,159 ns/op
+# Warmup Iteration  20: 54,768 ns/op
+# Warmup Iteration  21: 48,188 ns/op
+# Warmup Iteration  22: 54,446 ns/op
+# Warmup Iteration  23: 53,624 ns/op
+# Warmup Iteration  24: 52,639 ns/op
+# Warmup Iteration  25: 54,261 ns/op
+# Warmup Iteration  26: 52,316 ns/op
+# Warmup Iteration  27: 50,289 ns/op
+# Warmup Iteration  28: 51,189 ns/op
+# Warmup Iteration  29: 54,670 ns/op
+# Warmup Iteration  30: 48,219 ns/op
+# Warmup Iteration  31: 52,828 ns/op
+# Warmup Iteration  32: 51,692 ns/op
+# Warmup Iteration  33: 52,606 ns/op
+# Warmup Iteration  34: 55,673 ns/op
+# Warmup Iteration  35: 53,400 ns/op
+# Warmup Iteration  36: 48,892 ns/op
+# Warmup Iteration  37: 52,076 ns/op
+# Warmup Iteration  38: 49,134 ns/op
+# Warmup Iteration  39: 53,341 ns/op
+# Warmup Iteration  40: 49,815 ns/op
+# Warmup Iteration  41: 51,675 ns/op
+# Warmup Iteration  42: 51,777 ns/op
+# Warmup Iteration  43: 54,635 ns/op
+# Warmup Iteration  44: 52,233 ns/op
+# Warmup Iteration  45: 53,327 ns/op
+# Warmup Iteration  46: 51,200 ns/op
+# Warmup Iteration  47: 47,004 ns/op
+# Warmup Iteration  48: 52,169 ns/op
+# Warmup Iteration  49: 50,212 ns/op
+# Warmup Iteration  50: 53,600 ns/op
+# Warmup Iteration  51: 53,418 ns/op
+# Warmup Iteration  52: 51,060 ns/op
+# Warmup Iteration  53: 54,355 ns/op
+# Warmup Iteration  54: 53,013 ns/op
+# Warmup Iteration  55: 54,456 ns/op
+# Warmup Iteration  56: 53,622 ns/op
+# Warmup Iteration  57: 52,959 ns/op
+# Warmup Iteration  58: 50,476 ns/op
+# Warmup Iteration  59: 54,920 ns/op
+# Warmup Iteration  60: 55,458 ns/op
+# Warmup Iteration  61: 51,710 ns/op
+# Warmup Iteration  62: 49,906 ns/op
+# Warmup Iteration  63: 53,909 ns/op
+# Warmup Iteration  64: 47,804 ns/op
+# Warmup Iteration  65: 50,591 ns/op
+# Warmup Iteration  66: 52,948 ns/op
+# Warmup Iteration  67: 53,700 ns/op
+# Warmup Iteration  68: 51,435 ns/op
+# Warmup Iteration  69: 53,599 ns/op
+# Warmup Iteration  70: 52,024 ns/op
+# Warmup Iteration  71: 46,904 ns/op
+# Warmup Iteration  72: 52,627 ns/op
+# Warmup Iteration  73: 53,315 ns/op
+# Warmup Iteration  74: 53,984 ns/op
+# Warmup Iteration  75: 52,078 ns/op
+# Warmup Iteration  76: 52,088 ns/op
+# Warmup Iteration  77: 52,541 ns/op
+# Warmup Iteration  78: 53,718 ns/op
+# Warmup Iteration  79: 51,889 ns/op
+# Warmup Iteration  80: 53,417 ns/op
+# Warmup Iteration  81: 48,633 ns/op
+# Warmup Iteration  82: 49,116 ns/op
+# Warmup Iteration  83: 50,471 ns/op
+# Warmup Iteration  84: 49,831 ns/op
+# Warmup Iteration  85: 55,896 ns/op
+# Warmup Iteration  86: 51,039 ns/op
+# Warmup Iteration  87: 53,935 ns/op
+# Warmup Iteration  88: 55,145 ns/op
+# Warmup Iteration  89: 51,345 ns/op
+# Warmup Iteration  90: 48,885 ns/op
+# Warmup Iteration  91: 52,050 ns/op
+# Warmup Iteration  92: 54,001 ns/op
+# Warmup Iteration  93: 55,439 ns/op
+# Warmup Iteration  94: 52,960 ns/op
+# Warmup Iteration  95: 50,637 ns/op
+# Warmup Iteration  96: 51,609 ns/op
+# Warmup Iteration  97: 53,316 ns/op
+# Warmup Iteration  98: 50,091 ns/op
+# Warmup Iteration  99: 53,619 ns/op
+# Warmup Iteration 100: 51,948 ns/op
+
+
+Result "benchmarks.HtmlEscapeBenchmark.escape":
+  52,120 ±(99.9%) 0,531 ns/op [Average]
+  (min, avg, max) = (45,210, 52,120, 58,080), stdev = 2,248
+  CI (99.9%): [51,589, 52,651] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Users\megli\.jdks\jdk-21.0.13.1+2\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 100 ms each
+# Measurement: 5 iterations, 100 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: control.ProductControlTest_JU5Benchmark.benchmark_read_prodottoEsistente_attributiEForward
+
+# Run progress: 75,00% complete, ETA 00:00:30
+# Fork: 1 of 2
+# Warmup Iteration   1: OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+14471,550 us/op
+# Warmup Iteration   2: 9598,058 us/op
+# Warmup Iteration   3: 7173,873 us/op
+# Warmup Iteration   4: 8363,231 us/op
+# Warmup Iteration   5: 6657,675 us/op
+# Warmup Iteration   6: 5152,167 us/op
+# Warmup Iteration   7: 4943,427 us/op
+# Warmup Iteration   8: 5161,143 us/op
+# Warmup Iteration   9: 4373,808 us/op
+# Warmup Iteration  10: 4237,600 us/op
+# Warmup Iteration  11: 4380,504 us/op
+# Warmup Iteration  12: 4093,246 us/op
+# Warmup Iteration  13: 4121,281 us/op
+# Warmup Iteration  14: 3443,631 us/op
+# Warmup Iteration  15: 4476,562 us/op
+# Warmup Iteration  16: 3449,659 us/op
+# Warmup Iteration  17: 2905,741 us/op
+# Warmup Iteration  18: 2845,230 us/op
+# Warmup Iteration  19: 2923,571 us/op
+# Warmup Iteration  20: 2902,192 us/op
+# Warmup Iteration  21: 3219,029 us/op
+# Warmup Iteration  22: 2504,111 us/op
+# Warmup Iteration  23: 2579,724 us/op
+# Warmup Iteration  24: 2523,093 us/op
+# Warmup Iteration  25: 2947,497 us/op
+# Warmup Iteration  26: 2870,900 us/op
+# Warmup Iteration  27: 2403,182 us/op
+# Warmup Iteration  28: 2422,423 us/op
+# Warmup Iteration  29: 2121,862 us/op
+# Warmup Iteration  30: 1932,700 us/op
+# Warmup Iteration  31: 2034,060 us/op
+# Warmup Iteration  32: 2417,317 us/op
+# Warmup Iteration  33: 2259,052 us/op
+# Warmup Iteration  34: 2527,177 us/op
+# Warmup Iteration  35: 3771,769 us/op
+# Warmup Iteration  36: 3729,841 us/op
+# Warmup Iteration  37: 2444,291 us/op
+# Warmup Iteration  38: 2220,871 us/op
+# Warmup Iteration  39: 2379,213 us/op
+# Warmup Iteration  40: 1886,716 us/op
+# Warmup Iteration  41: 1872,732 us/op
+# Warmup Iteration  42: 2010,204 us/op
+# Warmup Iteration  43: 2120,831 us/op
+# Warmup Iteration  44: 1744,976 us/op
+# Warmup Iteration  45: 1728,605 us/op
+# Warmup Iteration  46: 1783,497 us/op
+# Warmup Iteration  47: 2532,337 us/op
+# Warmup Iteration  48: 2062,210 us/op
+# Warmup Iteration  49: 1531,508 us/op
+# Warmup Iteration  50: 2053,655 us/op
+# Warmup Iteration  51: 1776,716 us/op
+# Warmup Iteration  52: 1472,403 us/op
+# Warmup Iteration  53: 1317,779 us/op
+# Warmup Iteration  54: 1431,311 us/op
+# Warmup Iteration  55: 1518,749 us/op
+# Warmup Iteration  56: 1226,754 us/op
+# Warmup Iteration  57: 1236,283 us/op
+# Warmup Iteration  58: 2195,429 us/op
+# Warmup Iteration  59: 2197,916 us/op
+# Warmup Iteration  60: 1412,831 us/op
+# Warmup Iteration  61: 1310,062 us/op
+# Warmup Iteration  62: 1767,637 us/op
+# Warmup Iteration  63: 2072,166 us/op
+# Warmup Iteration  64: 1480,264 us/op
+# Warmup Iteration  65: 1870,249 us/op
+# Warmup Iteration  66: 1908,389 us/op
+# Warmup Iteration  67: 1467,087 us/op
+# Warmup Iteration  68: 1232,220 us/op
+# Warmup Iteration  69: 1703,951 us/op
+# Warmup Iteration  70: 1403,127 us/op
+# Warmup Iteration  71: 1281,394 us/op
+# Warmup Iteration  72: 1075,417 us/op
+# Warmup Iteration  73: 1106,068 us/op
+# Warmup Iteration  74: 1086,404 us/op
+# Warmup Iteration  75: 1491,103 us/op
+# Warmup Iteration  76: 1111,327 us/op
+# Warmup Iteration  77: 1359,243 us/op
+# Warmup Iteration  78: 1439,327 us/op
+# Warmup Iteration  79: 1597,301 us/op
+# Warmup Iteration  80: 1911,969 us/op
+# Warmup Iteration  81: 1578,708 us/op
+# Warmup Iteration  82: 1534,331 us/op
+# Warmup Iteration  83: 1397,856 us/op
+# Warmup Iteration  84: 1323,443 us/op
+# Warmup Iteration  85: 1367,905 us/op
+# Warmup Iteration  86: 1073,255 us/op
+# Warmup Iteration  87: 2334,138 us/op
+# Warmup Iteration  88: 1642,785 us/op
+# Warmup Iteration  89: 1777,897 us/op
+# Warmup Iteration  90: 1784,062 us/op
+# Warmup Iteration  91: 1445,375 us/op
+# Warmup Iteration  92: 1059,109 us/op
+# Warmup Iteration  93: 1022,301 us/op
+# Warmup Iteration  94: 1263,679 us/op
+# Warmup Iteration  95: 1380,111 us/op
+# Warmup Iteration  96: 1221,491 us/op
+# Warmup Iteration  97: 993,292 us/op
+# Warmup Iteration  98: 965,527 us/op
+# Warmup Iteration  99: 1276,051 us/op
+# Warmup Iteration 100: 1073,576 us/op
+# Warmup Iteration 101: 1456,187 us/op
+# Warmup Iteration 102: 1085,005 us/op
+# Warmup Iteration 103: 976,697 us/op
+# Warmup Iteration 104: 1372,245 us/op
+
+# Run progress: 87,50% complete, ETA 00:00:14
+# Fork: 2 of 2
+# Warmup Iteration   1: OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+18287,400 us/op
+# Warmup Iteration   2: 14460,350 us/op
+# Warmup Iteration   3: 9065,133 us/op
+# Warmup Iteration   4: 6788,731 us/op
+# Warmup Iteration   5: 6337,856 us/op
+# Warmup Iteration   6: 5528,237 us/op
+# Warmup Iteration   7: 5291,933 us/op
+# Warmup Iteration   8: 6130,189 us/op
+# Warmup Iteration   9: 5978,100 us/op
+# Warmup Iteration  10: 4139,222 us/op
+# Warmup Iteration  11: 4257,504 us/op
+# Warmup Iteration  12: 3672,976 us/op
+# Warmup Iteration  13: 3983,271 us/op
+# Warmup Iteration  14: 4638,130 us/op
+# Warmup Iteration  15: 3871,439 us/op
+# Warmup Iteration  16: 3361,550 us/op
+# Warmup Iteration  17: 3241,540 us/op
+# Warmup Iteration  18: 3822,216 us/op
+# Warmup Iteration  19: 4074,318 us/op
+# Warmup Iteration  20: 3697,610 us/op
+# Warmup Iteration  21: 3101,609 us/op
+# Warmup Iteration  22: 2966,538 us/op
+# Warmup Iteration  23: 2713,598 us/op
+# Warmup Iteration  24: 2674,429 us/op
+# Warmup Iteration  25: 3119,886 us/op
+# Warmup Iteration  26: 2561,630 us/op
+# Warmup Iteration  27: 3247,574 us/op
+# Warmup Iteration  28: 2661,780 us/op
+# Warmup Iteration  29: 2972,918 us/op
+# Warmup Iteration  30: 4693,050 us/op
+# Warmup Iteration  31: 3147,815 us/op
+# Warmup Iteration  32: 2465,734 us/op
+# Warmup Iteration  33: 2312,391 us/op
+# Warmup Iteration  34: 2418,256 us/op
+# Warmup Iteration  35: 2248,022 us/op
+# Warmup Iteration  36: 1997,449 us/op
+# Warmup Iteration  37: 2485,745 us/op
+# Warmup Iteration  38: 2153,134 us/op
+# Warmup Iteration  39: 1902,804 us/op
+# Warmup Iteration  40: 2342,208 us/op
+# Warmup Iteration  41: 2297,450 us/op
+# Warmup Iteration  42: 1692,374 us/op
+# Warmup Iteration  43: 2077,160 us/op
+# Warmup Iteration  44: 1821,817 us/op
+# Warmup Iteration  45: 2151,529 us/op
+# Warmup Iteration  46: 2537,783 us/op
+# Warmup Iteration  47: 1845,787 us/op
+# Warmup Iteration  48: 1807,993 us/op
+# Warmup Iteration  49: 1526,421 us/op
+# Warmup Iteration  50: 1375,735 us/op
+# Warmup Iteration  51: 1794,112 us/op
+# Warmup Iteration  52: 1931,773 us/op
+# Warmup Iteration  53: 1372,039 us/op
+# Warmup Iteration  54: 1307,016 us/op
+# Warmup Iteration  55: 1607,122 us/op
+# Warmup Iteration  56: 1473,526 us/op
+# Warmup Iteration  57: 1253,289 us/op
+# Warmup Iteration  58: 1482,246 us/op
+# Warmup Iteration  59: 1417,084 us/op
+# Warmup Iteration  60: 1970,284 us/op
+# Warmup Iteration  61: 1574,804 us/op
+# Warmup Iteration  62: 1639,345 us/op
+# Warmup Iteration  63: 2000,615 us/op
+# Warmup Iteration  64: 2142,624 us/op
+# Warmup Iteration  65: 1605,895 us/op
+# Warmup Iteration  66: 1924,841 us/op
+# Warmup Iteration  67: 1493,480 us/op
+# Warmup Iteration  68: 1283,231 us/op
+# Warmup Iteration  69: 1277,057 us/op
+# Warmup Iteration  70: 1404,714 us/op
+# Warmup Iteration  71: 1394,923 us/op
+# Warmup Iteration  72: 1340,345 us/op
+# Warmup Iteration  73: 1380,291 us/op
+# Warmup Iteration  74: 1371,753 us/op
+# Warmup Iteration  75: 1253,118 us/op
+# Warmup Iteration  76: 1412,462 us/op
+# Warmup Iteration  77: 1212,797 us/op
+# Warmup Iteration  78: 1242,721 us/op
+# Warmup Iteration  79: 1341,391 us/op
+# Warmup Iteration  80: 1373,070 us/op
+# Warmup Iteration  81: 1406,221 us/op
+# Warmup Iteration  82: 1120,265 us/op
+# Warmup Iteration  83: 1222,170 us/op
+# Warmup Iteration  84: 1673,459 us/op
+# Warmup Iteration  85: 1507,146 us/op
+# Warmup Iteration  86: 1384,659 us/op
+# Warmup Iteration  87: 1024,908 us/op
+# Warmup Iteration  88: 959,005 us/op
+# Warmup Iteration  89: 958,127 us/op
+# Warmup Iteration  90: 1181,318 us/op
+# Warmup Iteration  91: 1526,463 us/op
+# Warmup Iteration  92: 2035,343 us/op
+# Warmup Iteration  93: 2042,768 us/op
+# Warmup Iteration  94: 1215,009 us/op
+# Warmup Iteration  95: 1824,307 us/op
+# Warmup Iteration  96: 1803,607 us/op
+# Warmup Iteration  97: 1256,940 us/op
+# Warmup Iteration  98: 1113,261 us/op
+# Warmup Iteration  99: 979,002 us/op
+# Warmup Iteration 100: 986,761 us/op
+# Warmup Iteration 101: 1542,892 us/op
+# Warmup Iteration 102: 1346,178 us/op
+# Warmup Iteration 103: 1031,093 us/op
+# Warmup Iteration 104: 1310,077 us/op
+# Warmup Iteration 105: 1215,241 us/op
+# Warmup Iteration 106: 993,487 us/op
+# Warmup Iteration 107: 1382,894 us/op
+# Warmup Iteration 108: 1046,080 us/op
+# Warmup Iteration 109: 933,160 us/op
+# Warmup Iteration 110: 1256,377 us/op
+# Warmup Iteration 111: 1199,830 us/op
+# Warmup Iteration 112: 1301,286 us/op
+# Warmup Iteration 113: 1257,898 us/op
+# Warmup Iteration 114: 1111,597 us/op
+
+
+Result "control.ProductControlTest_JU5Benchmark.benchmark_read_prodottoEsistente_attributiEForward":
+  1996,924 ±(99.9%) 229,757 us/op [Average]
+  (min, avg, max) = (933,160, 1996,924, 6657,675), stdev = 972,804
+  CI (99.9%): [1767,167, 2226,681] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:01:59
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark                                                                                       (prodotti)       (tipo)  Mode  Cnt     Score     Error  Units
+Model.Bean.CartBeanTest_JU5Benchmark.benchmark_addProduct_prodottoNuovo_vieneAggiuntoAllaLista         N/A          N/A  avgt  200   460,846 ±  59,339  us/op
+benchmarks.CartBeanBenchmark.contiene                                                                   50          N/A  avgt  200    25,300 ±   0,203  ns/op
+benchmarks.HtmlEscapeBenchmark.escape                                                                  N/A  DESCRIZIONE  avgt  200    52,120 ±   0,531  ns/op
+control.ProductControlTest_JU5Benchmark.benchmark_read_prodottoEsistente_attributiEForward             N/A          N/A  avgt  200  1996,924 ± 229,757  us/op
+
+Benchmark result is saved to C:\Users\megli\OneDrive\Desktop\TSW-E-commerce\risultati-jmh\10-strategia-fcn.json
