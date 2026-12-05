@@ -43,7 +43,7 @@ import org.openjdk.jmh.annotations.Warmup;
  * - verificaTest: il Launcher non lancia eccezioni se un test fallisce o non viene trovato, quindi il benchmark
  *   misurerebbe in silenzio un test rotto o nessun test. Prima delle misure ogni test viene eseguito una volta
  *   e il benchmark si ferma se non passa;
- * - System.out scartato durante le misure: CartBean.addProduct stampa una riga a ogni chiamata.
+ * - System.out scartato durante le misure: prima del Lab 6 CartBean.addProduct stampava una riga a ogni chiamata.
  */
 @Warmup(iterations = 5, time = 1, timeUnit = TimeUnit.SECONDS)
 @Measurement(iterations = 5, time = 1, timeUnit = TimeUnit.SECONDS)

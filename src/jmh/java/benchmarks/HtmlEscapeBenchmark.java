@@ -26,7 +26,7 @@ import control.Html;
  * costante: così il JIT non può calcolare il risultato una volta sola (constant folding).
  *
  * escapeOriginale è la versione di Html.escape precedente al Lab 6, tenuta come termine di confronto per la
- * versione attuale (benchmarking.md, sezione 5).
+ * versione attuale (benchmarking.md, sezione 4).
  */
 @Warmup(iterations = 5, time = 1, timeUnit = TimeUnit.SECONDS)
 @Measurement(iterations = 5, time = 1, timeUnit = TimeUnit.SECONDS)

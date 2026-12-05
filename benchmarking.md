@@ -18,7 +18,7 @@ Output e JSON di ogni esecuzione sono in [risultati-jmh/](risultati-jmh/).
   caratteri), descrizione (410), recensione con 9 caratteri speciali.
 - `CartBean`: ogni azione sul carrello dell'ospite cerca il prodotto per ID scorrendo la lista. Carrelli da 1,
   10 e 50 prodotti, prodotto cercato in fondo.
-- 4 test di `CartBeanTest` convertiti con JU2JMH (sezione 4).
+- test di `CartBeanTest` e `ProductControlTest` convertiti con JU2JMH (sezione 5).
 
 Esclusi i DAO: il loro tempo è quello del database.
 
@@ -28,7 +28,7 @@ Esclusi i DAO: il loro tempo è quello del database.
 `CartBean` sono stabili dalla prima iterazione di warm-up, quindi 5 s bastano. Ogni benchmark restituisce il
 risultato (niente dead code elimination), legge l'input da un campo dello stato (niente constant folding) e
 lascia lo stato com'era. Si confrontano solo numeri della stessa esecuzione: tra due esecuzioni i valori
-assoluti sono cambiati fino a 2,8 volte (build Docker in parallelo, portatile a batteria).
+assoluti cambiano fino a 2,8 volte (condizioni in [risultati-jmh/](risultati-jmh/README.md)).
 
 ## 4. Risultati e miglioramenti
 
@@ -37,27 +37,30 @@ assoluti sono cambiati fino a 2,8 volte (build Docker in parallelo, portatile a 
 | `escape` nome | 64,6 ± 2,3 ns | 27,4 ± 2,7 ns |
 | `escape` descrizione | 624 ± 30 ns | 72,9 ± 5,2 ns |
 | `escape` recensione | 1000 ± 62 ns | 970 ± 52 ns |
-| `addProduct` + `deleteProduct`, 1 prodotto | 90 ns (run 02) | 6,7 ns |
 
 **Collo di bottiglia: `CartBean.addProduct`.** Stampava una riga su `System.out`, sincronizzato: anche verso
-uno stream che scarta tutto costava ~90 ns, contro 8,5 dello stesso lavoro senza stampa (run 02), che di conseguenza è stata rimossa.
+uno stream che scarta tutto costava ~90 ns, contro 8,5 dello stesso lavoro senza stampa (run 02). Tolta la
+stampa, i due costano uguale (run 04 e 07).
 
 **`Html.escape`.** Copiava sempre il testo e lo ricostruiva carattere per carattere, anche senza nulla da
-sostituire. Una prima alternativa, con `charAt`, era più veloce del 53% sulla descrizione ma più lenta del 25%
-sulla recensione (run 02), quindi è stata scartata. Quella adottata cerca il primo carattere speciale con
-`indexOf`, vettorizzato dalla JVM: se non c'è restituisce il testo, altrimenti copia in blocco la parte prima
+sostituire. Una prima alternativa con `charAt` era più lenta del 25% sulla recensione (run 02) ed è stata
+scartata. Quella adottata cerca il primo carattere speciale con `indexOf`, vettorizzato dalla JVM: se non c'è restituisce il testo, altrimenti copia in blocco la parte prima
 e sostituisce da lì. L'uscita è identica su un milione di testi casuali e un caso nuovo di `HtmlTest`.
 
-La ricerca per ID nel carrello cresce di ~0,8 ns per prodotto (41 ns con 50) e non serve cambiarla.
+La ricerca per ID cresce di ~0,8 ns per prodotto (41 ns con 50): non serve cambiarla.
 
 ## 5. JU2JMH
 
-Con i test JUnit 5 del progetto funziona solo la modalità in cui ogni test viene eseguito da JUnit: abbiamo convertito
-`CartBeanTest`, tenuto 4 test su 10 e aggiunto la configurazione delle misure e una verifica che i test passino
-prima di misurare. Ogni test costa circa 1,4 ms, mentre l'operazione sul carrello costa pochi ns: il benchmark
-misura quasi solo JUnit, e un rallentamento del carrello resterebbe invisibile. JU2JMH conviene con test che
-fanno un lavoro pesante (oltre 1 ms), di conseguenza i metodi critici vanno misurati con benchmark scritti a mano. Il
-benchmark resta utile per AMBER: il suo tempo cala ancora durante la misura, quindi il warm-up fisso non basta.
+Con JUnit 5 funziona solo la modalità in cui ogni test è eseguito da JUnit, che non converte i
+`@ParameterizedTest`. A ogni classe generata abbiamo aggiunto warm-up, misura e fork e una verifica che i test
+passino prima di misurare: senza Mockito e le API delle servlet nel jar, JUnit trovava 0 test.
+
+- `CartBeanTest`, 4 test su 10: operazioni da pochi ns, test da circa 1 ms, si misura quasi solo JUnit.
+- `ProductControlTest`, i suoi 2 `@Test`: tutti i suoi casi superano 1 ms (step 3.2). Nella run 08 costa
+  2,4-2,5 ms (± 12%) contro 0,9-1,2 ms (± 30-40%) di `CartBeanTest`: la differenza è soprattutto Mockito.
+
+JU2JMH conviene con test pesanti; i metodi critici vanno misurati a mano. `CartBeanTest` resta utile per
+AMBER: il suo tempo cala ancora durante la misura.
 
 ## 6. AMBER
 
