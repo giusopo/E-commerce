@@ -4,16 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.description;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -26,7 +23,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -107,16 +103,15 @@ class IMGmodelTest {
     }
 
     @Test
-    @DisplayName("78d - updatePhoto salva il contenuto del file con ruolo e prodotto, e chiude statement e connessione")
-    void updatePhoto_file_immagineSalvataERisorseChiuse(@TempDir Path cartella) throws Exception {
-        Path file = cartella.resolve("foto.jpg");
-        Files.write(file, IMMAGINE);
+    @DisplayName("78d - updatePhoto salva i byte dell'immagine con ruolo e prodotto, e chiude statement e connessione")
+    void updatePhoto_immagine_immagineSalvataERisorseChiuse() throws Exception {
+        InputStream contenuto = new ByteArrayInputStream(IMMAGINE);
 
-        IMGmodel.updatePhoto(ID_PRODOTTO, "principale", file.toString());
+        IMGmodel.updatePhoto(ID_PRODOTTO, "principale", contenuto, IMMAGINE.length);
 
         assertAll(
-                () -> verify(statement, description("contenuto del file, con la sua lunghezza"))
-                        .setBinaryStream(eq(1), any(InputStream.class), eq((long) IMMAGINE.length)),
+                () -> verify(statement, description("byte dell'immagine, con la loro lunghezza"))
+                        .setBinaryStream(1, contenuto, (long) IMMAGINE.length),
                 () -> verify(statement, description("ruolo")).setString(2, "principale"),
                 () -> verify(statement, description("prodotto")).setInt(3, ID_PRODOTTO),
                 () -> verify(statement, description("L'INSERT deve essere eseguito")).executeUpdate(),

@@ -85,7 +85,6 @@ public class UserControl extends HttpServlet {
 
        		 	// controllo se ci sono carrelli pieni in sessione
             	CartBean cart = (CartBean) request.getSession().getAttribute("cart");
-            	System.out.println("il carrello è " + cart);
 
             	if(cart != null) {
                 	List<ProductBean> prodottiCarrello = cart.getProducts();
@@ -262,24 +261,25 @@ public class UserControl extends HttpServlet {
 		return valore == null || valore.trim().isEmpty();
 	}
 
+	// Caratteri cercati nella password. Prima erano regex del tipo ".*[A-Z].*" con Pattern.matches, lente
+	// su un testo lungo (CodeQL, java/polynomial-redos): ora si cerca il singolo carattere con find().
+	private static final Pattern MAIUSCOLA = Pattern.compile("[A-Z]");
+	private static final Pattern MINUSCOLA = Pattern.compile("[a-z]");
+	private static final Pattern CIFRA = Pattern.compile("[0-9]");
+	private static final Pattern SPECIALE = Pattern.compile("[^a-zA-Z0-9 ]");
+	// I fine riga che "." non riconosce: con le vecchie regex una password che li conteneva non era valida.
+	private static final Pattern FINE_RIGA = Pattern.compile("[\\n\\r\\u0085\\u2028\\u2029]");
+
 	private boolean passwordIsValid(String password) {
-        // Controlla se la password ha almeno 8 caratteri e non più di 20
-        boolean lengthCheck = password.length() >= 8 && password.length() <= 20;
+        // Da 8 a 20 caratteri. La lunghezza si controlla per prima: la password arriva dalla richiesta e
+        // può essere lunghissima.
+        if (password.length() < 8 || password.length() > 20 || FINE_RIGA.matcher(password).find()) {
+            return false;
+        }
 
-        // Controlla se la password contiene almeno una lettera maiuscola
-        boolean hasUppercase = Pattern.matches(".*[A-Z].*", password);
-
-        // Controlla se la password contiene almeno una lettera minuscola
-        boolean hasLowercase = Pattern.matches(".*[a-z].*", password);
-
-        // Controlla se la password contiene almeno un numero
-        boolean hasNumber = Pattern.matches(".*[0-9].*", password);
-
-        // Controlla se la password contiene almeno un carattere speciale
-        boolean hasSpecialChar = Pattern.matches(".*[^a-zA-Z0-9 ].*", password);
-
-        // Restituisce true se la password soddisfa tutti i criteri
-        return lengthCheck && hasUppercase && hasLowercase && hasNumber && hasSpecialChar;
+        // Almeno una maiuscola, una minuscola, un numero e un carattere speciale.
+        return MAIUSCOLA.matcher(password).find() && MINUSCOLA.matcher(password).find()
+                && CIFRA.matcher(password).find() && SPECIALE.matcher(password).find();
     }
 
  	private boolean isAllLetter(String inputtxt) {
@@ -290,8 +290,14 @@ public class UserControl extends HttpServlet {
         return Pattern.matches("^[0-9a-zA-Z]*$", inputtxt);
     }
 
+	// Parole separate da un solo punto o trattino, una @ e un dominio che finisce con "." e 2 o 3 caratteri.
+	// Accetta le stesse email della regex di prima, "^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$", che
+	// con il separatore facoltativo dentro il gruppo ripetuto poteva impiegare un tempo esponenziale
+	// (CodeQL, java/redos).
+	private static final Pattern EMAIL = Pattern.compile("^\\w+([.-]\\w+)*@\\w+([.-]\\w+)*\\.\\w{2,3}$");
+
  	private boolean emailIsValid(String inputtxt) {
-        return Pattern.matches("^\\w+([\\.-]?\\w+)*@\\w+([\\.-]?\\w+)*(\\.\\w{2,3})+$", inputtxt);
+        return EMAIL.matcher(inputtxt).matches();
     }
 
  	private boolean phoneNumberIsValid(String inputtxt) {
