@@ -41,6 +41,12 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
+      # Il Maven Wrapper scarica Maven al primo avvio. Lo si fa qui, prima di CodeQL: dopo l'init ogni
+      # comando gira sotto il tracer di CodeQL, e li' il download con wget del wrapper aggiornato fallisce
+      # ("wget: Failed to fetch", PR #12 di Dependabot), mentre nella CI senza tracer funziona.
+      - name: Download Maven (Maven Wrapper)
+        run: ./mvnw -B -ntp --version
+
       # security-and-quality: regole di sicurezza (SQL injection, XSS, path traversal, ...) piu' quelle di
       # qualita' del codice, come chiede il tutorial (la suite predefinita sarebbe security-extended).
       # La v4 dell'azione sostituisce la v3 del tutorial: stesse opzioni, gira su Node 24.
