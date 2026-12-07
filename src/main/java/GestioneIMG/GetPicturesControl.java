@@ -19,6 +19,7 @@ public class GetPicturesControl extends HttpServlet {
         super();
     }
 
+    @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
     	int idProdotto;
@@ -61,6 +62,7 @@ public class GetPicturesControl extends HttpServlet {
 		return png ? "image/png" : "image/jpeg";
 	}
 
+	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		doGet(request, response);
 	}

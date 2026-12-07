@@ -37,6 +37,7 @@ public class AzioniAdminModel implements AzioniAdminModel_intf{
 	// try-with-resources chiude statement e connessione anche in caso di errore,
 	// così le connessioni tornano al pool invece di esaurirlo.
 	// L'id del prodotto lo genera il database: dopo l'inserimento viene scritto nel bean.
+	@Override
 	public boolean inserisciProdotto(ProductBean prodotto)  throws SQLException {
 		String insertSQL = "INSERT INTO prodotto (nome, descrizione, prezzo, grammatura, unita, categoria, subCategoria, QTAmagazzino, percentualeSconto, colorazione, DataInserimento) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 		boolean inserito;
@@ -74,6 +75,7 @@ public class AzioniAdminModel implements AzioniAdminModel_intf{
 
 	// Come inserisciProdotto: true solo se lo sconto è stato salvato. Con un id inesistente non viene
 	// modificata nessuna riga e il chiamante mostra la pagina di errore.
+	@Override
 	public boolean modificaSconto(int idProdotto,int percentualeSconto)  throws SQLException{
 		String updateSQL = "UPDATE prodotto SET percentualeSconto = ? WHERE ID = ?";
 

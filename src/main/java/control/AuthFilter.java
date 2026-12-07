@@ -20,9 +20,11 @@ import javax.servlet.http.HttpSession;
  */
 public class AuthFilter implements Filter {
 
+	@Override
 	public void destroy() {
 	}
 
+	@Override
 	public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
 		HttpServletRequest hrequest = (HttpServletRequest) request;
 		HttpServletResponse hresponse = (HttpServletResponse) response;
@@ -54,6 +56,7 @@ public class AuthFilter implements Filter {
 		return percorso.toLowerCase(Locale.ROOT).startsWith("/admin");
 	}
 
+	@Override
 	public void init(FilterConfig fConfig) throws ServletException {
 		System.out.println("Init the filter");
 	}

@@ -1,9 +1,6 @@
 package GestioneIMG;
 
-import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -56,15 +53,18 @@ public class IMGmodel {
 		return immagine;
 	}
 
-	/** Salva come immagine del prodotto, con il ruolo indicato, il file che si trova nel percorso foto. */
-	public static void updatePhoto(int idProdotto, String ruolo, String foto) throws SQLException, IOException {
+	/**
+	 * Salva come immagine del prodotto, con il ruolo indicato, i byte di contenuto (lunghezza in byte).
+	 * L'immagine arriva direttamente dal form, senza passare da un file su disco: prima veniva salvata in
+	 * una cartella dell'applicazione con il nome scelto dal browser (CodeQL, java/path-injection).
+	 * Lo stream lo chiude chi l'ha aperto.
+	 */
+	public static void updatePhoto(int idProdotto, String ruolo, InputStream contenuto, long lunghezza) throws SQLException {
 		String sql = "INSERT INTO immagine(IMMAGINE,RUOLO,PRODOTTO_ID) VALUES(?,?,?)";
-		Path file = Path.of(foto);
 
 		try (Connection connection = ds.getConnection();
-			 PreparedStatement pstmt = connection.prepareStatement(sql);
-			 InputStream contenuto = Files.newInputStream(file)) {
-			pstmt.setBinaryStream(1, contenuto, Files.size(file));
+			 PreparedStatement pstmt = connection.prepareStatement(sql)) {
+			pstmt.setBinaryStream(1, contenuto, lunghezza);
 			pstmt.setString(2, ruolo);
 			pstmt.setInt(3, idProdotto);
 

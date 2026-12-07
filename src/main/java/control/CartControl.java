@@ -27,6 +27,7 @@ public class CartControl extends HttpServlet {
         super();
     }
 
+    @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         CartBean cart = (CartBean) request.getSession().getAttribute("cart");
         boolean login = false;
@@ -54,7 +55,8 @@ public class CartControl extends HttpServlet {
             login = true;
 
             try {
-                cart.setProducts((ArrayList<ProductBean>) cartModel.getProducts(userID));
+                // L'interfaccia restituisce una Collection: si copia in una lista invece di forzarne il tipo.
+                cart.setProducts(new ArrayList<>(cartModel.getProducts(userID)));
             } catch (SQLException e) {
                 e.printStackTrace();
             }
@@ -251,6 +253,7 @@ public class CartControl extends HttpServlet {
     /**
      * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse response)
      */
+    @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         doGet(request, response);
     }

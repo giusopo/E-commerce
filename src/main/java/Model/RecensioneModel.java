@@ -42,6 +42,7 @@ public class RecensioneModel implements RecensioneModel_intf {
 
     public RecensioneModel() {}
 
+    @Override
     public synchronized ArrayList<RecensioneBean> getAllRecensioni(int prodID) throws SQLException {
 
     	String querySQL = "SELECT * FROM recensione WHERE PRODOTTO_ID = ?";
@@ -80,6 +81,7 @@ public class RecensioneModel implements RecensioneModel_intf {
     }
 
     // verifica se un utente loggato ha recensito il prodotto passato
+    @Override
     public synchronized RecensioneBean getRecensione(int userID, int prodID) throws SQLException {
 
     	String querySQL = "SELECT * FROM recensione WHERE PRODOTTO_ID = ? AND userID = ?";
@@ -121,6 +123,7 @@ public class RecensioneModel implements RecensioneModel_intf {
         return recensione;
     }
 
+    @Override
     public synchronized void modificaRecensione(int idRecensione, int punteggio, String commento) throws SQLException {
 
     	String querySQL = "UPDATE recensione SET votazione = ?, commento = ? WHERE ID = ?";
@@ -145,6 +148,7 @@ public class RecensioneModel implements RecensioneModel_intf {
         }
     }
 
+    @Override
     public synchronized void addRecensione(int userID, int prodID, int punteggio, String commento) throws SQLException {
 
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");

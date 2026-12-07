@@ -1,7 +1,7 @@
 package admin;
 
-import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.sql.Date;
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -27,7 +27,6 @@ import Model.Interface.*;
     maxRequestSize = 1024 * 1024 * 50    // 50 MB
 )
 public class AdminControl extends HttpServlet {
-    static String SAVE_DIR = "/uploadTemp";
     private static final long serialVersionUID = 1L;
     /** Pagina di errore dell'applicazione (il nome del file distingue le maiuscole). */
     private static final String PAGINA_ERRORE = "/Error.jsp";
@@ -69,9 +68,8 @@ public class AdminControl extends HttpServlet {
 
                 if (esito) {
                     // l'id è quello generato dal database, scritto nel bean da inserisciProdotto
-                    String percorso = request.getServletContext().getRealPath("");
-                    insImmagine(percorso, p.getID(), "principale", request.getPart("immagine1"));
-                    insImmagine(percorso, p.getID(), "secondaria", request.getPart("immagine2"));
+                    insImmagine(p.getID(), "principale", request.getPart("immagine1"));
+                    insImmagine(p.getID(), "secondaria", request.getPart("immagine2"));
 
                     response.sendRedirect(request.getContextPath() + "/?action=read&ProductID=" + p.getID());
                 } else {
@@ -211,25 +209,21 @@ public class AdminControl extends HttpServlet {
         return valore == null ? "" : valore.trim();
     }
 
-    protected void insImmagine(String pathContext, int id, String ruolo, Part part) throws ServletException, IOException {
-        String savePath = pathContext + File.separator + SAVE_DIR;
-
-        File fileSaveDir = new File(savePath);
-        if (!fileSaveDir.exists()) {
-            fileSaveDir.mkdir();
+    /**
+     * Salva nel database l'immagine caricata nel form, se c'è. I byte passano dalla richiesta al database
+     * senza essere scritti su disco: il nome del file scelto dal browser non diventa mai un percorso.
+     */
+    protected void insImmagine(int id, String ruolo, Part part) throws ServletException, IOException {
+        // Nessun file scelto nel form: il browser manda comunque la parte, ma vuota.
+        if (part == null || part.getSize() <= 0) {
+            return;
         }
 
-        // Solo il nome del file, senza eventuali cartelle indicate dal browser.
-        String fileName = part == null || part.getSubmittedFileName() == null
-                ? "" : new File(part.getSubmittedFileName()).getName();
-        if (!fileName.isEmpty()) {
-            part.write(savePath + File.separator + fileName);
-            try {
-                IMGmodel.updatePhoto(id, ruolo, savePath + File.separator + fileName);
-            } catch (SQLException sqlException) {
-                // Il prodotto c'è ma l'immagine no: l'admin deve saperlo.
-                throw new ServletException("Immagine " + ruolo + " del prodotto " + id + " non salvata", sqlException);
-            }
+        try (InputStream contenuto = part.getInputStream()) {
+            IMGmodel.updatePhoto(id, ruolo, contenuto, part.getSize());
+        } catch (SQLException sqlException) {
+            // Il prodotto c'è ma l'immagine no: l'admin deve saperlo.
+            throw new ServletException("Immagine " + ruolo + " del prodotto " + id + " non salvata", sqlException);
         }
     }
 }

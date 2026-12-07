@@ -485,7 +485,7 @@ Le votazioni (R21) vengono da una seconda query su tutte le recensioni, raggrupp
 | Metodo | Precondizioni | Postcondizioni | Verifica |
 |---|---|---|---|
 | `load(idProdotto, ruolo)` (statico) | — | i byte dell'immagine del prodotto con quel ruolo, oppure `null` se non esiste; errori del database come `SQLException` | 78a, 78b, 78c |
-| `updatePhoto(idProdotto, ruolo, percorso)` (statico) | il file esiste ed è leggibile | inserisce nella tabella `immagine` il contenuto del file con il ruolo e il prodotto indicati; errori come `SQLException` o `IOException` | 78d |
+| `updatePhoto(idProdotto, ruolo, contenuto, lunghezza)` (statico) | `contenuto` è aperto e contiene `lunghezza` byte | inserisce nella tabella `immagine` i byte letti da `contenuto` con il ruolo e il prodotto indicati; errori del database come `SQLException` | 78d |
 
 ### 7.4 Servlet e filtro
 
@@ -691,8 +691,8 @@ così come sono salvati, già sottoposti a escape.
    `admin/modificaProdotto.jsp`; il form invia `impostaSconto`; se lo sconto non è salvato si va alla
    pagina di errore (R23).
 3. Nuovo prodotto: `admin/InserisciProdotto.jsp` invia il form multipart; `AdminControl` controlla i campi
-   (R27), `inserisciProdotto` salva il prodotto e ne legge l'id generato, poi le due immagini vengono scritte
-   nella cartella `uploadTemp` dell'applicazione e salvate nel database con `IMGmodel.updatePhoto` (R24).
+   (R27), `inserisciProdotto` salva il prodotto e ne legge l'id generato, poi le due immagini passano dalla
+   richiesta al database con `IMGmodel.updatePhoto`, senza essere scritte su disco (R24).
 4. Utenti: `admin/visualizzaUtenti.jsp`; se l'elenco non è in sessione, `/Admin?action=visualizzaUtenti`
    lo carica.
 

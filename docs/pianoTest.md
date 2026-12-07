@@ -260,7 +260,7 @@ Si testano l'inserimento e la modifica delle recensioni (`doPost`), la scheda de
 | 78a | `load_ruoloMalevolo_parametriEImmagine` | Con il ruolo `principale' OR '1'='1` il testo non compare nella query: id e ruolo arrivano come parametri, e `load` restituisce i byte letti. |
 | 78b | `load_nessunaRiga_null` | Senza un'immagine con quel ruolo `load` restituisce `null`. |
 | 78c | `load_chiamataRiuscita_risorseChiuse` | Dopo `load` `ResultSet`, statement e connessione sono chiusi. |
-| 78d | `updatePhoto_file_immagineSalvataERisorseChiuse` | `updatePhoto` passa al DB il contenuto del file con la sua lunghezza, il ruolo e il prodotto, e chiude statement e connessione. |
+| 78d | `updatePhoto_immagine_immagineSalvataERisorseChiuse` | `updatePhoto` passa al DB i byte dell'immagine con la loro lunghezza, il ruolo e il prodotto, e chiude statement e connessione. |
 
 ## 13. `HtmlTest`
 

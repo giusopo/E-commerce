@@ -99,6 +99,7 @@ public class UserModel implements UserModel_intf {
         }
     }
 
+    @Override
     public UserBean getUserTramiteCredenziali(String username,String pwd) throws SQLException  {
 
         UserBean user = new UserBean();
@@ -134,6 +135,7 @@ public class UserModel implements UserModel_intf {
     }
 
 
+    @Override
     public int getIdCart(String username,String pwd) throws SQLException  {
 
     	String sql = "SELECT ordine.ID as cartID FROM utente"
@@ -161,6 +163,7 @@ public class UserModel implements UserModel_intf {
         return idCarrello;
     }
 
+    @Override
     public OrdineBean getOrdineById(int idUtente,int idOrdine) throws SQLException  {
 
     	String sql = "SELECT ordine.* FROM utente"
@@ -227,6 +230,7 @@ public class UserModel implements UserModel_intf {
         return ordine;
     }
 
+    @Override
     public ArrayList<Integer> getAllOrdine(int idUtente) throws SQLException  {
 
     	String sql = "SELECT ordine.Id FROM utente"
@@ -252,6 +256,7 @@ public class UserModel implements UserModel_intf {
         return idOrdini;
     }
 
+    @Override
     public int getIdCartByUserId(int id) throws SQLException  {
 
     	String sql = "SELECT ordine.ID as cartID FROM utente"
@@ -312,6 +317,7 @@ public class UserModel implements UserModel_intf {
 
     }
 
+    @Override
     public Collection<UserBean> getUtenti() throws SQLException{
 
         UserBean user;
