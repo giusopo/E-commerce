@@ -330,6 +330,20 @@
                     <version>${junit.version}</version>
                     <scope>compile</scope>
                 </dependency>
+                <!-- ProductControlTest_JU5Benchmark esegue un test di servlet con i mock di Mockito: API delle
+                     servlet (provided) e Mockito (test) servono a runtime, quindi entrano nel jar. -->
+                <dependency>
+                    <groupId>org.apache.tomcat.embed</groupId>
+                    <artifactId>tomcat-embed-core</artifactId>
+                    <version>${tomcat.version}</version>
+                    <scope>compile</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.mockito</groupId>
+                    <artifactId>mockito-junit-jupiter</artifactId>
+                    <version>${mockito.version}</version>
+                    <scope>compile</scope>
+                </dependency>
             </dependencies>
             <build>
                 <directory>${project.basedir}/target/jmh</directory>

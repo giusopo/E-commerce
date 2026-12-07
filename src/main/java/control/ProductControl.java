@@ -61,7 +61,6 @@ public class ProductControl extends HttpServlet {
         try {
 
             if (action != null) {
-            	System.out.println("ProductControl - Action: " + action);
 
                 // productview - visualizzare un singolo prodotto
                 if (action.equalsIgnoreCase("read")) {
@@ -91,7 +90,6 @@ public class ProductControl extends HttpServlet {
                     // se l'utente è loggato e ha lasciato una recensione la mostra (per l'ospite è vuota)
                     req.setAttribute("recensione", modelRecensione.getRecensione(userID, prodID));
                     req.setAttribute("listaRecensioni", modelRecensione.getAllRecensioni(prodID));
-                	System.out.println("sei nel control: "+ req.getAttribute("listaRecensioni"));
 
                     RequestDispatcher dispatcher = getServletContext().getRequestDispatcher("/productView.jsp");
                     dispatcher.forward(req, resp);
@@ -101,8 +99,6 @@ public class ProductControl extends HttpServlet {
                 	String input = req.getParameter("input");
                 	StringBuilder prodotti = model.doRetrieveByInput(input);
 
-                    System.out.println(prodotti);
-                     
                     resp.setContentType("application/json");
                     resp.setCharacterEncoding("UTF-8");
                      
@@ -120,7 +116,6 @@ public class ProductControl extends HttpServlet {
                 // home - visualizza prodotti per categoria
                 else if (action.equalsIgnoreCase("readbycat")) {
                 	String category = req.getParameter("category");
-                	System.out.println("ProductControl - Category: " + category);
 
                 	req.removeAttribute("products");
           			req.setAttribute("products", model.doRetrieveByCat(category, "ID"));
@@ -131,10 +126,8 @@ public class ProductControl extends HttpServlet {
                 // home - visualizza prodotti per categoria e sottocategoria
                 else if (action.equalsIgnoreCase("readbysubcat")) {
                 	String category = req.getParameter("category");
-                	System.out.println("ProductControl - Category: " + category);
 
                 	String subcategory = req.getParameter("subcategory");
-                	System.out.println("ProductControl - SubCategory: " + subcategory);
 
                 	req.removeAttribute("products");
           			req.setAttribute("products", model.doRetrieveBySubCat(category, subcategory, "ID"));
@@ -146,7 +139,6 @@ public class ProductControl extends HttpServlet {
                 }                
             // home - mostra tutti i prodotti nel db
             } else {
-            	System.out.println("ProductControl - Action: no action");
 
             	req.removeAttribute("products");
             	// pagina e prodotti per pagina mancanti o non validi: prima pagina da 15 prodotti

@@ -32,7 +32,7 @@ import Model.Bean.ProductBean;
  *
  * aggiungiERimuoviSenzaStampa è il controllo di aggiungiERimuovi: fa lo stesso lavoro sulla lista senza passare da
  * addProduct. Prima del Lab 6 addProduct stampava una riga su System.out e la differenza tra i due era il costo
- * della stampa (benchmarking.md, sezione 5); ora i due devono costare uguale.
+ * della stampa (benchmarking.md, sezione 4); ora i due devono costare uguale.
  * System.out è sostituito da uno stream che scarta tutto, perché nessuna stampa arrivi alla console di JMH: con
  * la stampa, il costo misurato era un limite inferiore di quello reale, in cui Tomcat scrive su file o console.
  */

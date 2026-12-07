@@ -1,0 +1,309 @@
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Users\megli\.jdks\jdk-21.0.13.1+2\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: Model.Bean.CartBeanTest_JU5Benchmark.benchmark_addProduct_prodottoNuovo_vieneAggiuntoAllaLista
+
+# Run progress: 0,00% complete, ETA 00:02:00
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 6698,034 us/op
+# Warmup Iteration   2: 2799,146 us/op
+# Warmup Iteration   3: 2267,893 us/op
+# Warmup Iteration   4: 1608,825 us/op
+# Warmup Iteration   5: 1102,754 us/op
+Iteration   1: 1143,311 us/op
+Iteration   2: 1104,322 us/op
+Iteration   3: 762,211 us/op
+Iteration   4: 763,463 us/op
+Iteration   5: 586,651 us/op
+
+# Run progress: 8,33% complete, ETA 00:02:03
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 3563,287 us/op
+# Warmup Iteration   2: 2255,919 us/op
+# Warmup Iteration   3: 2006,264 us/op
+# Warmup Iteration   4: 1208,352 us/op
+# Warmup Iteration   5: 1115,433 us/op
+Iteration   1: 973,341 us/op
+Iteration   2: 1290,571 us/op
+Iteration   3: 912,396 us/op
+Iteration   4: 796,995 us/op
+Iteration   5: 641,399 us/op
+
+
+Result "Model.Bean.CartBeanTest_JU5Benchmark.benchmark_addProduct_prodottoNuovo_vieneAggiuntoAllaLista":
+  897,466 ±(99.9%) 346,323 us/op [Average]
+  (min, avg, max) = (586,651, 897,466, 1290,571), stdev = 229,071
+  CI (99.9%): [551,143, 1243,789] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Users\megli\.jdks\jdk-21.0.13.1+2\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: Model.Bean.CartBeanTest_JU5Benchmark.benchmark_decrementa_quantitaUno_prodottoRimosso
+
+# Run progress: 16,67% complete, ETA 00:01:50
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 3499,340 us/op
+# Warmup Iteration   2: 2384,236 us/op
+# Warmup Iteration   3: 1661,007 us/op
+# Warmup Iteration   4: 1151,088 us/op
+# Warmup Iteration   5: 1049,407 us/op
+Iteration   1: 1072,050 us/op
+Iteration   2: 1039,936 us/op
+Iteration   3: 680,104 us/op
+Iteration   4: 699,728 us/op
+Iteration   5: 628,517 us/op
+
+# Run progress: 25,00% complete, ETA 00:01:39
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 4813,300 us/op
+# Warmup Iteration   2: 2466,365 us/op
+# Warmup Iteration   3: 1965,005 us/op
+# Warmup Iteration   4: 1317,096 us/op
+# Warmup Iteration   5: 1120,725 us/op
+Iteration   1: 1279,558 us/op
+Iteration   2: 1215,531 us/op
+Iteration   3: 740,890 us/op
+Iteration   4: 806,903 us/op
+Iteration   5: 665,161 us/op
+
+
+Result "Model.Bean.CartBeanTest_JU5Benchmark.benchmark_decrementa_quantitaUno_prodottoRimosso":
+  882,838 ±(99.9%) 370,726 us/op [Average]
+  (min, avg, max) = (628,517, 882,838, 1279,558), stdev = 245,212
+  CI (99.9%): [512,112, 1253,564] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Users\megli\.jdks\jdk-21.0.13.1+2\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: Model.Bean.CartBeanTest_JU5Benchmark.benchmark_deleteProduct_stessoIdPrezzoDiverso_prodottoRimosso
+
+# Run progress: 33,33% complete, ETA 00:01:28
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 3709,172 us/op
+# Warmup Iteration   2: 2411,941 us/op
+# Warmup Iteration   3: 1715,750 us/op
+# Warmup Iteration   4: 1198,448 us/op
+# Warmup Iteration   5: 1184,527 us/op
+Iteration   1: 1037,271 us/op
+Iteration   2: 1194,616 us/op
+Iteration   3: 760,505 us/op
+Iteration   4: 874,903 us/op
+Iteration   5: 687,070 us/op
+
+# Run progress: 41,67% complete, ETA 00:01:17
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 4239,810 us/op
+# Warmup Iteration   2: 2284,236 us/op
+# Warmup Iteration   3: 1678,643 us/op
+# Warmup Iteration   4: 1360,126 us/op
+# Warmup Iteration   5: 1104,383 us/op
+Iteration   1: 1030,876 us/op
+Iteration   2: 1412,438 us/op
+Iteration   3: 764,524 us/op
+Iteration   4: 898,370 us/op
+Iteration   5: 901,649 us/op
+
+
+Result "Model.Bean.CartBeanTest_JU5Benchmark.benchmark_deleteProduct_stessoIdPrezzoDiverso_prodottoRimosso":
+  956,222 ±(99.9%) 333,349 us/op [Average]
+  (min, avg, max) = (687,070, 956,222, 1412,438), stdev = 220,489
+  CI (99.9%): [622,873, 1289,571] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Users\megli\.jdks\jdk-21.0.13.1+2\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: Model.Bean.CartBeanTest_JU5Benchmark.benchmark_incrementa_prodottoIdentico_quantitaDaUnoADue
+
+# Run progress: 50,00% complete, ETA 00:01:06
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 6016,922 us/op
+# Warmup Iteration   2: 3191,563 us/op
+# Warmup Iteration   3: 2946,015 us/op
+# Warmup Iteration   4: 1848,017 us/op
+# Warmup Iteration   5: 1452,535 us/op
+Iteration   1: 1175,372 us/op
+Iteration   2: 1610,933 us/op
+Iteration   3: 1243,902 us/op
+Iteration   4: 1340,642 us/op
+Iteration   5: 801,718 us/op
+
+# Run progress: 58,33% complete, ETA 00:00:55
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: 4566,207 us/op
+# Warmup Iteration   2: 2554,540 us/op
+# Warmup Iteration   3: 2844,521 us/op
+# Warmup Iteration   4: 1612,409 us/op
+# Warmup Iteration   5: 1757,976 us/op
+Iteration   1: 1539,746 us/op
+Iteration   2: 1258,871 us/op
+Iteration   3: 1564,792 us/op
+Iteration   4: 864,281 us/op
+Iteration   5: 795,822 us/op
+
+
+Result "Model.Bean.CartBeanTest_JU5Benchmark.benchmark_incrementa_prodottoIdentico_quantitaDaUnoADue":
+  1219,608 ±(99.9%) 471,134 us/op [Average]
+  (min, avg, max) = (795,822, 1219,608, 1610,933), stdev = 311,626
+  CI (99.9%): [748,474, 1690,742] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Users\megli\.jdks\jdk-21.0.13.1+2\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: control.ProductControlTest_JU5Benchmark.benchmark_modificaRecensione_recensioneDellUtente_modificataERispostaPositiva
+
+# Run progress: 66,67% complete, ETA 00:00:44
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+9726,358 us/op
+# Warmup Iteration   2: 5326,321 us/op
+# Warmup Iteration   3: 4117,257 us/op
+# Warmup Iteration   4: 3442,323 us/op
+# Warmup Iteration   5: 2708,942 us/op
+Iteration   1: 2344,521 us/op
+Iteration   2: 2675,338 us/op
+Iteration   3: 2331,477 us/op
+Iteration   4: 2544,501 us/op
+Iteration   5: 2719,291 us/op
+
+# Run progress: 75,00% complete, ETA 00:00:33
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+11049,336 us/op
+# Warmup Iteration   2: 5732,413 us/op
+# Warmup Iteration   3: 4785,858 us/op
+# Warmup Iteration   4: 3460,646 us/op
+# Warmup Iteration   5: 3069,999 us/op
+Iteration   1: 2583,111 us/op
+Iteration   2: 2489,279 us/op
+Iteration   3: 2255,472 us/op
+Iteration   4: 2294,596 us/op
+Iteration   5: 2082,665 us/op
+
+
+Result "control.ProductControlTest_JU5Benchmark.benchmark_modificaRecensione_recensioneDellUtente_modificataERispostaPositiva":
+  2432,025 ±(99.9%) 306,690 us/op [Average]
+  (min, avg, max) = (2082,665, 2432,025, 2719,291), stdev = 202,856
+  CI (99.9%): [2125,335, 2738,714] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.13.1, OpenJDK 64-Bit Server VM, 21.0.13.1+2-LTS
+# VM invoker: C:\Users\megli\.jdks\jdk-21.0.13.1+2\bin\java.exe
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: control.ProductControlTest_JU5Benchmark.benchmark_read_prodottoEsistente_attributiEForward
+
+# Run progress: 83,33% complete, ETA 00:00:22
+# Fork: 1 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+9348,723 us/op
+# Warmup Iteration   2: 5989,330 us/op
+# Warmup Iteration   3: 4274,576 us/op
+# Warmup Iteration   4: 3353,132 us/op
+# Warmup Iteration   5: 3495,266 us/op
+Iteration   1: 2535,696 us/op
+Iteration   2: 2840,646 us/op
+Iteration   3: 2300,559 us/op
+Iteration   4: 2311,334 us/op
+Iteration   5: 2433,477 us/op
+
+# Run progress: 91,67% complete, ETA 00:00:11
+# Fork: 2 of 2
+The Dynamic Halt is NOT Active
+# Warmup Iteration   1: OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+10775,527 us/op
+# Warmup Iteration   2: 6271,532 us/op
+# Warmup Iteration   3: 4305,831 us/op
+# Warmup Iteration   4: 3073,568 us/op
+# Warmup Iteration   5: 2873,751 us/op
+Iteration   1: 2739,770 us/op
+Iteration   2: 2694,918 us/op
+Iteration   3: 2390,587 us/op
+Iteration   4: 2495,721 us/op
+Iteration   5: 2685,989 us/op
+
+
+Result "control.ProductControlTest_JU5Benchmark.benchmark_read_prodottoEsistente_attributiEForward":
+  2542,869 ±(99.9%) 285,433 us/op [Average]
+  (min, avg, max) = (2300,559, 2542,869, 2840,646), stdev = 188,796
+  CI (99.9%): [2257,436, 2828,303] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:02:18
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark                                                                                                              Mode  Cnt     Score     Error  Units
+Model.Bean.CartBeanTest_JU5Benchmark.benchmark_addProduct_prodottoNuovo_vieneAggiuntoAllaLista                         avgt   10   897,466 ± 346,323  us/op
+Model.Bean.CartBeanTest_JU5Benchmark.benchmark_decrementa_quantitaUno_prodottoRimosso                                  avgt   10   882,838 ± 370,726  us/op
+Model.Bean.CartBeanTest_JU5Benchmark.benchmark_deleteProduct_stessoIdPrezzoDiverso_prodottoRimosso                     avgt   10   956,222 ± 333,349  us/op
+Model.Bean.CartBeanTest_JU5Benchmark.benchmark_incrementa_prodottoIdentico_quantitaDaUnoADue                           avgt   10  1219,608 ± 471,134  us/op
+control.ProductControlTest_JU5Benchmark.benchmark_modificaRecensione_recensioneDellUtente_modificataERispostaPositiva  avgt   10  2432,025 ± 306,690  us/op
+control.ProductControlTest_JU5Benchmark.benchmark_read_prodottoEsistente_attributiEForward                             avgt   10  2542,869 ± 285,433  us/op
+
+Benchmark result is saved to risultati-jmh/08-ju2jmh-confronto.json

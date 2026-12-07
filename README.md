@@ -44,6 +44,11 @@ prestazioni. Si eseguono con il profilo Maven `jmh`:
 java -jar target/jmh/benchmarks.jar HtmlEscapeBenchmark
 ```
 
+Script PowerShell per i comandi più lunghi (`Get-Help scripts/<nome>.ps1` per opzioni ed esempi):
+`Invoke-Jmh.ps1` esegue i benchmark e salva i risultati in `risultati-jmh/`; `Start-JptService.ps1` avvia il
+servizio dei modelli di AMBER; `Invoke-JmhStrategie.ps1` confronta warm-up fisso e AMBER; `Invoke-Ju2Jmh.ps1`
+converte una classe di test con JU2JMH.
+
 ### Copertura e mutation testing
 
 JaCoCo misura la copertura a ogni push: la pipeline la invia a Codecov e fallisce se le soglie non sono

@@ -85,18 +85,27 @@ jobs:
         if: env.MODEL != 'none'
         run: |
           docker build -t jpt-service amber/jpt_service
+          # -u: output di Python non bufferizzato, così i log mostrano a che punto è il caricamento dei modelli.
           docker run -d --name jpt-service -p 5001:5001 \
             -v "$PWD/scripts/jpt_service_avvio.py:/service/jpt_service_avvio.py:ro" \
-            jpt-service python jpt_service_avvio.py
-          for i in $(seq 1 60); do
+            jpt-service python -u jpt_service_avvio.py
+          # In locale i modelli si caricano in circa 75 s; sul runner servono più di 5 minuti: si aspetta fino a 15.
+          for i in $(seq 1 180); do
             if curl -sf http://localhost:5001/ > /dev/null; then
+              echo "jpt_service pronto dopo $((i * 5)) s"
               curl -s http://localhost:5001/
               exit 0
+            fi
+            if [[ "$(docker inspect -f '{{.State.Running}}' jpt-service)" != "true" ]]; then
+              docker logs jpt-service
+              echo "::error::jpt_service terminato: $(docker inspect -f 'exit {{.State.ExitCode}}, OOMKilled={{.State.OOMKilled}}' jpt-service)"
+              exit 1
             fi
             sleep 5
           done
           docker logs jpt-service
-          echo "::error::jpt_service non risponde su localhost:5001"
+          docker stats --no-stream jpt-service
+          echo "::error::jpt_service non risponde su localhost:5001 dopo 15 minuti"
           exit 1
 
       - name: Run benchmarks
