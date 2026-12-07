@@ -1,0 +1,90 @@
+name: CodeQL Analysis
+
+# Lab 7, step 3.2 e 6.1: analisi statica di sicurezza del codice Java con CodeQL (configurazione "Advanced").
+# Gli avvisi compaiono in Security -> Code scanning e, nelle pull request, come commenti sulle righe modificate.
+# La configurazione "Default" di CodeQL nelle impostazioni del repository deve restare disattivata: GitHub
+# rifiuta i risultati di un workflow come questo quando e' attiva.
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  # Una volta a settimana (lunedi', 03:00 UTC): CodeQL aggiorna le sue regole e puo' trovare problemi nuovi
+  # anche in codice che non e' cambiato.
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+# Privilegio minimo: il GITHUB_TOKEN puo' solo leggere il codice; il job aggiunge cio' che serve a CodeQL.
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (java)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+      # Caricare i risultati in Code scanning e leggere gli avvisi aperti per il quality gate.
+      security-events: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      # security-and-quality: regole di sicurezza (SQL injection, XSS, path traversal, ...) piu' quelle di
+      # qualita' del codice, come chiede il tutorial (la suite predefinita sarebbe security-extended).
+      # La v4 dell'azione sostituisce la v3 del tutorial: stesse opzioni, gira su Node 24.
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: java
+          build-mode: manual
+          queries: security-and-quality
+
+      # CodeQL osserva la compilazione: si compila solo il codice dell'applicazione, i test non vanno in
+      # produzione. Stesso Maven Wrapper della pipeline CI.
+      - name: Build project
+        run: ./mvnw -B -ntp clean compile
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:java"
+
+      # Quality gate (step 6.1): il workflow fallisce se restano avvisi di sicurezza aperti di gravita'
+      # high o critical. Si leggono gli avvisi di Code scanning e non il file SARIF, cosi' un avviso
+      # chiuso con una motivazione (falso positivo, codice di test) non blocca piu' la pipeline.
+      - name: Quality gate (avvisi high e critical)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REF: ${{ github.ref }}
+        run: |
+          avvisi=$(gh api --paginate \
+            "repos/${{ github.repository }}/code-scanning/alerts?state=open&tool_name=CodeQL&ref=${REF}&per_page=100" \
+            --jq '.[] | select(.rule.security_severity_level == "high" or .rule.security_severity_level == "critical")
+                  | "\(.rule.security_severity_level)\t\(.rule.id)\t\(.most_recent_instance.location.path):\(.most_recent_instance.location.start_line)"')
+          {
+            echo "## Quality gate CodeQL"
+            echo ""
+            if [[ -z "$avvisi" ]]; then
+              echo "Nessun avviso di sicurezza aperto di gravita' high o critical."
+            else
+              echo "| Gravita' | Regola | Posizione |"
+              echo "|---|---|---|"
+              echo "$avvisi" | awk -F'\t' '{print "| " $1 " | `" $2 "` | `" $3 "` |"}'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ -n "$avvisi" ]]; then
+            echo "::error::Avvisi di sicurezza high/critical aperti: vedere Security -> Code scanning"
+            exit 1
+          fi
