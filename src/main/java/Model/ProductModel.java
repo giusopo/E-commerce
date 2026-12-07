@@ -43,6 +43,7 @@ public class ProductModel implements ProductModel_intf {
 		}
 	}
 
+	@Override
 	public StringBuilder doRetrieveByInput(String input) throws SQLException {
 
     	 StringBuilder prodotti = new StringBuilder("["); // Uso StringBuilder per efficienza

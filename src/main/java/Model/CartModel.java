@@ -48,6 +48,7 @@ public class CartModel implements CartModel_intf{
 	// giaPresente viene dal chiamante: il carrello è già caricato in sessione, quindi non serve una query
 	// in più per sapere se il prodotto c'è. Se c'è, la sua quantità aumenta di qta; altrimenti il prodotto
 	// viene inserito con quantità qta.
+	@Override
 	public synchronized void addProduct(int idCarrello,ProductBean prodotto, boolean giaPresente,int qta) throws SQLException {
 
 	    String querySQL;
@@ -87,6 +88,7 @@ public class CartModel implements CartModel_intf{
 
 	// idCarrello è l'id dell'ordine "in corso" dell'utente, cioè il suo carrello.
 	// isUltimo vero toglie il prodotto; falso toglie un pezzo, ma solo se ne resta almeno uno.
+	@Override
 	public void deleteProduct(int idCarrello,ProductBean prodotto,boolean isUltimo) throws SQLException {
 
 	    String querySQL;
@@ -111,6 +113,7 @@ public class CartModel implements CartModel_intf{
         }
 	}
 
+	@Override
 	public ArrayList<ProductBean> getProducts(int id) throws SQLException {
 
 	    String selectSQL = "SELECT " + TABLE_PRODOTTO + ".*, " + RELAZIONE + ".QTAordinata " +
@@ -152,6 +155,7 @@ public class CartModel implements CartModel_intf{
 	}
 
 	// Restituisce l'id del nuovo carrello dell'utente.
+	@Override
 	public int confermaOrdine(String indirizzoConsegna,int idOrdine, int idUtente, List<ProductBean> prodotti) throws SQLException {
 	    String queryPrezziFatturati = "UPDATE contiene SET prezzo_all_acquisto = ? WHERE id_ordine = ? AND id_prodotto = ?";
 	    // La giacenza diminuisce solo se basta: altrimenti la riga non viene aggiornata e l'ordine fallisce.
