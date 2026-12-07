@@ -1,0 +1,102 @@
+# Lab 7, step 5.3 e 6.3: aggiornamenti di versione con Dependabot, con le opzioni del tutorial (controllo
+# giornaliero, al massimo 10 PR aperte, prefisso "deps" con lo scope: "deps(deps): ..." o "deps(deps-dev): ...").
+# Dependabot controlla le dipendenze Maven, le GitHub Actions dei workflow e le immagini Docker, e apre una pull
+# request per ogni aggiornamento (o gruppo di aggiornamenti). I revisori li chiede .github/CODEOWNERS: l'opzione
+# reviewers del tutorial non e' piu' tra quelle di dependabot.yml e la documentazione di GitHub indica CODEOWNERS.
+# Ogni PR passa dalla pipeline CI, CodeQL compreso, e va rivista prima del merge (security.md).
+# Gli aggiornamenti di sicurezza (Dependabot security updates) si attivano dalle impostazioni del repository e
+# non dipendono da questo file.
+version: 2
+
+updates:
+  - package-ecosystem: "maven"
+    directory: "/"
+    schedule:
+      interval: "daily"
+      time: "06:00"
+      timezone: "Europe/Rome"
+    open-pull-requests-limit: 10
+    assignees:
+      - "giusopo"
+      - "MarcoMeg03"
+    labels:
+      - "dependencies"
+      - "java"
+    commit-message:
+      prefix: "deps"
+      include: "scope"
+    # Patch e minor in un'unica PR, per non riempire il repository; le major restano PR separate.
+    groups:
+      maven-minor-patch:
+        update-types: ["minor", "patch"]
+    ignore:
+      # Il progetto usa javax.servlet e richiede Tomcat 9 (README): Tomcat 10 e successivi passano a
+      # jakarta.servlet e non sono compatibili senza migrare il codice.
+      - dependency-name: "org.apache.tomcat*:*"
+        update-types: ["version-update:semver-major"]
+      # jmh-core e' AMBER (1.37-extended), installato da libs/ e non pubblicato su Maven Central
+      # (libs/README.md): una versione di JMH ufficiale toglierebbe il warm-up dinamico.
+      - dependency-name: "org.openjdk.jmh:jmh-core"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "daily"
+      time: "06:00"
+      timezone: "Europe/Rome"
+    open-pull-requests-limit: 10
+    assignees:
+      - "giusopo"
+      - "MarcoMeg03"
+    labels:
+      - "dependencies"
+      - "github_actions"
+    commit-message:
+      prefix: "deps"
+      include: "scope"
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "daily"
+      time: "06:00"
+      timezone: "Europe/Rome"
+    open-pull-requests-limit: 10
+    assignees:
+      - "giusopo"
+      - "MarcoMeg03"
+    labels:
+      - "dependencies"
+      - "docker"
+    commit-message:
+      prefix: "deps"
+      include: "scope"
+    ignore:
+      # Immagine base tomcat:9.x: per lo stesso motivo del pom.xml si resta su Tomcat 9.
+      - dependency-name: "tomcat"
+        update-types: ["version-update:semver-major"]
+
+  # Immagine del database in docker-compose.yml (mariadb:11.4.x, versione LTS).
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    schedule:
+      interval: "daily"
+      time: "06:00"
+      timezone: "Europe/Rome"
+    open-pull-requests-limit: 10
+    assignees:
+      - "giusopo"
+      - "MarcoMeg03"
+    labels:
+      - "dependencies"
+      - "docker"
+    commit-message:
+      prefix: "deps"
+      include: "scope"
+    ignore:
+      # Si resta sulla serie LTS 11.4: le minor successive (11.5, 11.6...) non sono LTS.
+      - dependency-name: "mariadb"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
