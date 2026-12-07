@@ -25,11 +25,11 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       # Maven usa un JDK normale; OpenJML porta con se' il proprio JDK, usato per ESC e per i test RAC.
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: '21'
           distribution: 'temurin'
@@ -37,7 +37,7 @@ jobs:
 
       - name: Cache OpenJML
         id: cache-openjml
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}\openjml
           key: openjml-windows-${{ env.OPENJML_VERSION }}
@@ -99,7 +99,7 @@ jobs:
           $righe | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
 
       - name: Upload OpenJML results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: success() || failure()
         with:
           name: openjml-results
