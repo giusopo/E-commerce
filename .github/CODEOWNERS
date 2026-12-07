@@ -1,0 +1,9 @@
+# Lab 7, step 6.3: revisori delle pull request di Dependabot.
+# GitHub chiede in automatico la revisione ai proprietari dei file modificati da una PR. L'opzione "reviewers"
+# di dependabot.yml non esiste più: la documentazione di GitHub indica di usare questo file.
+# Qui sono elencati i file che Dependabot aggiorna: dipendenze Maven, immagini Docker e workflow.
+
+/pom.xml                 @giusopo @MarcoMeg03
+/Dockerfile              @giusopo @MarcoMeg03
+/docker-compose.yml      @giusopo @MarcoMeg03
+/.github/                @giusopo @MarcoMeg03
