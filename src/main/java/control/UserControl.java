@@ -290,14 +290,12 @@ public class UserControl extends HttpServlet {
         return Pattern.matches("^[0-9a-zA-Z]*$", inputtxt);
     }
 
-	// Parole separate da un solo punto o trattino, una @ e un dominio che finisce con "." e 2 o 3 caratteri.
-	// Accetta le stesse email della regex di prima, "^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$", che
-	// con il separatore facoltativo dentro il gruppo ripetuto poteva impiegare un tempo esponenziale
-	// (CodeQL, java/redos).
-	private static final Pattern EMAIL = Pattern.compile("^\\w+([.-]\\w+)*@\\w+([.-]\\w+)*\\.\\w{2,3}$");
-
+	// PROVA DEL QUALITY GATE (Lab 7) - DA NON MERGIARE.
+	// Vecchia regex dell'email rimessa di proposito: il separatore facoltativo dentro il gruppo ripetuto
+	// la rende vulnerabile a ReDoS (CodeQL, java/redos, gravita' high). Serve a mostrare che CodeQL la
+	// segnala, che la CI fallisce e che il ruleset su main blocca il merge.
  	private boolean emailIsValid(String inputtxt) {
-        return EMAIL.matcher(inputtxt).matches();
+        return Pattern.matches("^\\w+([\\.-]?\\w+)*@\\w+([\\.-]?\\w+)*(\\.\\w{2,3})+$", inputtxt);
     }
 
  	private boolean phoneNumberIsValid(String inputtxt) {
