@@ -2,20 +2,20 @@
 
 ## 1. Code scanning con CodeQL
 
-[`codeql-analysis.yml`](.github/workflows/codeql-analysis.yml) analizza il codice Java a ogni push e pull request(su `main`), ogni lunedì e
-a mano.
+[`codeql-analysis.yml`](.github/workflows/codeql-analysis.yml) analizza il codice Java a ogni push e pull request su
+`main` (lo richiama `ci.yml` dopo i test), ogni lunedì e a mano.
 
-- **Build**: `java`, compilato con `./mvnw clean compile` e Java 21 come nella CI; non analizziamo i test.
-- **Query**: suite `security-and-quality` come indicato dal tutorial, controlla qualità e sicurezza.
-- **Configurazione Advanced**:la configurazione Default delle impostazioni
-  resta spenta, perché se attiva GitHub rifiuta i risultati di un workflow proprio.
-- **Versione**: `codeql-action@v4`, quella attuale, al posto della v3 del tutorial;siccome è più recente.
-- **Quality gate**: l'ultimo passo fallisce se c'è un avviso aperto high o critical.(un avviso chiuso non è bloccante).
+- **Build**: Java 21 e `./mvnw clean compile`, come nella CI; i test non si analizzano.
+- **Query**: suite `security-and-quality` del tutorial: regole di sicurezza e di qualità.
+- **Configurazione Advanced**: la Default resta spenta, perché se attiva GitHub rifiuta i risultati di un
+  workflow proprio.
+- **Versione**: `codeql-action@v4`, più recente della v3 del tutorial.
+- **Quality gate**: l'ultimo passo fallisce se c'è un avviso aperto high o critical (un avviso chiuso non blocca).
 
 ## 2. Secret scanning
 
 Attivi **secret scanning**, che segnala i segreti già nella storia, e **push protection**, che blocca il push di
-un segreto.
+un segreto. Nessun custom pattern: non sono disponibili per i repository di un account personale.
 
 ## 3. Dependabot
 
@@ -34,11 +34,23 @@ gli aggiornamenti di versione con le opzioni del tutorial: controllo giornaliero
 [`ci.yml`](.github/workflows/ci.yml), dopo i test, esegue due job:
 
 - **Security Checks**: richiama `codeql-analysis.yml` (analisi e quality gate) invece di copiarne i passi.
-- **Security Checks (Dependabot)**: fallisce con avvisi di Dependabot aperti high o critical, o se non è possibile legegrli. Il token usa `vulnerability-alerts: read`,`security-events` del tutorial vale solo per il code
-  scanning.
+- **Security Checks (Dependabot)**: fallisce con avvisi di Dependabot aperti high o critical, o se non riesce a
+  leggerli. Il token usa `vulnerability-alerts: read`: `security-events` del tutorial vale solo per il code scanning.
 
-Se un controllo fallisce, fallisce la pipeline: appare un bollino rosso sulla pull/branch [`docker-build.yml`](.github/workflows/docker-build.yml) non pubblica l'immagine. Le gravità minori non
-bloccano: seguono i tempi della policy.
+Se un controllo fallisce, fallisce la pipeline e [`docker-build.yml`](.github/workflows/docker-build.yml) non
+pubblica l'immagine. Le gravità minori non bloccano: seguono i tempi della policy.
+
+**Ruleset su `main`**: si unisce solo con una PR approvata da un revisore 
+(un code owner per `pom.xml`, file
+Docker e `.github/`), con i tre job della CI superati; *Require code scanning results* blocca le PR con nuovi
+avvisi CodeQL high o critical. Niente push forzati né cancellazione del branch.
+
+**Verifica**: la [PR #18](https://github.com/giusopo/E-commerce/pull/18), chiusa senza merge, rimette la vecchia
+regex dell'email: CodeQL trova 3 avvisi high, il quality gate fallisce e il merge resta bloccato.
+
+![Merge bloccato nella PR #18](docs/img/lab7/merge-bloccato.png)
+
+Altre schermate: [avvisi](docs/img/lab7/avvisi-codeql.png), [run](docs/img/lab7/riepilogo-run.png).
 
 ## 5. Policy di sicurezza
 
@@ -54,7 +66,8 @@ bloccano: seguono i tempi della policy.
 Un avviso si chiude senza correzione solo con una motivazione scritta (falso positivo, codice di test, rischio
 accettato).
 
-**PR di Dependabot**: prima del merge si leggono note di rilascio e changelog, CI e CodeQL devono passare e un reviwer approva il merge. 
+**PR di Dependabot**: prima del merge si leggono note di rilascio e changelog; CI e CodeQL devono passare e un
+revisore approva (ruleset).
 
 **Segreti**
 - Password del database: secrets di Docker Compose generati da `scripts/New-DockerSecrets.ps1` in `secrets/`,
@@ -72,10 +85,10 @@ accettato).
 | Strumento | Avvisi | Corretti | Chiusi con motivazione | Tempo di correzione |
 |---|---|---|---|---|
 | CodeQL | 43: 8 high, 2 warning, 33 note | 38 | 5 falsi positivi | circa 1h30 |
-| Secret scanning | *da completare* | | | |
+| Secret scanning | 0 | | | |
 | Dependabot | 0 | | | |
 
 - **High**: 7 ReDoS nelle regex di email e password (`UserControl`), riscritte in forma equivalente; 1 path
   injection nell'upload delle immagini, che ora vanno al database senza passare dal disco.
 - **Falsi positivi**: `NumberFormatException` non gestita, che `CartControl.doGet` invece gestisce (risposta 400).
-- **Dependabot**: 4 PR di aggiornamento, riviste prima del merge.
+- **Dependabot**: 4 PR di aggiornamento (#11-#14), riviste prima del merge.
