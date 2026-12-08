@@ -14,6 +14,9 @@ Ogni push e ogni pull request verso `main` vengono compilati e testati automatic
 che produce il pacchetto `ROOT.war` come artefatto.
 Fasi della pipeline, riproducibilità della build e controlli di qualità sono descritti in [CICD.md](CICD.md).
 
+La sicurezza del codice (Lab 7) è descritta in [security.md](security.md): analisi con CodeQL, secret scanning,
+Dependabot, controlli di sicurezza nella pipeline e regole che bloccano il merge su `main`.
+
 ## Test
 
 I test di unità usano JUnit 6 e Mockito 5 e si trovano in `src/test/java`. Il database non viene usato:
