@@ -104,7 +104,8 @@ grandi, i confronti fini si fanno in locale.
 - **Build benchmarks jar**: crea `target/jmh/benchmarks.jar` con il profilo Maven `jmh`.
 - **Start jpt_service**: costruisce dal repository di AMBER, a un commit fissato, l'immagine Docker del servizio
   con i modelli e la avvia sulla porta 5001 con [`scripts/jpt_service_avvio.py`](scripts/jpt_service_avvio.py),
-  che corregge tre difetti dell'avvio originale; saltato con `none`.
+  che corregge tre difetti dell'avvio originale. Aspetta fino a 15 minuti che i modelli siano caricati (sul
+  runner circa 5-6) e si ferma subito, con il motivo, se il container termina; saltato con `none`.
 - **Run benchmarks** e **Benchmark summary**: esegue JMH e scrive la tabella dei risultati nella pagina della
   run.
 - **Upload benchmark results**: carica l'output e i risultati JSON come artefatto `benchmark-results`.

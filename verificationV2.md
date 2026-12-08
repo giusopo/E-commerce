@@ -8,17 +8,16 @@ OpenJML 21.0.29 per Windows, con JDK 21 e prover Z3 5.1.0 inclusi.
 - **ESC** (`--esc --timeout=10`) su tutti i 101 metodi dei 5 bean;
 - **RAC** (`--rac`) sui 5 bean, usa i test di unità con il profilo Maven `openjml-rac`.
 
-Opzioni: `-encoding UTF-8` e `--nullable-by-default`, perché il codice usa `null` di proposito. In CI c'è il
-workflow manuale *OpenJML Verification* ([CICD.md](CICD.md)).
+Opzioni: `-encoding UTF-8` e `--nullable-by-default`, perché il codice usa `null` di proposito. 
+In CI abbiamo optato per workflow manuale *OpenJML Verification* ([CICD.md](CICD.md)).
 
-**Componenti verificati**: i 5 bean. Esclusi come indica lo step 7.1: servlet e `AuthFilter` (controller,
+**Componenti verificati**: i 5 bean.Esclusi (Step 7.1: Identify Verifiable Components): servlet e `AuthFilter` (controller,
 delegano ad altre classi), `Html` (presentazione, formatta l'output) e DAO (integrazione con un servizio
 esterno, il database).
 
 ## Specifications Added
 
-In tutti i bean i getter restituiscono il campo; i setter senza precondizioni modificano solo il proprio
-campo. Getter, ricerche, `isEmpty`, `equals`, `hashCode` e `toString` sono puri: non modificano nulla. Tutti i metodi tranne i costruttori e `isEmpty` sono `normal_behavior`, quindi
+In tutti i bean i getter restituiscono il campo; i setter operano senza precondizioni sul proprio campo. Getter, ricerche, `isEmpty`, `equals`, `hashCode` e `toString` sono puri: non modificano nulla. Tutti i metodi tranne i costruttori e `isEmpty` sono `normal_behavior`, quindi
 terminano senza eccezioni.
 
 ### `CartBean`

@@ -5,10 +5,9 @@ name: CodeQL Analysis
 # La configurazione "Default" di CodeQL nelle impostazioni del repository deve restare disattivata: GitHub
 # rifiuta i risultati di un workflow come questo quando e' attiva.
 on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
+  # Step 6.4: a ogni push e pull request verso main lo avvia la pipeline CI (job "Security Checks" di
+  # ci.yml), dopo i test; per questo non ha i trigger push e pull_request, che lo farebbero girare due volte.
+  workflow_call:
   # Una volta a settimana (lunedi', 03:00 UTC): CodeQL aggiorna le sue regole e puo' trovare problemi nuovi
   # anche in codice che non e' cambiato.
   schedule:
