@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Collection;
 import java.util.StringJoiner;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -17,6 +19,8 @@ import Model.Bean.ProductBean;
 @WebServlet("/StarControl")
 public class StarControl extends HttpServlet {
 	private static final long serialVersionUID = 1L;
+	/** Gli errori vanno nel log del server, non sulla console come con printStackTrace (regola S4507 di SonarQube). */
+	private static final Logger LOG = Logger.getLogger(StarControl.class.getName());
 
     private ProductModel model = new ProductModel();
 
@@ -32,7 +36,7 @@ public class StarControl extends HttpServlet {
         try {
 			products = model.doRetrieveAll("ID",0,9999);
 		} catch (SQLException e) {
-			e.printStackTrace();
+			LOG.log(Level.SEVERE, "Prodotti non letti per le votazioni", e);
 			response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
 			return;
 		}

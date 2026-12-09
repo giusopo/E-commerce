@@ -6,6 +6,8 @@ import java.sql.Date;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
@@ -28,6 +30,8 @@ import Model.Interface.*;
 )
 public class AdminControl extends HttpServlet {
     private static final long serialVersionUID = 1L;
+    /** Gli errori vanno nel log del server, non sulla console come con printStackTrace (regola S4507 di SonarQube). */
+    private static final Logger LOG = Logger.getLogger(AdminControl.class.getName());
     /** Pagina di errore dell'applicazione (il nome del file distingue le maiuscole). */
     private static final String PAGINA_ERRORE = "/Error.jsp";
     /** Unità di misura ammesse per la grammatura (colonna unita, varchar(2)). */
@@ -62,7 +66,7 @@ public class AdminControl extends HttpServlet {
                     try {
                         esito = model.inserisciProdotto(p);
                     } catch (SQLException e) {
-                        e.printStackTrace();
+                        LOG.log(Level.SEVERE, "Prodotto non inserito", e);
                     }
                 }
 
@@ -81,7 +85,7 @@ public class AdminControl extends HttpServlet {
             	try {
 					request.getSession().setAttribute("products", productModel.doRetrieveByCat("all", "ID"));
 				} catch (SQLException e) {
-					e.printStackTrace();
+					LOG.log(Level.SEVERE, "Prodotti non letti per la modifica dei prezzi", e);
 				}
                 response.sendRedirect(request.getContextPath() + "/admin/modificaProdotto.jsp");
 
@@ -91,7 +95,7 @@ public class AdminControl extends HttpServlet {
                 try {
                     request.getSession().setAttribute("listaUtenti", userModel.getUtenti());
                 } catch (SQLException e) {
-                    e.printStackTrace();
+                    LOG.log(Level.SEVERE, "Utenti non letti", e);
                 }
 
                 response.sendRedirect(request.getContextPath() + "/admin/visualizzaUtenti.jsp");
@@ -113,7 +117,7 @@ public class AdminControl extends HttpServlet {
                     try {
                         salvato = model.modificaSconto(id, sconto);
                     } catch (SQLException e) {
-                        e.printStackTrace();
+                        LOG.log(Level.SEVERE, "Sconto non salvato", e);
                     }
                 }
 

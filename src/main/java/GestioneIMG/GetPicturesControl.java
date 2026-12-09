@@ -2,6 +2,8 @@ package GestioneIMG;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import javax.servlet.ServletException;
 import javax.servlet.ServletOutputStream;
@@ -14,6 +16,8 @@ import javax.servlet.http.HttpServletResponse;
 @WebServlet("/getPicture")
 public class GetPicturesControl extends HttpServlet {
 	private static final long serialVersionUID = 1L;
+	/** Gli errori vanno nel log del server, non sulla console come con printStackTrace (regola S4507 di SonarQube). */
+	private static final Logger LOG = Logger.getLogger(GetPicturesControl.class.getName());
 
     public GetPicturesControl() {
         super();
@@ -36,7 +40,7 @@ public class GetPicturesControl extends HttpServlet {
 		try {
 			immagine = IMGmodel.load(idProdotto, ruolo);
 		} catch (SQLException e) {
-			e.printStackTrace();
+			LOG.log(Level.SEVERE, "Immagine del prodotto non letta dal database", e);
 			response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
 			return;
 		}
