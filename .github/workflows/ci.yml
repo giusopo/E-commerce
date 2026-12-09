@@ -20,8 +20,11 @@ jobs:
       checks: write
 
     steps:
+      # Lab 8: storia completa, serve a SonarQube Cloud per il blame e per riconoscere il codice nuovo.
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Set up JDK 21
         uses: actions/setup-java@v6
@@ -83,6 +86,20 @@ jobs:
       - name: Run JaCoCo quality gates
         run: ./mvnw -B -ntp jacoco:check@check
 
+      # Lab 8: analisi di SonarQube Cloud con lo scanner per Maven, che usa le classi compilate e
+      # target/site/jacoco/jacoco.xml dei passi precedenti (la copertura compare anche su Sonar).
+      # Con sonar.qualitygate.wait il passo fallisce se il Quality Gate del progetto non e' superato.
+      # Su SonarQube Cloud l'Automatic Analysis deve essere disattivata, altrimenti questa analisi fallisce.
+      - name: SonarQube Cloud Scan
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: >
+          ./mvnw -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
+          -Dsonar.host.url=https://sonarcloud.io
+          -Dsonar.organization=giusopo
+          -Dsonar.projectKey=giusopo_E-commerce
+          -Dsonar.qualitygate.wait=true
+
       # Il mutation testing (PIT) non gira a ogni push: ha un workflow a parte, avviato a mano (mutation.yml).
 
       - name: Build application
@@ -95,6 +112,45 @@ jobs:
           name: beautyblind-${{ github.sha }}
           path: target/ROOT.war
           retention-days: 30
+
+  # Lab 8: segreti (API key, token, password) nei commit del push o della pull request.
+  # Gira in parallelo agli altri job: non ha bisogno della build. Il tutorial indica
+  # GitGuardian/ggshield/action@v1, percorso che nel repository di ggshield non esiste:
+  # l'action e' in actions/secret. Le variabili GITHUB_*_SHA dicono a ggshield quali commit scansionare.
+  secret-scan:
+    name: Secret Scanning (GitGuardian)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: GitGuardian Secret Scanning
+        uses: GitGuardian/ggshield/actions/secret@v1.57.0
+        env:
+          GITHUB_PUSH_BEFORE_SHA: ${{ github.event.before }}
+          GITHUB_PUSH_BASE_SHA: ${{ github.event.base }}
+          GITHUB_PULL_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GITHUB_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          GITGUARDIAN_API_KEY: ${{ secrets.GITGUARDIAN_API_KEY }}
+
+  # Lab 8: vulnerabilita' note nelle dipendenze Maven, dirette e transitive. Blocca solo high e critical,
+  # la stessa soglia dei controlli di CodeQL e Dependabot. Variante dell'action con Maven e JDK 21,
+  # come il progetto (il tutorial usa snyk/actions/maven@v1; Snyk documenta le action con @master).
+  snyk:
+    name: Vulnerability Scan (Snyk)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Snyk Vulnerability Scan
+        uses: snyk/actions/maven-3-jdk-21@master
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          args: --severity-threshold=high
 
   # Lab 7, step 6.4: controlli di sicurezza dopo i test. Se falliscono, la pipeline fallisce e
   # docker-build.yml non pubblica l'immagine (parte solo dopo una pipeline riuscita).
