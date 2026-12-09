@@ -2,146 +2,108 @@
 
 ## Verification Setup
 
-OpenJML 21.0.29 per Windows (JDK 21 e prover Z3 5.1.0 inclusi) in `C:\ojml`.
-[`scripts/Invoke-OpenJml.ps1`](scripts/Invoke-OpenJml.ps1) compila con Maven, ricava il classpath e lancia:
+OpenJML 21.0.29 per Windows, con JDK 21 e prover Z3 5.1.0 inclusi.
+[`scripts/Invoke-OpenJml.ps1`](scripts/Invoke-OpenJml.ps1) compila con Maven e lancia:
 
-- **ESC**: `--esc --timeout=10` su tutti i 101 metodi dei 5 bean, log in `target/openjml-esc.log`;
-- **RAC**: `--rac` sui 5 bean, poi tutti i test JUnit con il profilo Maven `openjml-rac` (JDK e
-  `jmlruntime.jar` di OpenJML): ogni test che usa un bean ne controlla i contratti.
+- **ESC** (`--esc --timeout=10`) su tutti i 101 metodi dei 5 bean;
+- **RAC** (`--rac`) sui 5 bean, usa i test di unità con il profilo Maven `openjml-rac`.
 
-Opzioni comuni: `-encoding UTF-8` (nomi con la "à") e `--nullable-by-default`, perché il codice usa `null`
-di proposito (es. sottocategoria). In CI: workflow manuale *OpenJML Verification* ([CICD.md](CICD.md)).
+Opzioni: `-encoding UTF-8` e `--nullable-by-default`, perché il codice usa `null` di proposito. 
+In CI abbiamo optato per workflow manuale *OpenJML Verification* ([CICD.md](CICD.md)).
 
-### Componenti verificati
-
-Lo step 7.1 del Lab indica come adatti alla verifica formale quattro tipi di componenti: classi di servizio
-(*service classes*), validazione dei dati (*data validation*), gestione dello stato (*state management*) e
-controlli di sicurezza (*security checks*). Sconsiglia invece controller, logica di presentazione e classi
-che si integrano con servizi esterni.
-
-| Componente | Categoria dello step 7.1 | Motivo |
-|---|---|---|
-| `CartBean` | State management | Gestisce il carrello dell'ospite, che `CartControl` conserva nella sessione HTTP: è stato dell'applicazione, come il `SessionManager` citato dal Lab. |
-| `ProductBean` | State management | Il carrello è una lista di `ProductBean` e la quantità ordinata è un campo del prodotto, che `CartBean` modifica: i suoi invarianti (quantità ≥ 0, sconto da 0 a 100) fanno parte dello stato del carrello. |
-| `RecensioneBean`, `OrdineBean`, `UserBean` | Nessuna delle quattro | Oggetti del dominio che contengono solo dati. Sono specificati come la classe `User` dell'esempio dello Stage 5 del Lab, con getter puri come chiede lo step 7.2; `RecensioneBean` ha anche due invarianti. |
+**Componenti verificati**: i 5 bean.Esclusi (Step 7.1: Identify Verifiable Components): servlet e `AuthFilter` (controller,
+delegano ad altre classi), `Html` (presentazione, formatta l'output) e DAO (integrazione con un servizio
+esterno, il database).
 
 ## Specifications Added
 
-### `CartBean` (carrello)
+In tutti i bean i getter restituiscono il campo; i setter operano senza precondizioni sul proprio campo. Getter, ricerche, `isEmpty`, `equals`, `hashCode` e `toString` sono puri: non modificano nulla. Tutti i metodi tranne i costruttori e `isEmpty` sono `normal_behavior`, quindi
+terminano senza eccezioni.
 
-| Metodo | Precondizione | Postcondizione | Invariante |
-|---|---|---|---|
-| `CartBean()` (costruttore) | — | Il carrello è vuoto. | Stabilisce: lista dei prodotti non null e di dimensione ≥ 0. |
-| `addProduct(p)` | `p` non null; il carrello ha meno di `Integer.MAX_VALUE` prodotti. | `p` è aggiunto in fondo; gli altri prodotti restano gli stessi e nello stesso ordine. Nessuna eccezione. | Mantiene: lista non null e di dimensione ≥ 0. |
-| `deleteProduct(product)` | `product` non null; nessun elemento null nel carrello. | Se c'è un prodotto con l'ID di `product`, il primo è tolto e gli altri restano nello stesso ordine; altrimenti il carrello non cambia. Nessuna eccezione. | Mantiene: lista non null e di dimensione ≥ 0. |
-| `getProducts()` | — | Restituisce la lista interna, non una copia. Nessuna eccezione. | Pure (`spec_pure`): non modifica nulla. |
-| `setProducts(carrello)` | `carrello` non null e di dimensione ≥ 0 (fatto ovvio, richiesto dal prover). | La lista interna diventa `carrello`; cambia solo questo campo. Nessuna eccezione. | Mantiene: la nuova lista è non null e di dimensione ≥ 0 per la precondizione. |
-| `contiene(bean)` | `bean` non null; nessun elemento null nel carrello. | Vero se e solo se c'è un prodotto con l'ID di `bean`; prezzo e sconto non contano. Nessuna eccezione. | Pure (`spec_pure`): non modifica nulla. |
-| `incrementaQuantitàOrdinata(bean)` | `bean` non null; nessun elemento null nel carrello; se il prodotto c'è, la sua quantità è minore di `Integer.MAX_VALUE`. | Se c'è un prodotto con l'ID di `bean`, la quantità del primo aumenta di 1 e nient'altro cambia; altrimenti il carrello non cambia. Nessuna eccezione. | Mantiene; la quantità ordinata del prodotto resta ≥ 0, come chiede l'invariante di `ProductBean`. |
-| `rimuoviSingolaQuantitàOrdinata(bean)` | `bean` non null; nessun elemento null nel carrello. | Se c'è un prodotto con l'ID di `bean`: con quantità maggiore di 1 la quantità diminuisce di 1 e nient'altro cambia; con quantità al più 1 il prodotto è tolto e gli altri restano nello stesso ordine. Se non c'è, il carrello non cambia. Nessuna eccezione. | Mantiene; la quantità ordinata che diminuisce resta ≥ 1, quindi rispetta l'invariante di `ProductBean`. |
-| `getQuantitàOrdinata(product)` | `product` non null; nessun elemento null nel carrello. | Quantità del primo prodotto con l'ID di `product`, −1 se non c'è. Nessuna eccezione. | Pure (`spec_pure`): non modifica nulla. |
-| `indicePerId(id)` (privato) | Nessun elemento null nel carrello. | Posizione del primo prodotto con ID `id`: tutti quelli prima hanno un ID diverso. −1 se non c'è. Nessuna eccezione. | Pure (`spec_pure`): non modifica nulla. |
+### `CartBean`
 
-### `ProductBean` (prodotto)
+Invariante: la lista dei prodotti non è null e ha dimensione ≥ 0.
 
-| Metodo | Precondizione | Postcondizione | Invariante |
-|---|---|---|---|
-| `ProductBean()` (costruttore) | — | Prodotto vuoto (`isEmpty()` vero), quantità ordinata 0, data di inserimento null, sottocategoria vuota; prezzo all'acquisto, voto medio e numero di recensioni a 0. | Stabilisce: sconto tra 0 e 100, giacenza ≥ 0, quantità ordinata ≥ 0 (valgono tutti 0). |
-| `isEmpty()` | Nome, descrizione, unità, categoria e colorazione non null. | Vero se e solo se l'ID è −1; nome, descrizione, unità, categoria e colorazione sono vuoti; prezzo, grammatura, giacenza e sconto valgono 0. | Pure (`spec_pure`): non modifica nulla. |
-| `setPercentualeSconto(percentualeSconto)` | 0 ≤ `percentualeSconto` ≤ 100. | Lo sconto diventa `percentualeSconto`; cambia solo questo campo. Nessuna eccezione. | Mantiene 0 ≤ sconto ≤ 100 grazie alla precondizione. |
-| `setQTA_magazzino(QTA_magazzino)` | `QTA_magazzino` ≥ 0. | La giacenza diventa `QTA_magazzino`; cambia solo questo campo. Nessuna eccezione. | Mantiene giacenza ≥ 0 grazie alla precondizione. |
-| `setQTA_ordinata(qTAordinata)` | `qTAordinata` ≥ 0. | La quantità ordinata diventa `qTAordinata`; cambia solo questo campo. Nessuna eccezione. | Mantiene quantità ordinata ≥ 0 grazie alla precondizione. |
-| `setID`, `setNome`, `setDescrizione`, `setPrezzo`, `setGrammatura`, `setUnita`, `setCategoria`, `setSubCategoria`, `setColorazione`, `setDataInserimento`, `setPrezzoAllAcquisto`, `setVotazione`, `setNrecensioni` | — | Il campo diventa il valore ricevuto; cambia solo quel campo. Nessuna eccezione. | Mantiene: non modificano sconto, giacenza e quantità ordinata. |
-| `getID`, `getNome`, `getDescrizione`, `getPrezzo`, `getGrammatura`, `getUnita`, `getCategoria`, `getSubCategoria`, `getColorazione`, `getQTA_magazzino`, `getQTA_ordinata`, `getPercentualeSconto`, `getDataInserimento`, `getPrezzoAllAcquisto`, `getVotazione`, `getNrecensioni` | — | Restituiscono il campo. Nessuna eccezione. | Pure (`spec_pure`): non modificano nulla. |
-| `equals(obj)` | — | Vero se e solo se `obj` è lo stesso oggetto, oppure un oggetto della stessa classe con ID, prezzo, grammatura, giacenza, sconto, nome, descrizione, categoria, colorazione e unità uguali. Se vero, i due `hashCode` coincidono (solo RAC). Nessuna eccezione. | Pure (`spec_pure`): non modifica nulla. |
-| `hashCode()` | — | `Objects.hash` degli stessi campi di `equals`. Nessuna eccezione. | Pure (`spec_pure`): non modifica nulla. |
-| `toString()` | — | Testo non null che inizia con `MyClass{` e finisce con `}`. Nessuna eccezione. | Pure (`pure`): non modifica nulla. |
-| `StartoJSON()` | Data di inserimento non null. | Testo JSON non null che inizia con `{"ID":` e finisce con `"}`. Nessuna eccezione. | Pure (`pure`): non modifica nulla. |
+| Metodo | Precondizione | Postcondizione |
+|---|---|---|
+| `CartBean()` | — | Carrello vuoto. |
+| `addProduct(p)` | `p` non null; meno di `Integer.MAX_VALUE` prodotti. | `p` è in fondo; gli altri restano uguali e in ordine. |
+| `setProducts(l)` | `l` non null. | La lista interna diventa `l`. |
+| `indicePerId(id)` (privato), `contiene(p)`, `getQuantitàOrdinata(p)` | Nessun elemento null nel carrello; `p` non null. | Posizione del primo prodotto con quell'ID, −1 se manca; `contiene` è vero se c'è; la quantità è −1 se manca. |
+| `incrementaQuantitàOrdinata(p)` | Nessun elemento null nel carrello; p non null; quantità < `Integer.MAX_VALUE`. | La quantità del prodotto aumenta di 1, nient'altro cambia. |
+| `rimuoviSingolaQuantitàOrdinata(p)`, `deleteProduct(p)` | Nessun elemento null nel carrello; p non null. | Il primo diminuisce la quantità di 1 se è > 1, altrimenti toglie il prodotto; `deleteProduct` lo toglie sempre. Gli altri restano in ordine. |
 
-### `RecensioneBean` (recensione)
+Se l'ID non c'è, nessun metodo modifica il carrello.
 
-| Metodo | Precondizione | Postcondizione | Invariante |
-|---|---|---|---|
-| `RecensioneBean()` (costruttore) | — | Recensione vuota (`isEmpty()` vero). | Stabilisce: data di inserimento non null (l'istante 0) e voto −1. |
-| `isEmpty()` | — | Vero se e solo se ID, voto, prodotto e utente valgono −1, la data è l'istante 0 (1° gennaio 1970) e il commento è null o vuoto. | Pure (`spec_pure`): non modifica nulla. |
-| `setDataInserimento(dataInserimento)` | `dataInserimento` non null. | La data diventa `dataInserimento`; cambia solo questo campo. Nessuna eccezione. | Mantiene data non null grazie alla precondizione. |
-| `setVotazione(votazione)` | `votazione` uguale a −1 oppure 1 ≤ `votazione` ≤ 5. | Il voto diventa `votazione`; cambia solo questo campo. Nessuna eccezione. | Mantiene voto −1 o da 1 a 5 grazie alla precondizione. |
-| `setID`, `setCommento`, `setPRODOTTO_ID`, `setUserID` | — | Il campo diventa il valore ricevuto; cambia solo quel campo. Nessuna eccezione. | Mantiene: non modificano data e voto. |
-| `getID`, `getDataInserimento`, `getVotazione`, `getCommento`, `getPRODOTTO_ID`, `getUserID` | — | Restituiscono il campo. Nessuna eccezione. | Pure (`spec_pure`): non modificano nulla. |
-| `equals(o)` | — | Vero se e solo se `o` è lo stesso oggetto, oppure un oggetto della stessa classe con ID, voto, prodotto, utente, data e commento uguali. Se vero, i due `hashCode` coincidono (solo RAC). Nessuna eccezione. | Pure (`spec_pure`): non modifica nulla. |
-| `hashCode()` | — | `Objects.hash` degli stessi campi di `equals`. Nessuna eccezione. | Pure (`spec_pure`): non modifica nulla. |
-| `toString()` | — | Testo non null che inizia con `RecensioneBean{` e finisce con `}`. Nessuna eccezione. | Pure (`pure`): non modifica nulla. |
+### `ProductBean`
 
-### `OrdineBean` (ordine)
+Invarianti: sconto tra 0 e 100; giacenza e quantità ordinata ≥ 0.
 
-| Metodo | Precondizione | Postcondizione | Invariante |
-|---|---|---|---|
-| `OrdineBean()` (costruttore) | — | ID 0, prezzo totale 0, IVA 0, data di inoltro e indirizzo vuoti; la lista dei prodotti resta null, perché il costruttore non la crea. | — |
-| `setIdOrdine`, `setPrezzoTot`, `setPercentualeIva`, `setDataInoltro`, `setIndirizzoConsegna`, `setProdotti` | — | Il campo diventa il valore ricevuto; cambia solo quel campo. Nessuna eccezione. | — |
-| `getIdOrdine`, `getPrezzoTot`, `getPercentualeIva`, `getDataInoltro`, `getIndirizzoConsegna`, `getProdotti` | — | Restituiscono il campo. Nessuna eccezione. | Pure (`spec_pure`): non modificano nulla. |
+| Metodo | Precondizione | Postcondizione |
+|---|---|---|
+| `ProductBean()` | — | Prodotto vuoto: ID −1, testi vuoti, numeri a 0, data null. |
+| `setPercentualeSconto(s)` | 0 ≤ `s` ≤ 100. | Lo sconto vale `s`. |
+| `setQTA_magazzino(q)`, `setQTA_ordinata(q)` | `q` ≥ 0. | Giacenza o quantità valgono `q`. |
+| `isEmpty()` | Campi di testo non null. | Vero se e solo se ID −1, testi vuoti e prezzo, grammatura, giacenza e sconto a 0. |
+| `equals(o)`, `hashCode()` | — | Uguali se `o` è della stessa classe con gli stessi 10 campi; `hashCode` usa `Objects.hash` sugli stessi campi. Oggetti uguali hanno lo stesso `hashCode` (solo RAC). |
+| `toString()`, `StartoJSON()` | Per `StartoJSON`: data non null. | Testo non null, `MyClass{…}` e `{"ID":…"}`. |
 
-### `UserBean` (utente)
+### `RecensioneBean`
 
-| Metodo | Precondizione | Postcondizione | Invariante |
-|---|---|---|---|
-| `UserBean()` (costruttore) | — | ID 0, nessun carrello (ID −1), non amministratore; nome, cognome, username, email, password, telefono e indirizzo vuoti; data di nascita all'istante 0 (1° gennaio 1970). | — |
-| `setID`, `setCartID`, `setNome`, `setCognome`, `setUserName`, `setDataNascita`, `setEmail`, `setIndirizzoBase`, `setPhoneNumber`, `setPermessiAdmin`, `setPassword` | — | Il campo diventa il valore ricevuto; cambia solo quel campo. Nessuna eccezione. | — |
-| `getID`, `getCartID`, `getNome`, `getCognome`, `getUserName`, `getDataNascita`, `getEmail`, `getIndirizzoBase`, `getPhoneNumber`, `getPermessiAdmin`, `getPassword` | — | Restituiscono il campo. Nessuna eccezione. | Pure (`spec_pure`): non modificano nulla. |
+Invarianti: data di inserimento non null; voto −1 (recensione vuota) oppure da 1 a 5.
+
+| Metodo | Precondizione | Postcondizione |
+|---|---|---|
+| `RecensioneBean()` | — | Recensione vuota. |
+| `setDataInserimento(d)` | `d` non null. | La data vale `d`. |
+| `setVotazione(v)` | `v` = −1 oppure 1 ≤ `v` ≤ 5. | Il voto vale `v`. |
+| `isEmpty()` | — | Vero se e solo se ID, voto, prodotto e utente valgono −1, la data è l'istante 0 e il commento è vuoto o null. |
+| `equals`, `hashCode`, `toString` | — | Come in `ProductBean`, sui 6 campi della recensione; `toString` inizia con `RecensioneBean{`. |
+
+### `OrdineBean` e `UserBean`
+
+Hanno solo costruttore, getter e setter. Il costruttore crea l'oggetto vuoto: l'ordine ha ID 0 e lista dei
+prodotti null; l'utente ha ID 0, carrello −1, testi vuoti e data di nascita all'istante 0.
 
 ## ESC Results
 
-ESC dimostra **90 metodi su 101**: per questi il contratto vale per ogni input possibile. `OrdineBean` è
-dimostrata per intero. Degli altri 11, dieci restano con obblighi aperti e uno (`toString` di
-`ProductBean`) non si conclude entro il limite del prover. Nessuno indica un errore nel codice: dipendono
-da come OpenJML descrive le librerie Java che i metodi usano.
+ESC dimostra **90 metodi su 101**, compresa tutta `OrdineBean`. Gli altri 11 non indicano errori nel
+codice: dipendono da come OpenJML descrive le librerie Java.
 
 | Problema trovato | Soluzione adottata |
 |---|---|
-| Il ciclo di `indicePerId` non si dimostrava: il modello di `ArrayList` di OpenJML non garantisce che `size()` sia ≥ 0. | Dichiarato `products.size() ≥ 0` nell'invariante di `CartBean`. |
-| Con l'invariante "nessun elemento null nella lista", 5 metodi di `CartBean` non si dimostravano più. | La condizione è rimasta una precondizione dei metodi che la usano. |
-| `deleteProduct` e `rimuoviSingolaQuantitàOrdinata`: per il modello di OpenJML `List.remove` può lanciare `UnsupportedOperationException`, anche su un `ArrayList`. | Nessuna modifica: è un limite del modello. RAC controlla i due metodi durante i test. |
-| `indicePerId`: con `--nullable-by-default` il modello di `List.get` può restituire `null`; senza l'opzione il metodo è dimostrato. | Opzione mantenuta, perché senza RAC segnalerebbe ogni `null` che il codice usa di proposito. RAC controlla il metodo durante i test. |
-| Costruttori di `RecensioneBean` e `UserBean`, `isEmpty` di `RecensioneBean`: per il modello, creare una `java.util.Date` può modificare qualunque oggetto, quindi il prover perde ciò che sapeva sugli altri campi. | Nessuna modifica: è un limite del modello. RAC controlla i tre metodi durante i test. |
-| `hashCode` dei due bean: `Objects.hash` non è modellato. | Nessuna modifica per ESC. RAC controlla, a ogni `equals` eseguito dai test, che oggetti uguali abbiano lo stesso `hashCode`. |
-| `toString` dei due bean e `StartoJSON`: la concatenazione di stringhe usa `Object.toString`, il cui modello non esclude eccezioni; per `toString` di `ProductBean` il prover non si conclude. | Nessuna modifica: è un limite del modello. Nessun test esegue questi tre metodi, quindi neanche RAC li controlla. |
+| Il ciclo di `indicePerId` non si dimostrava: il modello di `ArrayList` non garantisce `size() ≥ 0`. | `size() ≥ 0` dichiarato nell'invariante di `CartBean`. |
+| L'invariante "nessun elemento null nella lista" faceva fallire 5 prove di `CartBean`. | Lasciato come precondizione dei metodi che lo usano. |
+| Modelli delle librerie: `List.remove` può lanciare eccezioni (rimozioni dal carrello); `List.get` può restituire `null` con `--nullable-by-default` (`indicePerId`); `Date` (costruttori di `RecensioneBean` e `UserBean`, `isEmpty` di `RecensioneBean`); `Objects.hash` (`hashCode`); `Object.toString` (`toString`, `StartoJSON`). | Nessuna modifica. RAC controlla questi metodi durante i test, tranne `toString` e `StartoJSON`, che nessun test esegue. |
 
 ## RAC Results
 
-RAC viene eseguita sui test di unità del progetto (JUnit e Mockito): sono gli stessi test della suite, fatti
-girare sulle classi compilate da OpenJML con i controlli JML. Con i controlli attivi sui bean, **tutti i
-387 test passano**: i 383 della suite e i 4 di `verifica.RacTest`. Ogni test che crea o modifica un bean ne controlla i contratti; RAC però verifica solo
-i casi che i test eseguono, e nei test dei DAO i bean contengono dati simulati da Mockito.
+RAC gira sui test di unità del progetto (JUnit e Mockito), con i bean compilati da OpenJML: **387 test
+superati**, cioè i 383 della suite e i 4 di `verifica.RacTest`. Controlla solo i casi che i test eseguono;
+nei test dei DAO i dati vengono da Mockito.
 
 | Problema trovato | Soluzione adottata |
 |---|---|
-| Superare i test non bastava a dimostrare che i controlli fossero attivi: lo stesso risultato si avrebbe senza nessun controllo. | Aggiunto `verifica.RacTest`, che si aspetta le violazioni: precondizioni violate da `setProducts(null)` e da uno sconto di 101, invariante violato da uno sconto di 150 scritto con la riflessione. |
-| Errore su `\old` con prodotto assente: la specifica leggeva la quantità di un prodotto che non c'era. | La quantità precedente si legge solo se il prodotto esiste. |
-| L'invariante dello sconto era incompatibile con `prodottoDalForm` di `AdminControl`, che creava il prodotto con sconto 101 prima di scartarlo. | `prodottoDalForm` controlla i valori prima di creare il prodotto. |
-| 5 avvisi di compilazione: le specifiche usano `ArrayList.toArray` e `Object.hashCode`, che la libreria di OpenJML non dichiara puri. | Nessuna modifica: sono avvisi, non errori; la compilazione termina e i test passano. |
+| Superare i test non provava che i controlli fossero attivi. | `verifica.RacTest` si aspetta le violazioni: precondizioni (`setProducts(null)`, sconto 101) e invariante (sconto 150 scritto con la riflessione). |
+| `\old` leggeva la quantità di un prodotto assente. | La quantità si legge solo se il prodotto esiste. |
+| `prodottoDalForm` di `AdminControl` creava un prodotto con sconto 101 prima di scartarlo, violando l'invariante. | Ora controlla i valori prima di creare il prodotto. |
 
 ## Verification Success
 
-- **Dimostrati per ogni input (90)**: costruttori di `CartBean`, `ProductBean` e `OrdineBean`; aggiunta,
-  ricerca e incremento del carrello (la ricerca assume il contratto di `indicePerId`); stato vuoto di
-  `ProductBean`; `equals` dei due bean; 80 getter e setter, compresi quelli che preservano gli invarianti.
-- **Controllati solo a runtime (8)**: rimozioni dal carrello, `indicePerId`, `hashCode` dei due bean,
-  costruttore e `isEmpty` di `RecensioneBean`, costruttore di `UserBean`.
-- **Non verificati (3)**: `toString` dei due bean e `StartoJSON`, che ESC non dimostra e nessun test esegue.
-- **Esclusi**: controller, presentazione e DAO, come suggerisce lo step 7.1.
+- **Dimostrati (90)**: creazione, aggiunta, ricerca e incremento del carrello; costruttore, `isEmpty` ed
+  `equals` di `ProductBean`; `equals` di `RecensioneBean`; tutta `OrdineBean`; 80 getter e setter.
+- **Solo con RAC (8)**: rimozioni dal carrello, `indicePerId`, `hashCode`, costruttori di `RecensioneBean`
+  e `UserBean`, `isEmpty` di `RecensioneBean`.
+- **Non verificati (3)**: i due `toString` e `StartoJSON`.
 
 ## Lessons Learned
 
-**Non ogni invariante aiuta.** Sembrava naturale dire, come invariante di `CartBean`, che nel carrello non
-ci sono mai elementi null. Però ESC doveva dimostrarlo dopo ogni operazione sulla lista, e non ci riusciva:
-cinque metodi che prima erano dimostrati non lo erano più. La stessa condizione, scritta come precondizione
-dei soli metodi che ne hanno bisogno, dice la stessa cosa a chi legge e non blocca il prover.
-
-**Un invariante vincola anche chi usa la classe.** Quando `ProductBean` ha ricevuto l'invariante (0 <= sconto <= 100), `prodottoDalForm` di `AdminControl` non poteva più creare prima un prodotto con lo sconto ricevuto dal
+- **Non ogni invariante aiuta.** "Nessun null nel carrello" impediva al prover di dimostrare cinque metodi;
+  scritto come precondizione dice la stessa cosa senza bloccarlo.
+- **Un invariante vincola anche chi usa la classe.** Quando `ProductBean` ha ricevuto l'invariante (0 <= sconto <= 100), `prodottoDalForm` di `AdminControl` non poteva più creare prima un prodotto con lo sconto ricevuto dal
 form e poi scartarlo dopo il controllo se il valore non rispettava la condizione (comportamento originale ed erroneo del codice). Ciò ci ha portato ad invertire l'ordine delle operazioni (prima si controllano i valori,
 poi si crea il prodotto), evitando di istanziare ogni volta un oggetto per poi eliminarlo subito dopo se errato.
-
-**Scrivere i contratti fa leggere il codice con attenzione.** Annotando ogni metodo dei bean sono emersi
-dettagli che i test non mostravano: il costruttore di `OrdineBean` lascia la lista dei prodotti a null, e
-il `toString` di `ProductBean` scrive ancora `MyClass{`. Non sono errori gravi, ma ora sono documentati.
-
-**RAC trasforma i test in controlli dei contratti, ma vale quanto i test.** Con RAC ogni test controlla tutti i contratti dei bean che attraversa, non solo le sue asserzioni, ma non vede i metodi che nessun test esegue, come i `toString`: per quelli serve ESC o un nuovo test.
+- **I contratti fanno leggere il codice con attenzione.** Sono emersi la lista null di `OrdineBean` e il
+  `MyClass{` del `toString` di `ProductBean`.
+- **RAC vale quanto i test.** Controlla i contratti di ogni bean che i test attraversano, ma non i metodi che
+  nessun test esegue, per quello si usa ESC.
