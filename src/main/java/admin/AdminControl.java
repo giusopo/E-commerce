@@ -19,6 +19,7 @@ import javax.servlet.http.HttpSession;
 import javax.servlet.http.Part;
 
 import GestioneIMG.IMGmodel;
+import control.ErroriServlet;
 import Model.*;
 import Model.Bean.ProductBean;
 import Model.Interface.*;
@@ -44,8 +45,21 @@ public class AdminControl extends HttpServlet {
         super();
     }
 
+    // doGet e doPost non lasciano uscire eccezioni verso Tomcat (regola S1989 di SonarQube): il lavoro
+    // lo fa eseguiAzioneAdmin, e un errore (anche un'immagine non salvata) diventa una risposta 500
+    // con ErroriServlet.
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) {
+        try {
+            eseguiAzioneAdmin(request, response);
+        } catch (ServletException | IOException e) {
+            ErroriServlet.erroreInterno(response, LOG, e);
+        }
+    }
+
+    /** Inserimento di un prodotto, modifica dei prezzi e degli sconti, elenco degli utenti. */
+    private void eseguiAzioneAdmin(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
         // Difesa in profondità: anche se AuthFilter non fosse applicato, solo un admin esegue le azioni.
         HttpSession session = request.getSession(false);
         if (session == null || !Boolean.TRUE.equals(session.getAttribute("adminRoles"))) {
@@ -141,7 +155,7 @@ public class AdminControl extends HttpServlet {
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) {
         doGet(req, resp);
     }
 

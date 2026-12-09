@@ -5,12 +5,13 @@ import java.sql.SQLException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import javax.servlet.ServletException;
 import javax.servlet.ServletOutputStream;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
+import control.ErroriServlet;
 
 
 @WebServlet("/getPicture")
@@ -23,8 +24,19 @@ public class GetPicturesControl extends HttpServlet {
         super();
     }
 
+    // doGet e doPost non lasciano uscire eccezioni verso Tomcat (regola S1989 di SonarQube): il lavoro
+    // lo fa inviaImmagine, e un errore diventa una risposta 500 con ErroriServlet.
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) {
+    	try {
+    		inviaImmagine(request, response);
+    	} catch (IOException e) {
+    		ErroriServlet.erroreInterno(response, LOG, e);
+    	}
+    }
+
+    /** L'immagine del prodotto indicato da IDpic, con il ruolo indicato (principale se manca). */
+    private void inviaImmagine(HttpServletRequest request, HttpServletResponse response) throws IOException {
 
     	int idProdotto;
     	try {
@@ -67,7 +79,7 @@ public class GetPicturesControl extends HttpServlet {
 	}
 
 	@Override
-	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+	protected void doPost(HttpServletRequest request, HttpServletResponse response) {
 		doGet(request, response);
 	}
 

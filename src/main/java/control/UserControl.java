@@ -35,8 +35,20 @@ public class UserControl extends HttpServlet {
 	static CartModel cartModel = new CartModel();
 
 
+    // doGet e doPost non lasciano uscire eccezioni verso Tomcat (regola S1989 di SonarQube): il lavoro
+    // lo fa eseguiAzione, e un errore diventa una risposta 500 con ErroriServlet.
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) {
+        try {
+            eseguiAzione(request, response);
+        } catch (ServletException | IOException e) {
+            ErroriServlet.erroreInterno(response, LOG, e);
+        }
+    }
+
+    /** Registrazione, login, dati dell'utente o logout, secondo il parametro action. */
+    private void eseguiAzione(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
 
         String action = request.getParameter("action");
         HttpSession session = request.getSession();
@@ -218,7 +230,7 @@ public class UserControl extends HttpServlet {
     }
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) {
         doPost(req, resp);
     }
 

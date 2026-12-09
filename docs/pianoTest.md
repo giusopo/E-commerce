@@ -180,6 +180,7 @@ Nei test di `UserControl`, `AuthFilter`, `AdminControl`, `ProductControl` e `Car
 | 56 | `datiUtente_utenteNonLoggato_nessunaEccezione` | Senza login la richiesta non fallisce con un'eccezione e il DB non viene interrogato. |
 | 57 | `logout_sessioneAttiva_sessioneInvalidataEForwardLogin` | Il logout, anche via GET, invalida la sessione e riporta l'utente alla pagina di login. |
 | 58 | `azioneSconosciuta_forwardHome` | Con un'azione sconosciuta l'utente viene riportato alla home. |
+| 58b | `logout_forwardFallito_risposta500` | Se la pagina dopo il logout non si può mostrare (`ServletException` dal forward), l'eccezione non esce dalla servlet e la risposta è 500 (regola S1989 di SonarQube). |
 
 ## 8. `AuthFilterTest`
 
@@ -209,6 +210,7 @@ Nei test di `UserControl`, `AuthFilter`, `AdminControl`, `ProductControl` e `Car
 | 69e | `impostaSconto_valoreNonValido_paginaDiErroreSenzaDao` | Test parametrizzato con i valori limite -1 e 101, uno sconto non numerico e un id non numerico: lo sconto non viene salvato e l'admin va a `Error.jsp`. |
 | 69f | `inserisciProdotto_campoNonValido_ritornoAlFormSenzaDao` | Test parametrizzato, una classe non valida per caso: nome, descrizione, categoria o colorazione vuoti o assenti, prezzo o grammatura 0, non numerici o infiniti, giacenza negativa o non intera, sconto 101, unità diversa da `g` e `ml`. Il DAO non viene chiamato e l'admin torna al form. |
 | 69g | `inserisciProdotto_valoriAlLimite_prodottoPassatoAlDao` | Test parametrizzato con i valori limite validi: sconto 0 e 100, sconto lasciato vuoto (vale 0) e giacenza 0. Il prodotto viene passato al DAO. |
+| 69h | `azioneAdmin_redirectFallito_risposta500` | Se il redirect al login fallisce con una `IOException`, l'eccezione non esce dalla servlet e la risposta è 500 (regola S1989 di SonarQube). |
 
 ## 10. `ProductControlTest`
 
@@ -225,6 +227,8 @@ Si testano l'inserimento e la modifica delle recensioni (`doPost`), la scheda de
 | 71c | `read_prodottoMancanteOInesistente_rispostaNotFound` | Test parametrizzato: con `ProductID` assente, non numerico o di un prodotto inesistente la risposta è 404, la scheda non viene mostrata e le recensioni non vengono lette. |
 | 71d | `read_prodottoEsistente_attributiEForward` | Per un prodotto esistente la scheda riceve il prodotto, la recensione dell'utente (vuota per l'ospite) e le recensioni del prodotto. |
 | 71e | `home_paginaELimite_offsetCalcolato` | Test parametrizzato: la home legge i prodotti da `(page - 1) × limit`; pagina e limite mancanti, non numerici o minori di 1 valgono come la prima pagina da 15 prodotti. |
+| 71f | `readall_erroreDatabase_risposta500` | Se il database fallisce nella home per categoria la risposta è 500 e la pagina non viene mostrata: prima la `SQLException` diventava una `RuntimeException` lasciata a Tomcat (regola S1989 di SonarQube). |
+| 71g | `recensione_scritturaFallita_risposta500` | Se la risposta alla recensione non si può scrivere (`IOException`), l'eccezione non esce dalla servlet e la risposta è 500. |
 
 ## 11. `CartControlTest`
 
@@ -253,6 +257,7 @@ Si testano l'inserimento e la modifica delle recensioni (`doPost`), la scheda de
 | 77b | `storicoCompletoOrdini_utenteLoggato_ordiniDellUtenteMostrati` | Gli ordini dell'utente loggato vengono passati a `StoricoOrdini.jsp`. |
 | 77c | `getOrdineStorico_ordineNonTrovato_rispostaNotFound` | Se l'ordine non esiste, non è concluso o è di un altro utente, la risposta è 404 e non viene mostrata una fattura vuota. |
 | 77d | `storico_erroreDatabase_paginaDiErrore` | Test parametrizzato su storico di un ordine e storico completo: se il database fallisce l'utente va a `Error.jsp`, non a una pagina vuota. |
+| 77e | `visualizza_forwardFallito_risposta500` | Se il carrello non si può mostrare (`ServletException` dal forward), l'eccezione non esce dalla servlet e la risposta è 500 (regola S1989 di SonarQube). |
 
 ## 12. `IMGmodelTest`
 
@@ -282,6 +287,36 @@ RAC non distinguerebbero "nessun contratto violato" da "nessun contratto control
 | 80b | `setProductsNull_violazionePrecondizione` | `setProducts(null)` produce l'errore di RAC "JML precondition is false". |
 | 80c | `scontoFuoriIntervallo_violazionePrecondizione` | `setPercentualeSconto(101)` viola la precondizione che protegge l'invariante 0 ≤ sconto ≤ 100 di `ProductBean`. |
 | 80d | `statoIncoerente_violazioneInvariante` | Uno sconto di 150 scritto con la riflessione, aggirando il setter, fa fallire l'invariante all'ingresso del metodo chiamato dopo ("JML assumed invariant is false on entering method"). |
+
+## 15. `ErroriServletTest`
+
+Risposta comune agli errori che arrivano fino a `doGet` e `doPost` (regola S1989 di SonarQube): l'errore va nel log del server e la risposta è 500, mostrata con `Error500.jsp`.
+
+| # | Test | Descrizione |
+|---|------|-------------|
+| 81 | `erroreInterno_rispostaNonInviata_logERisposta500` | L'errore va nel log come `SEVERE`, con l'eccezione originale, e la risposta è 500. |
+| 81b | `erroreInterno_rispostaGiaInviata_soloLog` | Se la risposta è già stata inviata lo stato non si cambia: l'errore resta solo nel log. |
+| 81c | `erroreInterno_sendErrorFallisce_nessunaEccezione` | Se anche l'invio della pagina di errore fallisce non esce nessuna eccezione, e il secondo errore va nel log come `WARNING`. |
+
+## 16. `GetPicturesControlTest`
+
+Errori della servlet che invia le immagini dei prodotti. Il DataSource di `IMGmodel` si sostituisce come in `IMGmodelTest`.
+
+| # | Test | Descrizione |
+|---|------|-------------|
+| 82 | `immagine_idNonValido_rispostaBadRequest` | Test parametrizzato: con `IDpic` mancante o non numerico la risposta è 400 e il database non viene interrogato. |
+| 82b | `immagine_erroreDatabase_risposta500` | Se il database fallisce l'errore va nel log e la risposta è 500. |
+| 82c | `immagine_rispostaFallita_risposta500` | Se l'invio dell'errore 400 fallisce con una `IOException`, l'eccezione non esce dalla servlet e la risposta è 500 (anche via `doPost`). |
+
+## 17. `StarControlTest`
+
+Votazioni dei prodotti in JSON. La servlet crea da sé il suo `ProductModel`, quindi si sostituisce il DataSource del DAO come in `ProductModelTest`.
+
+| # | Test | Descrizione |
+|---|------|-------------|
+| 83 | `votazioni_catalogoVuoto_arrayVuoto` | Con il catalogo vuoto la risposta è il JSON `[]`. |
+| 83b | `votazioni_erroreDatabase_risposta500` | Se il database fallisce l'errore va nel log e la risposta è 500. |
+| 83c | `votazioni_scritturaFallita_risposta500` | Se la risposta non si può scrivere, l'eccezione non esce dalla servlet e la risposta è 500 (anche via `doPost`). |
 
 ---
 

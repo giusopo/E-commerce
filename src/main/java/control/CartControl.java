@@ -31,8 +31,20 @@ public class CartControl extends HttpServlet {
         super();
     }
 
+    // doGet e doPost non lasciano uscire eccezioni verso Tomcat (regola S1989 di SonarQube): il lavoro
+    // lo fa gestisciCarrello, e un errore diventa una risposta 500 con ErroriServlet.
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) {
+        try {
+            gestisciCarrello(request, response);
+        } catch (ServletException | IOException e) {
+            ErroriServlet.erroreInterno(response, LOG, e);
+        }
+    }
+
+    /** Legge il carrello dalla sessione (e dal database, se l'utente ha fatto il login) ed esegue l'azione. */
+    private void gestisciCarrello(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
         CartBean cart = (CartBean) request.getSession().getAttribute("cart");
         boolean login = false;
 
@@ -258,7 +270,7 @@ public class CartControl extends HttpServlet {
      * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse response)
      */
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) {
         doGet(request, response);
     }
 }

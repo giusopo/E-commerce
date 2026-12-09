@@ -2,6 +2,8 @@ package control;
 
 import java.io.IOException; 
 import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
@@ -21,6 +23,7 @@ import Model.Interface.*;
 public class ProductControl extends HttpServlet {
 	
 	private static final long serialVersionUID = 1L;
+	private static final Logger LOG = Logger.getLogger(ProductControl.class.getName());
 	
 	static ProductModel_intf model = new ProductModel();
 	static RecensioneModel_intf modelRecensione = new RecensioneModel();
@@ -52,13 +55,24 @@ public class ProductControl extends HttpServlet {
 	}
 
 
+	// doGet e doPost non lasciano uscire eccezioni verso Tomcat (regola S1989 di SonarQube): il lavoro
+	// lo fanno mostraProdotti e rispondiRecensione, e un errore diventa una risposta 500 con ErroriServlet.
+	// Prima una SQLException diventava una RuntimeException lasciata a Tomcat.
 	@Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) {
+        try {
+            mostraProdotti(req, resp);
+        } catch (ServletException | IOException | SQLException e) {
+            ErroriServlet.erroreInterno(resp, LOG, e);
+        }
+    }
+
+    /** La scheda di un prodotto, la ricerca, oppure la home con tutti i prodotti o quelli di una categoria. */
+    private void mostraProdotti(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException, SQLException {
 
         String action = req.getParameter("action");
         HttpSession session = req.getSession();
-
-        try {
 
             if (action != null) {
 
@@ -157,20 +171,23 @@ public class ProductControl extends HttpServlet {
             	    dispatcher.forward(req, resp);
 
             	} catch (SQLException e) {
-            	    System.err.println("Errore SQL durante il recupero dei prodotti: " + e.getMessage());
+            	    LOG.log(Level.SEVERE, "Prodotti della home non letti", e);
             	    resp.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Errore durante il recupero dei prodotti.");
             	}
 
             }
-
-        } catch (SQLException e) {
-            System.out.println("Error:" + e.getMessage());
-            throw new RuntimeException(e);
-        }
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) {
+        try {
+            rispondiRecensione(req, resp);
+        } catch (IOException e) {
+            ErroriServlet.erroreInterno(resp, LOG, e);
+        }
+    }
+
+    private void rispondiRecensione(HttpServletRequest req, HttpServletResponse resp) throws IOException {
 
         String action = req.getParameter("action");
 
