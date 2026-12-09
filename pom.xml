@@ -16,7 +16,7 @@
         <!-- JUnit 6 richiede almeno Java 17: solo i test sono compilati per Java 21, come la CI. -->
         <maven.compiler.testRelease>21</maven.compiler.testRelease>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <tomcat.version>9.0.124</tomcat.version>
+        <tomcat.version>9.0.125</tomcat.version>
         <junit.version>6.1.3</junit.version>
         <mockito.version>5.25.0</mockito.version>
 
