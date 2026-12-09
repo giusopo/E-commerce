@@ -211,6 +211,7 @@ Nei test di `UserControl`, `AuthFilter`, `AdminControl`, `ProductControl` e `Car
 | 69f | `inserisciProdotto_campoNonValido_ritornoAlFormSenzaDao` | Test parametrizzato, una classe non valida per caso: nome, descrizione, categoria o colorazione vuoti o assenti, prezzo o grammatura 0, non numerici o infiniti, giacenza negativa o non intera, sconto 101, unità diversa da `g` e `ml`. Il DAO non viene chiamato e l'admin torna al form. |
 | 69g | `inserisciProdotto_valoriAlLimite_prodottoPassatoAlDao` | Test parametrizzato con i valori limite validi: sconto 0 e 100, sconto lasciato vuoto (vale 0) e giacenza 0. Il prodotto viene passato al DAO. |
 | 69h | `azioneAdmin_redirectFallito_risposta500` | Se il redirect al login fallisce con una `IOException`, l'eccezione non esce dalla servlet e la risposta è 500 (regola S1989 di SonarQube). |
+| 69i | `elenchiAdmin_erroreDatabase_nessunElenco` | Test parametrizzato su `readallEditPrice` e `visualizzaUtenti`: se il database fallisce non esce nessuna eccezione, l'elenco non viene messo in sessione e l'admin torna alla pagina; l'errore va nel log (regola S4507 di SonarQube). |
 
 ## 10. `ProductControlTest`
 
@@ -258,6 +259,7 @@ Si testano l'inserimento e la modifica delle recensioni (`doPost`), la scheda de
 | 77c | `getOrdineStorico_ordineNonTrovato_rispostaNotFound` | Se l'ordine non esiste, non è concluso o è di un altro utente, la risposta è 404 e non viene mostrata una fattura vuota. |
 | 77d | `storico_erroreDatabase_paginaDiErrore` | Test parametrizzato su storico di un ordine e storico completo: se il database fallisce l'utente va a `Error.jsp`, non a una pagina vuota. |
 | 77e | `visualizza_forwardFallito_risposta500` | Se il carrello non si può mostrare (`ServletException` dal forward), l'eccezione non esce dalla servlet e la risposta è 500 (regola S1989 di SonarQube). |
+| 77f | `azioneSulProdotto_erroreDatabase_carrelloInvariato` | Test parametrizzato su `aggiungi`, `decrementaQTA`, `aumentaQTA` ed `elimina`: se il database fallisce il carrello non cambia, non esce nessuna eccezione e l'errore va nel log (regola S4507 di SonarQube). |
 
 ## 12. `IMGmodelTest`
 
