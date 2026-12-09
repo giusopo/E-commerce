@@ -59,7 +59,7 @@ import testutil.JdbcMocks.ChiamataDao;
  * e ripristinato dopo ogni test, così i test restano indipendenti.
  *
  * Classi di equivalenza: numero di righe lette (0, 1, molte), categoria ("all" oppure una categoria,
- * anche malevola), ordinamento (null, vuoto, indicato), righe cancellate (0 o 1, valori limite)
+ * anche malevola), ordinamento (null, vuoto, indicato, non ammesso), righe cancellate (0 o 1, valori limite)
  * e connessione al database fallita, provata una volta per ogni metodo.
  */
 @ExtendWith(MockitoExtension.class)
@@ -295,6 +295,25 @@ class ProductModelTest {
         String queryProdotti = queryPreparate().get(0);
         assertTrue(queryProdotti.endsWith(fineQuery),
                 "La query dei prodotti dovrebbe finire con \"" + fineQuery + "\": " + queryProdotti);
+    }
+
+    // Un ordinamento diverso da "ID" veniva concatenato alla query (SQL injection, regola S2077 di
+    // SonarQube): ora è rifiutato prima di aprire la connessione, nei tre metodi che lo accettano.
+    static Stream<Arguments> metodiConOrdinamentoNonAmmesso() {
+        String ordinamento = "ID; DROP TABLE prodotto";
+        return Stream.of(
+                chiamata("doRetrieveAll", m -> m.doRetrieveAll(ordinamento, 0, 10)),
+                chiamata("doRetrieveByCat", m -> m.doRetrieveByCat("labbra", ordinamento)),
+                chiamata("doRetrieveBySubCat", m -> m.doRetrieveBySubCat("labbra", "rossetti", ordinamento)));
+    }
+
+    @ParameterizedTest(name = "[{index}] {0}")
+    @MethodSource("metodiConOrdinamentoNonAmmesso")
+    @DisplayName("15c - un ordinamento diverso da ID è rifiutato e non arriva mai nella query")
+    void metodi_ordinamentoNonAmmesso_rifiutatoSenzaQuery(ChiamataDao<ProductModel> chiamata) throws SQLException {
+        assertThrows(IllegalArgumentException.class, () -> chiamata.esegui(model),
+                "Un ordinamento diverso da ID non va accettato");
+        verify(ds, never()).getConnection();
     }
 
     // ---------------------------------------------------------------- doRetrieveByInput
