@@ -149,9 +149,17 @@ dei mock e il `DataSource` dei DAO con la riflessione (`testutil.JdbcMocks`).
 | Deploy | `ROOT.war` alla radice `/`, perché i collegamenti usano percorsi assoluti | `pom.xml`, `Dockerfile` |
 | Utente del database | `beautyblind_app`, con i soli privilegi `SELECT`, `INSERT`, `UPDATE`, `DELETE` | `docker/db/02-privileges.sql`, esecuzioneLocaleVS |
 
-Un database creato con lo schema precedente non reimporta il dump: va aggiornato una volta con
-`aggiornamento-schema.sql`, come spiegato in [Docker.md](../Docker.md) ed
-[esecuzioneLocaleVS.md](esecuzioneLocaleVS.md).
+Un database creato con lo schema precedente (prezzi senza decimali, senza il vincolo di un carrello per
+utente) non reimporta il dump: va aggiornato una volta, senza perdere i dati, con `aggiornamento-schema.sql`.
+In locale il comando è in [esecuzioneLocaleVS.md](esecuzioneLocaleVS.md); con Docker:
+
+```powershell
+Get-Content src/main/db/aggiornamento-schema.sql | docker compose exec -T db sh -c 'mariadb -uroot -p$(cat /run/secrets/db_root_password) ecommerce'
+```
+
+La password generata da `New-DockerSecrets.ps1` è alfanumerica, quindi non va racchiusa tra virgolette.
+Abbiamo mantenuto questa "pezza" al db siccome nell'ambito di questo corso non ci interessava intervenire
+troppo sullo schema e riadattare i dati già presenti. Probabilmente è un qualcosa su cui interverremo.
 
 ## 4. Dati
 
