@@ -20,10 +20,12 @@ nell'immagine o nel codice; `CMD` in forma shell; contesto di build con `.git` o
 
 | Servizio | Healthcheck | Ripristino | Dati |
 |---|---|---|---|
-| `db` `mariadb:11.4.13` | `healthcheck.sh --connect --innodb_initialized` | `restart: on-failure` | volume `db_data` |
+| `db` `mariadb:11.4.14` | `healthcheck.sh --connect --innodb_initialized` | `restart: on-failure` | volume `db_data` |
 | `app` | `curl` sulla home, che legge il catalogo dal DB | `restart: on-failure` | - |
 
 - `app` parte solo con `db` sano (`depends_on: condition: service_healthy`).
+- In CI il job `docker-smoke-test` di `ci.yml` avvia i servizi con `docker compose up --wait`: se uno non
+  diventa `healthy` la pipeline fallisce e l'immagine non viene pubblicata.
 - Al primo avvio il volume vuoto importa `ecommerce.sql`; `02-privileges.sql` riduce l'utente
   `beautyblind_app` a `SELECT/INSERT/UPDATE/DELETE`. `root` accede solo da `localhost` nel container.
 - La porta del database non è pubblicata.

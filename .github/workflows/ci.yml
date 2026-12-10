@@ -120,6 +120,54 @@ jobs:
           path: target/ROOT.war
           retention-days: 30
 
+  # Lab 2a: smoke test dei container. Avvia app e database con docker-compose.yml e aspetta che gli
+  # healthcheck passino: quello di app chiede la home, che legge il catalogo dal database, quindi
+  # verifica che i due container comunichino. Se fallisce, la pipeline fallisce e docker-build.yml
+  # non pubblica l'immagine.
+  docker-smoke-test:
+    name: Docker Compose Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      # Il Dockerfile copia il WAR e il driver JDBC gia' compilati; i test girano in build-and-test.
+      - name: Build application
+        run: ./mvnw -B -ntp package -DskipTests
+
+      # Password usa e getta, come fa scripts/New-DockerSecrets.ps1 in locale. I file restano leggibili
+      # da tutti (umask 022): Compose li monta cosi' come sono e i container non girano con l'utente del runner.
+      - name: Generate Docker secrets
+        run: |
+          mkdir -p secrets
+          printf '%s' "$(openssl rand -hex 16)" > secrets/db_password.txt
+          printf '%s' "$(openssl rand -hex 16)" > secrets/db_root_password.txt
+
+      # --wait fallisce se un servizio termina o non diventa healthy entro il timeout.
+      - name: Start containers
+        run: docker compose up -d --build --wait --wait-timeout 300
+
+      # Verifica anche la porta pubblicata, dall'esterno dei container.
+      - name: Check home page
+        run: curl --fail --silent --show-error --output /dev/null http://localhost:8080/
+
+      - name: Show container logs
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down -v
+
   # Lab 8: segreti (API key, token, password) nei commit del push o della pull request.
   # Gira in parallelo agli altri job: non ha bisogno della build. Il tutorial indica
   # GitGuardian/ggshield/action@v1, percorso che nel repository di ggshield non esiste:
