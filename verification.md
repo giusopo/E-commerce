@@ -8,67 +8,67 @@ OpenJML 21.0.29 per Windows, con JDK 21 e prover Z3 5.1.0 inclusi.
 - **ESC** (`--esc --timeout=10`) su tutti i 101 metodi dei 5 bean;
 - **RAC** (`--rac`) sui 5 bean, usa i test di unità con il profilo Maven `openjml-rac`.
 
-Opzioni: `-encoding UTF-8` e `--nullable-by-default`, perché il codice usa `null` di proposito. 
-In CI la verifica è nel workflow manuale [*OpenJML Verification*](.github/workflows/openjml.yml), che lancia
-lo stesso script su `windows-latest` con OpenJML scaricato dalla release ufficiale (SHA-256 controllato).
-Fallisce per errori di compilazione JML o test RAC falliti, non per gli obblighi che ESC lascia aperti, che
-sono attesi e spiegati in [ESC Results](#esc-results). Nella pagina della run scrive il riepilogo di ESC, i
-metodi con obblighi aperti o in timeout e il numero di test RAC; log e report sono nell'artefatto `openjml-results`. Sul runner, più lento,
-qualche metodo in più può andare in timeout.
+Opzioni: `-encoding UTF-8` e `--nullable-by-default`: il codice usa `null` di proposito, quindi un
+riferimento può essere `null` se la specifica non dice il contrario.
 
-**Componenti verificati**: i 5 bean.Esclusi (Step 7.1: Identify Verifiable Components): servlet e `AuthFilter` (controller,
+**In CI** la verifica è nel workflow manuale [*OpenJML Verification*](.github/workflows/openjml.yml). Gira su
+Windows per usare lo stesso script e la stessa distribuzione di OpenJML del locale; OpenJML viene scaricato
+dalla release ufficiale e confrontato con il suo SHA-256, così non si usa un file alterato.
+
+- **Fallisce** se le specifiche JML non compilano o se un test RAC fallisce.
+- **Non fallisce** per i metodi che ESC non riesce a dimostrare (dipendono da come OpenJML descrive le
+  librerie Java, non da errori nel codice ([ESC Results](#esc-results)). Sul runner, più lento, qualche
+  metodo in più può superare il limite di 10 s).
+- **Risultati**: riepilogo nella pagina della run, log e report nell'artefatto `openjml-results`.
+
+**Componenti verificati**: i 5 bean.
+**Componenti Esclusi**: servlet e `AuthFilter` (controller,
 delegano ad altre classi), `Html` (presentazione, formatta l'output) e DAO (integrazione con un servizio
 esterno, il database).
 
 ## Specifications Added
 
-In tutti i bean i getter restituiscono il campo; i setter operano senza precondizioni sul proprio campo. Getter, ricerche, `isEmpty`, `equals`, `hashCode` e `toString` sono puri: non modificano nulla. Tutti i metodi tranne i costruttori e `isEmpty` sono `normal_behavior`, quindi
-terminano senza eccezioni.
+Annotazioni JML nei bean, spiegate in dettaglio in [design.md §7.2](docs/design.md#72-bean). I costruttori
+creano l'oggetto vuoto; getter e setter non hanno precondizioni, salvo quelle indicate. Getter, ricerche,
+`isEmpty`, `equals`, `hashCode` e `toString` non modificano nulla; tutti i metodi, esclusi costruttori e `isEmpty`, sono
+`normal_behavior` (niente eccezioni).
 
 ### `CartBean`
 
-Invariante: la lista dei prodotti non è null e ha dimensione ≥ 0.
+Invariante: lista dei prodotti non null, dimensione ≥ 0.
 
 | Metodo | Precondizione | Postcondizione |
 |---|---|---|
-| `CartBean()` | — | Carrello vuoto. |
-| `addProduct(p)` | `p` non null; meno di `Integer.MAX_VALUE` prodotti. | `p` è in fondo; gli altri restano uguali e in ordine. |
-| `setProducts(l)` | `l` non null. | La lista interna diventa `l`. |
-| `indicePerId(id)` (privato), `contiene(p)`, `getQuantitàOrdinata(p)` | Nessun elemento null nel carrello; `p` non null. | Posizione del primo prodotto con quell'ID, −1 se manca; `contiene` è vero se c'è; la quantità è −1 se manca. |
-| `incrementaQuantitàOrdinata(p)` | Nessun elemento null nel carrello; p non null; quantità < `Integer.MAX_VALUE`. | La quantità del prodotto aumenta di 1, nient'altro cambia. |
-| `rimuoviSingolaQuantitàOrdinata(p)`, `deleteProduct(p)` | Nessun elemento null nel carrello; p non null. | Il primo diminuisce la quantità di 1 se è > 1, altrimenti toglie il prodotto; `deleteProduct` lo toglie sempre. Gli altri restano in ordine. |
+| `addProduct(p)` | `p` non null; meno di `Integer.MAX_VALUE` prodotti presenti | `p` in fondo, gli altri invariati |
+| `setProducts(l)` | `l` non null | la lista diventa `l` |
+| `indicePerId`, `contiene`, `getQuantitàOrdinata` | nessun null nel carrello; `p` non null | posizione, presenza o quantità; −1 se manca |
+| `incrementaQuantitàOrdinata(p)` | come sopra; quantità < `Integer.MAX_VALUE` | quantità +1 |
+| `rimuoviSingolaQuantitàOrdinata(p)`, `deleteProduct(p)` | come sopra | quantità −1 o prodotto tolto (sempre con `deleteProduct`); gli altri in ordine |
 
-Se l'ID non c'è, nessun metodo modifica il carrello.
+Con un ID assente nessun metodo modifica il carrello.
 
 ### `ProductBean`
 
-Invarianti: sconto tra 0 e 100; giacenza e quantità ordinata ≥ 0.
+Invarianti: sconto da 0 a 100; giacenza e quantità ordinata ≥ 0.
 
 | Metodo | Precondizione | Postcondizione |
 |---|---|---|
-| `ProductBean()` | — | Prodotto vuoto: ID −1, testi vuoti, numeri a 0, data null. |
-| `setPercentualeSconto(s)` | 0 ≤ `s` ≤ 100. | Lo sconto vale `s`. |
-| `setQTA_magazzino(q)`, `setQTA_ordinata(q)` | `q` ≥ 0. | Giacenza o quantità valgono `q`. |
-| `isEmpty()` | Campi di testo non null. | Vero se e solo se ID −1, testi vuoti e prezzo, grammatura, giacenza e sconto a 0. |
-| `equals(o)`, `hashCode()` | — | Uguali se `o` è della stessa classe con gli stessi 10 campi; `hashCode` usa `Objects.hash` sugli stessi campi. Oggetti uguali hanno lo stesso `hashCode` (solo RAC). |
-| `toString()`, `StartoJSON()` | Per `StartoJSON`: data non null. | Testo non null, `MyClass{…}` e `{"ID":…"}`. |
+| setter di sconto, giacenza, quantità | valore ammesso dall'invariante | il campo vale quel valore |
+| `isEmpty()` | testi non null | vero solo per il prodotto vuoto |
+| `equals`, `hashCode` | — | stessi 10 campi; uguali ⇒ stesso `hashCode` (solo RAC) |
+| `toString`, `StartoJSON` | per `StartoJSON`: data non null | testo non null |
 
 ### `RecensioneBean`
 
-Invarianti: data di inserimento non null; voto −1 (recensione vuota) oppure da 1 a 5.
+Invarianti: data non null; voto −1 (recensione vuota) oppure da 1 a 5.
 
 | Metodo | Precondizione | Postcondizione |
 |---|---|---|
-| `RecensioneBean()` | — | Recensione vuota. |
-| `setDataInserimento(d)` | `d` non null. | La data vale `d`. |
-| `setVotazione(v)` | `v` = −1 oppure 1 ≤ `v` ≤ 5. | Il voto vale `v`. |
-| `isEmpty()` | — | Vero se e solo se ID, voto, prodotto e utente valgono −1, la data è l'istante 0 e il commento è vuoto o null. |
-| `equals`, `hashCode`, `toString` | — | Come in `ProductBean`, sui 6 campi della recensione; `toString` inizia con `RecensioneBean{`. |
+| `setDataInserimento(d)`, `setVotazione(v)` | valore ammesso dall'invariante | il campo vale quel valore |
+| `isEmpty()` | — | vero solo per la recensione vuota |
+| `equals`, `hashCode`, `toString` | — | come in `ProductBean`, sui 6 campi |
 
-### `OrdineBean` e `UserBean`
-
-Hanno solo costruttore, getter e setter. Il costruttore crea l'oggetto vuoto: l'ordine ha ID 0 e lista dei
-prodotti null; l'utente ha ID 0, carrello −1, testi vuoti e data di nascita all'istante 0.
+`OrdineBean` e `UserBean` hanno solo costruttore (oggetto vuoto, ID 0), getter e setter.
 
 ## ESC Results
 
