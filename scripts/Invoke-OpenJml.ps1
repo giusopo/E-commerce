@@ -35,14 +35,31 @@ $runtime = Join-Path $OpenJmlHome 'jmlruntime.jar'
 $racJava = Join-Path $OpenJmlHome 'jdk/bin/java.exe'
 $sourceRoot = 'src/main/java'
 
-# Classi con specifiche JML: i bean, cioè lo stato del carrello e gli oggetti del dominio. Servlet e
-# filtro (controller), Html (presentazione) e DAO (integrazione con il database) non ne hanno, come
-# suggerisce lo step 7.1 del Lab; RAC li esegue nella versione normale, mentre usano i bean controllati.
+# Classi con specifiche JML, divise secondo le categorie dello step 7.1 del Lab 5 (verification.md):
+# state management (CartBean), data validation (gli altri bean, le funzioni di controllo dei form e
+# Html.escape) e security checks (AuthFilter.isAreaAdmin, hashPassword, ordinamento di ProductModel).
+# Delle servlet, del filtro e di ProductModel hanno un contratto solo quei metodi: il resto è codice di
+# controller o di accesso al database, che lo step 7.1 sconsiglia. RAC compila tutte queste classi con i
+# controlli; le altre girano nella versione normale.
 $jmlClasses = @(
     'Model.Bean.CartBean', 'Model.Bean.ProductBean', 'Model.Bean.RecensioneBean', 'Model.Bean.OrdineBean',
-    'Model.Bean.UserBean'
+    'Model.Bean.UserBean', 'control.Html', 'admin.AdminControl', 'control.ProductControl', 'control.CartControl',
+    'control.UserControl', 'control.AuthFilter', 'GestioneIMG.GetPicturesControl', 'Model.ProductModel'
+)
+# Metodi su cui gira ESC: tutti quelli dei bean e, nelle altre classi, solo quelli con un contratto.
+$escMethods = @(
+    'Model.Bean.*', 'control.Html.*', 'admin.AdminControl.scontoValido', 'admin.AdminControl.prodottoDalForm',
+    'control.ProductControl.punteggioValido', 'control.ProductControl.interoPositivo',
+    'control.CartControl.sottoGiacenza', 'control.UserControl.datiRegistrazioneValidi', 'control.UserControl.vuoto',
+    'control.UserControl.passwordIsValid', 'control.UserControl.isAllLetter', 'control.UserControl.isAlphanumeric',
+    'control.UserControl.emailIsValid', 'control.UserControl.phoneNumberIsValid', 'control.UserControl.birthDateIsValid',
+    'control.UserControl.hashPassword', 'control.AuthFilter.isAreaAdmin', 'GestioneIMG.GetPicturesControl.tipoImmagine',
+    'Model.ProductModel.ordinaPerId'
 )
 $sources = $jmlClasses | ForEach-Object { "$sourceRoot/" + $_.Replace('.', '/') + '.java' }
+# RAC non compila ProductModel: riscrive i try-with-resources e perde le eccezioni soppresse, quindi i test
+# con query e chiusura entrambe fallite (17f, 17h) non passerebbero. Il suo contratto, ordinaPerId, è verificato da ESC.
+$racSources = $sources | Where-Object { $_ -notlike '*/Model/ProductModel.java' }
 
 if (-not (Test-Path -LiteralPath $openjml -PathType Leaf) -or
     -not (Test-Path -LiteralPath $runtime -PathType Leaf) -or
@@ -88,8 +105,8 @@ try {
     $compileOptions = @('-encoding', 'UTF-8', '-cp', $classpath, '--source-path', $sourceRoot) + $sources
     $escOpen = $false
     if ($Mode -ne 'RAC') {
-        # ESC verifica tutti i metodi delle classi elencate: ogni metodo dei bean ha un contratto.
-        $escOptions = @('--esc', '--progress', '--show-summary', '--no-show-skipped', "--timeout=$EscTimeout")
+        # ESC verifica solo i metodi elencati in $escMethods: quelli con un contratto.
+        $escOptions = @('--esc', '--progress', '--show-summary', '--no-show-skipped', "--timeout=$EscTimeout", "--method=$($escMethods -join ',')")
         Invoke-OpenJmlCompiler (Join-Path $projectRoot 'target/openjml-esc.args') $escOptions $compileOptions `
             (Join-Path $projectRoot 'target/openjml-esc.log')
         # 6 = alcune asserzioni non dimostrate: è l'esito atteso, descritto in verification.md.
@@ -105,7 +122,7 @@ try {
         New-Item -ItemType Directory -Force -Path $racDirectory | Out-Null
         Copy-Item -Path 'target/classes/*' -Destination $racDirectory -Recurse
         $racOptions = @('--rac', '--rac-compile-to-java-assert', '--rac-show-source=source')
-        $racCompile = @('-implicit:none', '-d', $racDirectory) + $compileOptions
+        $racCompile = @('-implicit:none', '-d', $racDirectory, '-encoding', 'UTF-8', '-cp', $classpath, '--source-path', $sourceRoot) + $racSources
         Invoke-OpenJmlCompiler (Join-Path $projectRoot 'target/openjml-rac.args') $racOptions $racCompile `
             (Join-Path $projectRoot 'target/openjml-rac.log')
         if ($LASTEXITCODE -ne 0) { throw "Compilazione RAC fallita (codice $LASTEXITCODE)." }
