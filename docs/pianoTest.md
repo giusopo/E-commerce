@@ -151,6 +151,7 @@ Nei test delle servlet e di `AuthFilter` la richiesta, la risposta e la sessione
 | 40b | `register_carrelloNonCopiabile_nessunProdottoCopiato` | Test parametrizzato: se il carrello dell'ospite è vuoto, o se il carrello del nuovo utente non viene trovato, nessun prodotto viene copiato, ma la registrazione riesce comunque. |
 | 41 | `register_passwordDebole_registrazioneRifiutata` | Test parametrizzato: vengono rifiutate le password troppo corte (7 caratteri), troppo lunghe (21) o prive di maiuscola, minuscola, cifra o carattere speciale. La risposta è `val 0` e l'utente non viene salvato. |
 | 41b | `register_passwordAiLimitiDiLunghezza_registrazioneAccettata` | Test parametrizzato con i valori limite validi: le password di 8 e di 20 caratteri vengono accettate. |
+| 41c | `register_passwordConFineRiga_registrazioneRifiutata` | Test parametrizzato: una password con un fine riga (CR LF o U+2028) viene rifiutata anche se ha tutti i caratteri richiesti. Le vecchie regex usavano `.`, che non riconosce i fine riga. |
 | 42 | `register_passwordVuota_registrazioneRifiutata` | Una password vuota viene rifiutata, anche se il suo hash non è vuoto. |
 | 43 | `register_emailNonValida_registrazioneRifiutata` | Un'email in formato non valido viene rifiutata. |
 | 44 | `register_telefonoNonValido_registrazioneRifiutata` | Test parametrizzato: viene rifiutato un telefono con lettere, con 9 cifre o con 11 cifre (i valori limite attorno alle 10 richieste). |
