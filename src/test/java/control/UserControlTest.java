@@ -29,6 +29,7 @@ import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletConfig;
 import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletResponse;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -55,7 +56,7 @@ import testutil.ServletMocks.RispostaFinta;
 import testutil.ServletMocks.SessioneFinta;
 
 /**
- * Test 39-58 di pianoTest.md, con i sotto-numeri: registrazione, login, dati utente e logout.
+ * Test 39-58b di pianoTest.md, con i sotto-numeri: registrazione, login, dati utente e logout.
  *
  * I DAO sono mock che sostituiscono i campi statici della servlet; richiesta,
  * risposta e sessione sono oggetti finti. I validatori privati vengono verificati
@@ -611,5 +612,17 @@ class UserControlTest {
         assertAll(
                 () -> verify(contesto, description("Si va alla home")).getRequestDispatcher("/Home.jsp"),
                 () -> verify(dispatcher).forward(richiesta.get(), risposta.get()));
+    }
+
+    @Test
+    @DisplayName("58b - errore nel mostrare la pagina dopo il logout: nessuna eccezione verso Tomcat e risposta 500")
+    void logout_forwardFallito_risposta500() throws Exception {
+        doThrow(new ServletException("JSP non compilata")).when(dispatcher).forward(any(), any());
+        RichiestaFinta richiesta = new RichiestaFinta("", "/User").parametro("action", "logout");
+
+        assertDoesNotThrow(() -> servlet.doGet(richiesta.get(), risposta.get()),
+                "L'errore non deve uscire dalla servlet (regola S1989 di SonarQube)");
+
+        verify(risposta.get()).sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
     }
 }

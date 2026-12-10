@@ -31,6 +31,13 @@ public class ProductModel implements ProductModel_intf {
     private static final String TABLE_IMG = "immagine";
     private static final String TABLE_RECENSIONE = "recensione";
 
+    /** L'unico ordinamento usato dalle pagine (ProductControl, StarControl, AdminControl). */
+    private static final String ORDINA_PER_ID = "ID";
+    // Il nome di una colonna non si puo' passare come parametro "?" di un PreparedStatement: per non
+    // concatenare alla query un valore ricevuto (SQL injection, regola S2077 di SonarQube) si aggiunge
+    // solo questa costante, dopo aver controllato che l'ordinamento richiesto sia ammesso.
+    private static final String ORDER_BY_ID = " ORDER BY ID";
+
 	static {
 		try {
 			Context initCtx = new InitialContext();
@@ -148,8 +155,8 @@ public class ProductModel implements ProductModel_intf {
 	    String votazioneSQL = "SELECT PRODOTTO_ID, AVG(votazione) as MediaValutazione , COUNT(PRODOTTO_ID) AS numValut " +
 	                          "FROM " + TABLE_RECENSIONE + " GROUP BY PRODOTTO_ID";
 
-	    if (order != null && !order.isEmpty()) {
-	        selectSQL += " ORDER BY " + order;
+	    if (ordinaPerId(order)) {
+	        selectSQL += ORDER_BY_ID;
 	    }
 
 	    // Aggiungo il limite e l'offset
@@ -194,8 +201,8 @@ public class ProductModel implements ProductModel_intf {
         	selectSQL += " AND prodotto.categoria = ?";
         }
 
-        if (order != null && !order.isEmpty()) {
-            selectSQL += " ORDER BY " + order;
+        if (ordinaPerId(order)) {
+            selectSQL += ORDER_BY_ID;
         }
 
         System.out.println("ProductModel - SQL: " + selectSQL);
@@ -237,8 +244,8 @@ public class ProductModel implements ProductModel_intf {
         	selectSQL += " AND prodotto.categoria = ? AND prodotto.subCategoria = ?";
         }
 
-        if (order != null && !order.isEmpty()) {
-            selectSQL += " ORDER BY " + order;
+        if (ordinaPerId(order)) {
+            selectSQL += ORDER_BY_ID;
         }
 
         System.out.println("ProductModel - SQL: " + selectSQL);
@@ -259,6 +266,20 @@ public class ProductModel implements ProductModel_intf {
         aggiungiVotazioni(products, votazioneSQL);
 
         return products;
+ 	}
+
+ 	/**
+ 	 * true se si ordina per ID, false senza ordinamento (order null o vuoto). Qualunque altro valore
+ 	 * e' rifiutato: non diventa mai parte della query.
+ 	 */
+ 	static boolean ordinaPerId(String order) {
+ 		if (order == null || order.isEmpty()) {
+ 			return false;
+ 		}
+ 		if (ORDINA_PER_ID.equals(order)) {
+ 			return true;
+ 		}
+ 		throw new IllegalArgumentException("Ordinamento non ammesso: " + order);
  	}
 
  	/** Copia nei bean i prodotti letti da doRetrieveAll, doRetrieveByCat e doRetrieveBySubCat. */

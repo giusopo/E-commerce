@@ -10,6 +10,8 @@ import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Properties;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import org.apache.catalina.Context;
 import org.apache.catalina.startup.Tomcat;
@@ -18,6 +20,9 @@ import org.apache.catalina.webresources.StandardRoot;
 
 /** Launcher di sviluppo: eseguire dalla radice del repository. */
 public final class LocalServer {
+    /** Gli errori vanno nel log, non sulla console come con printStackTrace (regola S4507 di SonarQube). */
+    private static final Logger LOG = Logger.getLogger(LocalServer.class.getName());
+
     private LocalServer() {
     }
 
@@ -81,7 +86,7 @@ public final class LocalServer {
                 tomcat.stop();
                 tomcat.destroy();
             } catch (Exception exception) {
-                exception.printStackTrace();
+                LOG.log(Level.SEVERE, "Arresto di Tomcat non riuscito", exception);
             }
         }, "beautyblind-shutdown"));
 

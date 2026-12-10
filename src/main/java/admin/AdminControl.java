@@ -6,6 +6,8 @@ import java.sql.Date;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
@@ -17,6 +19,7 @@ import javax.servlet.http.HttpSession;
 import javax.servlet.http.Part;
 
 import GestioneIMG.IMGmodel;
+import control.ErroriServlet;
 import Model.*;
 import Model.Bean.ProductBean;
 import Model.Interface.*;
@@ -28,6 +31,8 @@ import Model.Interface.*;
 )
 public class AdminControl extends HttpServlet {
     private static final long serialVersionUID = 1L;
+    /** Gli errori vanno nel log del server, non sulla console come con printStackTrace (regola S4507 di SonarQube). */
+    private static final Logger LOG = Logger.getLogger(AdminControl.class.getName());
     /** Pagina di errore dell'applicazione (il nome del file distingue le maiuscole). */
     private static final String PAGINA_ERRORE = "/Error.jsp";
     /** Unità di misura ammesse per la grammatura (colonna unita, varchar(2)). */
@@ -40,8 +45,21 @@ public class AdminControl extends HttpServlet {
         super();
     }
 
+    // doGet e doPost non lasciano uscire eccezioni verso Tomcat (regola S1989 di SonarQube): il lavoro
+    // lo fa eseguiAzioneAdmin, e un errore (anche un'immagine non salvata) diventa una risposta 500
+    // con ErroriServlet.
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) {
+        try {
+            eseguiAzioneAdmin(request, response);
+        } catch (ServletException | IOException e) {
+            ErroriServlet.erroreInterno(response, LOG, e);
+        }
+    }
+
+    /** Inserimento di un prodotto, modifica dei prezzi e degli sconti, elenco degli utenti. */
+    private void eseguiAzioneAdmin(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
         // Difesa in profondità: anche se AuthFilter non fosse applicato, solo un admin esegue le azioni.
         HttpSession session = request.getSession(false);
         if (session == null || !Boolean.TRUE.equals(session.getAttribute("adminRoles"))) {
@@ -62,7 +80,7 @@ public class AdminControl extends HttpServlet {
                     try {
                         esito = model.inserisciProdotto(p);
                     } catch (SQLException e) {
-                        e.printStackTrace();
+                        LOG.log(Level.SEVERE, "Prodotto non inserito", e);
                     }
                 }
 
@@ -81,7 +99,7 @@ public class AdminControl extends HttpServlet {
             	try {
 					request.getSession().setAttribute("products", productModel.doRetrieveByCat("all", "ID"));
 				} catch (SQLException e) {
-					e.printStackTrace();
+					LOG.log(Level.SEVERE, "Prodotti non letti per la modifica dei prezzi", e);
 				}
                 response.sendRedirect(request.getContextPath() + "/admin/modificaProdotto.jsp");
 
@@ -91,7 +109,7 @@ public class AdminControl extends HttpServlet {
                 try {
                     request.getSession().setAttribute("listaUtenti", userModel.getUtenti());
                 } catch (SQLException e) {
-                    e.printStackTrace();
+                    LOG.log(Level.SEVERE, "Utenti non letti", e);
                 }
 
                 response.sendRedirect(request.getContextPath() + "/admin/visualizzaUtenti.jsp");
@@ -113,7 +131,7 @@ public class AdminControl extends HttpServlet {
                     try {
                         salvato = model.modificaSconto(id, sconto);
                     } catch (SQLException e) {
-                        e.printStackTrace();
+                        LOG.log(Level.SEVERE, "Sconto non salvato", e);
                     }
                 }
 
@@ -137,7 +155,7 @@ public class AdminControl extends HttpServlet {
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) {
         doGet(req, resp);
     }
 

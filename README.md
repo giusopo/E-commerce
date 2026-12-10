@@ -20,6 +20,10 @@ Fasi della pipeline, riproducibilità della build e controlli di qualità sono d
 La sicurezza del codice (Lab 7) è descritta in [security.md](security.md) *(richiesto, Lab 7)*: analisi con CodeQL, secret scanning,
 Dependabot, controlli di sicurezza nella pipeline e regole che bloccano il merge su `main`.
 
+Segreti, vulnerabilità delle dipendenze e qualità del codice (Lab 8) sono descritti in
+[Security_and_Quality.md](Security_and_Quality.md): GitGuardian, Snyk e SonarQube Cloud nella pipeline, issue
+trovate e corrette, metriche di SonarQube.
+
 ## Test
 
 I test di unità usano JUnit 6 e Mockito 5 e si trovano in `src/test/java`. Il database non viene usato:

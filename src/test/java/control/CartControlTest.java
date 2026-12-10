@@ -1,6 +1,7 @@
 package control;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -52,7 +53,7 @@ import testutil.ServletMocks.RispostaFinta;
 import testutil.ServletMocks.SessioneFinta;
 
 /**
- * Test 72-77b di pianoTest.md: azioni del carrello e degli ordini (CartControl).
+ * Test 72-77f di pianoTest.md: azioni del carrello e degli ordini (CartControl).
  *
  * Partizione per categorie: utente ospite (carrello solo in sessione) o loggato (carrello nel
  * database); prodotto nuovo o già nel carrello; quantità 1 o maggiore di 1, il valore limite che
@@ -568,5 +569,33 @@ class CartControlTest {
         assertAll(
                 () -> verify(richiesta.get(), description("Ordini passati alla pagina")).setAttribute("ordini", ordini),
                 () -> assertForward(richiesta, "/StoricoOrdini.jsp"));
+    }
+
+    @Test
+    @DisplayName("77e - errore nel mostrare il carrello: nessuna eccezione verso Tomcat e risposta 500")
+    void visualizza_forwardFallito_risposta500() throws Exception {
+        doThrow(new ServletException("JSP non compilata")).when(dispatcher).forward(any(), any());
+
+        assertDoesNotThrow(() -> servlet.doGet(azione("visualizza").get(), risposta.get()),
+                "L'errore non deve uscire dalla servlet (regola S1989 di SonarQube)");
+
+        verify(risposta.get()).sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+    }
+
+    // Le righe dei catch che prima stampavano lo stack trace ora scrivono nel log (regola S4507 di SonarQube).
+    @ParameterizedTest(name = "[{index}] {0}")
+    @ValueSource(strings = {"aggiungi", "decrementaQTA", "aumentaQTA", "elimina"})
+    @DisplayName("77f - errore del database su un prodotto: carrello invariato e nessuna eccezione verso Tomcat")
+    void azioneSulProdotto_erroreDatabase_carrelloInvariato(String azione) throws Exception {
+        when(productModel.doRetrieveByKey(ID_PRODOTTO)).thenThrow(new SQLException("database non raggiungibile"));
+        RichiestaFinta richiesta = azioneSulProdotto(azione);
+
+        assertDoesNotThrow(() -> servlet.doGet(richiesta.get(), risposta.get()));
+
+        CartBean carrello = (CartBean) richiesta.sessioneCorrente().attributo("cart");
+        assertAll(
+                () -> assertTrue(carrello.getProducts().isEmpty(), "Il carrello non deve cambiare"),
+                () -> verifyNoInteractions(cartModel),
+                () -> verify(risposta.get(), never()).sendError(anyInt()));
     }
 }
