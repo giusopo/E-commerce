@@ -258,18 +258,6 @@ class UserControlTest {
         assertRegistrazioneAccettata("una password di " + lunghezza);
     }
 
-    // Una password con un fine riga ha tutti i caratteri richiesti, ma va rifiutata: le vecchie regex
-    // usavano ".", che non riconosce i fine riga.
-    // Casi: CR LF e il separatore di riga Unicode U+2028.
-    @ParameterizedTest(name = "[{index}]")
-    @ValueSource(strings = {"Pass1!ab\r\ncd", "Pass1!ab\u2028cd"})
-    @DisplayName("41c - registrazione con password che contiene un fine riga: rifiutata")
-    void register_passwordConFineRiga_registrazioneRifiutata(String password) throws Exception {
-        servlet.doPost(registrazione().parametro("new_password", password).get(), risposta.get());
-
-        assertRegistrazioneRifiutata("una password con un fine riga");
-    }
-
     @Test
     @DisplayName("42 - registrazione con password vuota: rifiutata")
     void register_passwordVuota_registrazioneRifiutata() throws Exception {

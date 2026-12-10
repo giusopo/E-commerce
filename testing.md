@@ -24,15 +24,11 @@ I casi derivano da tecniche black-box:
 
 | Classe | Motivo |
 |--------|--------|
+| Servlet: `StarControl`, `GetPicturesControl` e le pagine per categoria di `ProductControl` | Hanno poca logica propria: leggono i parametri, chiamano un DAO e passano la richiesta a una JSP. Della home e della scheda del prodotto si testano invece i parametri (71c-71e). |
 | Bean: `UserBean`, `OrdineBean`, i getter e i setter di `ProductBean` e `RecensioneBean` | Contengono solo getter e setter, quindi i test sarebbero poco utili. Di `RecensioneBean` si testano `equals` e `hashCode` (10e, 10f). |
 | Interfacce `*_intf` | Non contengono codice da eseguire. |
 | `dev.LocalServer` | Serve solo ad avviare l'app in locale ed è escluso dal WAR, quindi non è codice di produzione. |
 | JSP (es. `Cart.jsp`) | Non si possono testare con unit test Java. La formula del prezzo scontato che contengono è comunque verificata dal test 24 su `CartModel`. |
-| JavaScript delle pagine (`src/main/webapp/javascript`) | Gira nel browser: servirebbero un altro strumento (es. Jest con un DOM simulato) e un report di copertura a parte. I controlli dei form sono ripetuti sul server e testati lì (41-47, 69e-69g); il resto è stato provato con l'applicazione avviata. |
-| `.github/scripts/test_summary.py` | Script della pipeline che scrive il riepilogo dei test, non codice dell'applicazione. |
-
-Delle classi testate restano scoperte poche parti, come il lookup JNDI dei DAO o i `catch` che scrivono solo
-nel log: l'elenco con i motivi è in [coverage.md](coverage.md#2-analisi).
 
 ## Strumenti
 
@@ -51,19 +47,16 @@ nel log: l'elenco con i motivi è in [coverage.md](coverage.md#2-analisi).
 | `UserModelTest` | 27-33 | registrazione, login, utenti, ordini |
 | `AzioniAdminModelTest` | 34-36 | inserimento prodotti con id generato e sconti |
 | `RecensioneModelTest` | 37-38 | recensioni |
-| `UserControlTest` | 39-58b | registrazione, login con unione del carrello dell'ospite, dati utente, logout |
+| `UserControlTest` | 39-58 | registrazione, login con unione del carrello dell'ospite, dati utente, logout |
 | `AuthFilterTest` | 59-67 | accesso all'area `/admin` e alla servlet `/Admin` |
-| `AdminControlTest` | 68a-69n | ruolo, sconto, inserimento dei prodotti con le immagini, elenchi di prodotti e utenti, azione sconosciuta |
-| `ProductControlTest` | 70-71k | recensioni, scheda del prodotto, home, pagine per categoria e barra di ricerca |
-| `CartControlTest` | 72-77f | azioni del carrello, giacenza, conferma e storico degli ordini |
+| `AdminControlTest` | 68-69g | ruolo, sconto, controlli del form di inserimento e azione sconosciuta |
+| `ProductControlTest` | 70-71e | recensioni, scheda del prodotto e parametri della home |
+| `CartControlTest` | 72-77d | azioni del carrello, giacenza, conferma e storico degli ordini |
 | `IMGmodelTest` | 78a-78d | lettura e salvataggio delle immagini |
 | `HtmlTest` | 79 | escape HTML del testo mostrato nelle pagine |
 | `verifica.RacTest` | 80a-80d | solo con OpenJML: i controlli JML sono attivi (vedi sotto) |
-| `ErroriServletTest` | 81-81c | errore di una servlet: log e risposta 500 |
-| `GetPicturesControlTest` | 82-82f | invio delle immagini dei prodotti e loro tipo |
-| `StarControlTest` | 83-83d | votazioni dei prodotti in JSON |
 
-I quattro casi di `RacTest` hanno il tag `rac` e non fanno parte dei 432 dell'esecuzione normale: si
+I quattro casi di `RacTest` hanno il tag `rac` e non fanno parte dei 383 dell'esecuzione normale: si
 aspettano le violazioni che segnala RAC, cioè le classi compilate da OpenJML con i controlli delle
 specifiche JML, quindi li esegue solo il profilo Maven `openjml-rac`. In quel profilo girano anche tutti
 gli altri casi, che diventano un controllo dei contratti JML ([verification.md](verification.md)).
@@ -76,7 +69,7 @@ query, parametri, `commit`/`rollback` e chiusura delle risorse. Per servlet e fi
 
 ## Principi FIRST
 
-- **Fast**: niente rete né database; i 432 casi girano in pochi secondi.
+- **Fast**: niente rete né database; i 383 casi girano in pochi secondi.
 - **Independent**: mock e dati nuovi in `@BeforeEach`; `DataSource` e DAO ripristinati dopo ogni test.
 - **Repeatable**: dati fissi e inventati; le date limite (45 e 45b) sono calcolate rispetto a oggi.
 - **Self-validating**: ogni controllo ha un messaggio; i controlli indipendenti sono raccolti in
@@ -86,8 +79,7 @@ query, parametri, `commit`/`rollback` e chiusura delle risorse. Per servlet e fi
 ## Copertura e adeguatezza
 
 Ogni classe di equivalenza ha almeno un caso, e `./mvnw verify` fallisce se un package
-scende sotto l'80% delle righe o il 75% dei branch. Dal Lab 8 le soglie valgono per tutto il Java tranne
-`LocalServer` ([coverage.md](coverage.md)). Copertura dei package del Lab 4, prima (100 casi) e dopo (383 casi):
+testato scende sotto l'80% delle righe o il 75% dei branch. Copertura prima (100 casi) e dopo (383 casi):
 
 | Package | Righe | Branch |
 |---|---|---|

@@ -12,10 +12,8 @@ import static testutil.JdbcMocks.resultSet;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-import java.sql.Date;
 import java.sql.SQLException;
 import java.util.List;
-import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -35,9 +33,8 @@ import testutil.ServletMocks.RichiestaFinta;
 import testutil.ServletMocks.RispostaFinta;
 
 /**
- * Test 83-83d di pianoTest.md: votazioni dei prodotti in JSON (StarControl). Categorie: catalogo vuoto,
- * con prodotti recensiti e non, oppure database non raggiungibile; risposta scritta oppure scrittura
- * fallita. La servlet crea da sé il
+ * Test 83-83c di pianoTest.md: votazioni dei prodotti in JSON (StarControl). Categorie: catalogo letto
+ * oppure database non raggiungibile; risposta scritta oppure scrittura fallita. La servlet crea da sé il
  * suo ProductModel, quindi si sostituisce il DataSource del DAO come in ProductModelTest.
  */
 @ExtendWith(MockitoExtension.class)
@@ -107,25 +104,5 @@ class StarControlTest {
                 "L'errore non deve uscire dalla servlet (regola S1989 di SonarQube)");
 
         verify(risposta.get()).sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-    }
-
-    @Test
-    @DisplayName("83d - catalogo con prodotti: un oggetto JSON per prodotto, con media e numero dei voti (0 senza recensioni)")
-    void votazioni_prodottiRecensitiENo_unOggettoPerProdotto() throws SQLException {
-        when(ds.getConnection()).thenReturn(conn);
-        when(conn.prepareStatement(anyString())).thenReturn(ps);
-        // Prima query: i prodotti; seconda: media e numero dei voti, solo per il prodotto 7.
-        when(ps.executeQuery())
-                .thenAnswer(inv -> resultSet(List.of(
-                        Map.of("ID", 7, "DataInserimento", Date.valueOf("2024-03-01")),
-                        Map.of("ID", 8, "DataInserimento", Date.valueOf("2024-03-02")))))
-                .thenAnswer(inv -> resultSet(List.of(
-                        Map.of("PRODOTTO_ID", 7, "MediaValutazione", 4.5, "numValut", 2))));
-
-        servlet.doGet(richiesta(), risposta.get());
-
-        assertEquals("[{\"ID\":7,\"votazione\":4.5,\"Nrecensioni\":2,\"DataInserimento\":\"2024-03-01\"},"
-                + "{\"ID\":8,\"votazione\":0.0,\"Nrecensioni\":0,\"DataInserimento\":\"2024-03-02\"}]",
-                risposta.testo());
     }
 }

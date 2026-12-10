@@ -26,7 +26,7 @@ descrivono il sistema corretto; la sezione 10 elenca i limiti che restano.
   (flussi delle funzionalità, dalla pagina al database) [S2, Annex B.3].
 - **Data reverse engineering** dello schema e del codice che lo usa [S1, slide 64–70].
 - Analisi **statica** manuale di Java, JSP, JavaScript, configurazione e schema; analisi **dinamica** con
-  la suite di test (`./mvnw verify`: 432 casi, tutti superati) e con l'applicazione avviata su un database
+  la suite di test (`./mvnw verify`: 383 casi, tutti superati) e con l'applicazione avviata su un database
   MariaDB 11.4.13 di prova, inizializzato con `ecommerce.sql`.
 - Gli identificativi [Sx] sono le fonti del corso elencate in
   [reverse_engineering_fonti_ISTA.md](reverse_engineering_fonti_ISTA.md).
@@ -39,7 +39,7 @@ descrivono il sistema corretto; la sezione 10 elenca i limiti che restano.
 | Pagine e script: 14 JSP, 2 frammenti HTML, 5 script | `src/main/webapp` | come le pagine chiamano le servlet; controlli nel browser |
 | Configurazione | [web.xml](../src/main/webapp/WEB-INF/web.xml), [context.xml](../src/main/webapp/META-INF/context.xml) | URL, filtro, pagine di errore, pool di connessioni |
 | Schema e dati iniziali | [ecommerce.sql](../src/main/db/ecommerce.sql), [aggiornamento-schema.sql](../src/main/db/aggiornamento-schema.sql) | vincoli garantiti dal database |
-| Test: 432 casi | `src/test/java`, [pianoTest.md](pianoTest.md) | comportamento atteso e verificato |
+| Test: 383 casi | `src/test/java`, [pianoTest.md](pianoTest.md) | comportamento atteso e verificato |
 | Documenti | [README](../README.md), [testing](../testing.md), [coverage](../coverage.md), [mutation](../mutation.md), [metriche](metriche.md), [CICD](../CICD.md), [Docker](../Docker.md), [esecuzioneLocaleVS](esecuzioneLocaleVS.md) | ambiente, scelte di test, difetti corretti |
 
 - **Artefatti in disaccordo.** Il codice dice cosa il sistema fa, i test cosa è stato verificato come
@@ -327,12 +327,12 @@ il chiamante deve assicurare: nessun metodo le controlla, salvo dove è detto.
 
 | Gruppo | Classi | Casi delle loro classi di test |
 |---|---|---|
-| Testate e nel perimetro di PIT ([mutation.md](../mutation.md)) | `CartModel`, `ProductModel`, `UserModel`, `RecensioneModel`, `CartBean`, `ProductBean`, `AzioniAdminModel` | 207; mutation score 96% (PIT esegue i 238 casi dei package `Model` e `admin`) |
-| Testate, fuori da PIT | `UserControl`, `AuthFilter`, `CartControl`, `ProductControl`, `AdminControl`, `StarControl`, `GetPicturesControl`, `ErroriServlet`, `IMGmodel`, `Html`, `RecensioneBean` | 225 |
-| Non testate | `LocalServer`, le JSP e gli script; `UserBean` e `OrdineBean` solo attraverso i DAO e le servlet | — |
+| Nel perimetro di JaCoCo e PIT ([coverage.md](../coverage.md), [mutation.md](../mutation.md)) | `CartModel`, `ProductModel`, `UserModel`, `RecensioneModel`, `CartBean`, `ProductBean`, `AzioniAdminModel` | 204; mutation score 96% (PIT esegue i 238 casi dei package `Model` e `admin`) |
+| Testate, fuori dal perimetro | `UserControl`, `AuthFilter`, `CartControl`, `ProductControl`, `AdminControl`, `IMGmodel`, `Html`, `RecensioneBean` | 179 |
+| Non testate | `StarControl`, `GetPicturesControl`, `LocalServer`, le JSP e gli script; `UserBean` e `OrdineBean` solo attraverso i DAO e le servlet | — |
 
-Tutte le classi testate sono nel perimetro di JaCoCo ([coverage.md](../coverage.md)). JSP e script sono
-stati provati con l'applicazione avviata (colonna "Verifica": *prova*).
+Servlet non testate, JSP e script sono stati provati con l'applicazione avviata (colonna "Verifica":
+*prova*).
 
 ### 7.2 Bean
 
