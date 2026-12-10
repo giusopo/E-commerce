@@ -85,7 +85,8 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./target/surefire-reports/TEST-*.xml
 
-      # Lab 4: soglie di JaCoCo (righe 80%, branch 75%, classi 100%) sui dati dei test appena eseguiti.
+      # Lab 4: soglie di JaCoCo (righe 80%, branch 75%, classi 100%) sui dati dei test appena eseguiti,
+      # per tutto il Java tranne il launcher locale (dev), come su Codecov e SonarQube.
       # Equivale al controllo di "mvn verify", senza rieseguire i test.
       - name: Run JaCoCo quality gates
         run: ./mvnw -B -ntp jacoco:check@check
@@ -96,6 +97,9 @@ jobs:
       # Su SonarQube Cloud l'Automatic Analysis deve essere disattivata, altrimenti questa analisi fallisce.
       # Esclusi i dati JSON del form dell'indirizzo (comuni, CAP, province, regioni): non sono codice, ma
       # erano il 95% delle righe analizzate e falsavano dimensione, duplicazioni e debito tecnico.
+      # Dalla sola copertura sono esclusi, come in JaCoCo e Codecov, il codice senza test di unita'
+      # (motivi in coverage.md): il JavaScript delle pagine, lo script Python della CI e il launcher
+      # locale (dev). Restano analizzati per bug e vulnerabilita'.
       - name: SonarQube Cloud Scan
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -106,6 +110,7 @@ jobs:
           -Dsonar.projectKey=giusopo_E-commerce
           -Dsonar.qualitygate.wait=true
           "-Dsonar.exclusions=src/main/webapp/json/**"
+          "-Dsonar.coverage.exclusions=src/main/webapp/**/*.js,.github/**,src/main/java/dev/**"
 
       # Il mutation testing (PIT) non gira a ogni push: ha un workflow a parte, avviato a mano (mutation.yml).
 

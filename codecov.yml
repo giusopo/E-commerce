@@ -1,15 +1,8 @@
-# Codecov misura lo stesso perimetro delle soglie di JaCoCo (pom.xml, esecuzione "check"):
-# le esclusioni qui sotto sono le stesse <excludes> del pom.xml, espresse come percorsi dei sorgenti.
-# Se cambia una delle due liste, va aggiornata anche l'altra. Il motivo di ogni esclusione è in
-# coverage.md e testing.md.
+# Codecov misura lo stesso perimetro delle soglie di JaCoCo (pom.xml, esecuzione "check") e della
+# copertura di SonarQube (sonar.coverage.exclusions in ci.yml): tutto il Java tranne il launcher locale.
+# Se cambia una delle liste, vanno aggiornate anche le altre. Il motivo è in coverage.md.
 ignore:
-  - "src/main/java/control/**"                    # servlet e filtro (control/**)
-  - "src/main/java/GestioneIMG/**"                # IMGmodel e GetPicturesControl (GestioneIMG/**)
   - "src/main/java/dev/**"                        # launcher locale (dev/**)
-  - "src/main/java/admin/AdminControl.java"       # admin/AdminControl*
-  - "src/main/java/Model/Bean/UserBean.java"      # Model/Bean/UserBean*
-  - "src/main/java/Model/Bean/OrdineBean.java"    # Model/Bean/OrdineBean*
-  - "src/main/java/Model/Bean/RecensioneBean.java" # Model/Bean/RecensioneBean*
 
 # Controlli che Codecov mette su commit e pull request. Sono un segnale: non vanno resi obbligatori
 # su main, quindi una ✗ avvisa ma non impedisce l'unione. Il blocco è la soglia assoluta di JaCoCo

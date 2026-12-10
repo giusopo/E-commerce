@@ -163,17 +163,11 @@
                             <goal>check</goal>
                         </goals>
                         <configuration>
-                            <!-- Le soglie valgono solo per il codice coperto dal piano dei test (docs/pianoTest.md):
-                                 servlet, bean con soli getter/setter e launcher locale restano nel report
-                                 ma non nel controllo. -->
+                            <!-- Le soglie valgono per tutto il Java tranne il launcher locale (dev), che serve
+                                 solo ad avviare il sito in sviluppo: resta nel report ma non nel controllo.
+                                 Lo stesso perimetro è in codecov.yml e in sonar.coverage.exclusions (ci.yml). -->
                             <excludes>
-                                <exclude>control/**</exclude>
-                                <exclude>GestioneIMG/**</exclude>
                                 <exclude>dev/**</exclude>
-                                <exclude>admin/AdminControl*</exclude>
-                                <exclude>Model/Bean/UserBean*</exclude>
-                                <exclude>Model/Bean/OrdineBean*</exclude>
-                                <exclude>Model/Bean/RecensioneBean*</exclude>
                             </excludes>
                             <rules>
                                 <rule>
