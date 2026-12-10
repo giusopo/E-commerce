@@ -151,6 +151,7 @@ Nei test delle servlet e di `AuthFilter` la richiesta, la risposta e la sessione
 | 40b | `register_carrelloNonCopiabile_nessunProdottoCopiato` | Test parametrizzato: se il carrello dell'ospite è vuoto, o se il carrello del nuovo utente non viene trovato, nessun prodotto viene copiato, ma la registrazione riesce comunque. |
 | 41 | `register_passwordDebole_registrazioneRifiutata` | Test parametrizzato: vengono rifiutate le password troppo corte (7 caratteri), troppo lunghe (21) o prive di maiuscola, minuscola, cifra o carattere speciale. La risposta è `val 0` e l'utente non viene salvato. |
 | 41b | `register_passwordAiLimitiDiLunghezza_registrazioneAccettata` | Test parametrizzato con i valori limite validi: le password di 8 e di 20 caratteri vengono accettate. |
+| 41c | `register_passwordConFineRiga_registrazioneRifiutata` | Test parametrizzato: una password con un fine riga (CR LF o U+2028) viene rifiutata anche se ha tutti i caratteri richiesti. Le vecchie regex usavano `.`, che non riconosce i fine riga. |
 | 42 | `register_passwordVuota_registrazioneRifiutata` | Una password vuota viene rifiutata, anche se il suo hash non è vuoto. |
 | 43 | `register_emailNonValida_registrazioneRifiutata` | Un'email in formato non valido viene rifiutata. |
 | 44 | `register_telefonoNonValido_registrazioneRifiutata` | Test parametrizzato: viene rifiutato un telefono con lettere, con 9 cifre o con 11 cifre (i valori limite attorno alle 10 richieste). |
@@ -208,14 +209,19 @@ Nei test delle servlet e di `AuthFilter` la richiesta, la risposta e la sessione
 | 69c | `impostaSconto_erroreDatabase_paginaDiErrore` | Come il test 69b, ma quando il database fallisce. |
 | 69d | `azioneMancanteOSconosciuta_utenteAdmin_paginaDiErrore` | Test parametrizzato: con un'azione mancante, vuota o sconosciuta l'admin viene reindirizzato a `Error.jsp`, senza usare i DAO. |
 | 69e | `impostaSconto_valoreNonValido_paginaDiErroreSenzaDao` | Test parametrizzato con i valori limite -1 e 101, uno sconto non numerico e un id non numerico: lo sconto non viene salvato e l'admin va a `Error.jsp`. |
-| 69f | `inserisciProdotto_campoNonValido_ritornoAlFormSenzaDao` | Test parametrizzato, una classe non valida per caso: nome, descrizione, categoria o colorazione vuoti o assenti, prezzo o grammatura 0, prezzo non numerico o infinito, giacenza negativa o non intera, sconto 101, unità diversa da `g` e `ml`. Il DAO non viene chiamato e l'admin torna al form. |
+| 69f | `inserisciProdotto_campoNonValido_ritornoAlFormSenzaDao` | Test parametrizzato, una classe non valida per caso: nome, descrizione, categoria o colorazione vuoti o assenti, prezzo o grammatura 0, prezzo non numerico, prezzo o grammatura infiniti, giacenza negativa o non intera, sconto 101, unità diversa da `g` e `ml`. Il DAO non viene chiamato e l'admin torna al form. |
 | 69g | `inserisciProdotto_valoriAlLimite_prodottoPassatoAlDao` | Test parametrizzato con i valori limite validi: sconto 0 e 100, sconto lasciato vuoto (vale 0) e giacenza 0. Il prodotto viene passato al DAO. |
 | 69h | `azioneAdmin_redirectFallito_risposta500` | Se il redirect al login fallisce con una `IOException`, l'eccezione non esce dalla servlet e la risposta è 500 (regola S1989 di SonarQube). |
 | 69i | `elenchiAdmin_erroreDatabase_nessunElenco` | Test parametrizzato su `readallEditPrice` e `visualizzaUtenti`: se il database fallisce non esce nessuna eccezione, l'elenco non viene messo in sessione e l'admin torna alla pagina; l'errore va nel log (regola S4507 di SonarQube). |
+| 69j | `inserisciProdotto_riuscito_immaginiSalvateERedirectAllaScheda` | Prodotto inserito: l'immagine scelta nel form viene salvata con l'id generato dal database e il ruolo `principale`, quella lasciata vuota viene ignorata, e l'admin va alla scheda del nuovo prodotto. |
+| 69k | `inserisciProdotto_immagineNonSalvata_risposta500` | Prodotto inserito ma immagine non salvata per un errore del database: la risposta è 500, così l'admin sa che l'immagine manca, e non si va alla scheda. |
+| 69l | `inserisciProdotto_erroreDatabase_ritornoAlForm` | Se il database fallisce nell'inserimento l'admin torna al form e nessuna immagine viene salvata. |
+| 69m | `readallEditPrice_prodottiLetti_inSessione` | I prodotti letti dal DAO vanno in sessione e l'admin va alla pagina della modifica dei prezzi. |
+| 69n | `visualizzaUtenti_utentiLetti_inSessione` | Gli utenti letti dal DAO vanno in sessione e l'admin va alla pagina degli utenti. |
 
 ## 10. `ProductControlTest`
 
-Si testano l'inserimento e la modifica delle recensioni (`doPost`), la scheda del prodotto e i parametri della home (`doGet`). Le altre pagine del catalogo passano solo i dati dei DAO alle JSP e non sono testate.
+Si testano l'inserimento e la modifica delle recensioni (`doPost`), la scheda del prodotto, la home, le pagine per categoria e la barra di ricerca (`doGet`).
 
 | # | Test | Descrizione |
 |---|------|-------------|
@@ -230,6 +236,10 @@ Si testano l'inserimento e la modifica delle recensioni (`doPost`), la scheda de
 | 71e | `home_paginaELimite_offsetCalcolato` | Test parametrizzato: la home legge i prodotti da `(page - 1) × limit`; pagina e limite mancanti, non numerici o minori di 1 valgono come la prima pagina da 15 prodotti. |
 | 71f | `readall_erroreDatabase_risposta500` | Se il database fallisce nella home per categoria la risposta è 500 e la pagina non viene mostrata: prima la `SQLException` diventava una `RuntimeException` lasciata a Tomcat (regola S1989 di SonarQube). |
 | 71g | `recensione_scritturaFallita_risposta500` | Se la risposta alla recensione non si può scrivere (`IOException`), l'eccezione non esce dalla servlet e la risposta è 500. |
+| 71h | `catalogo_categoriaRichiesta_prodottiPassatiAllaHome` | Test parametrizzato sulle pagine del menu (`readall`, `readbycat`, `readbysubcat`): il DAO viene chiamato con la categoria e la sottocategoria richieste e i prodotti passano alla home. |
+| 71i | `ricerca_testoInserito_rispostaJson` | Barra di ricerca: il JSON dei prodotti trovati per il testo inserito è la risposta, in UTF-8, senza cambiare pagina. |
+| 71j | `home_erroreDatabase_risposta500` | Se il database fallisce nella home la risposta è 500 e la pagina non viene mostrata. |
+| 71k | `read_utenteLoggato_recensioneDellUtente` | Per un utente loggato la scheda riceve la recensione che l'utente ha scritto sul prodotto. |
 
 ## 11. `CartControlTest`
 
@@ -302,13 +312,16 @@ Risposta comune agli errori che arrivano fino a `doGet` e `doPost` (regola S1989
 
 ## 16. `GetPicturesControlTest`
 
-Errori della servlet che invia le immagini dei prodotti. Il DataSource di `IMGmodel` si sostituisce come in `IMGmodelTest`.
+La servlet che invia le immagini dei prodotti. Il DataSource di `IMGmodel` si sostituisce come in `IMGmodelTest`.
 
 | # | Test | Descrizione |
 |---|------|-------------|
 | 82 | `immagine_idNonValido_rispostaBadRequest` | Test parametrizzato: con `IDpic` mancante o non numerico la risposta è 400 e il database non viene interrogato. |
 | 82b | `immagine_erroreDatabase_risposta500` | Se il database fallisce l'errore va nel log e la risposta è 500. |
 | 82c | `immagine_rispostaFallita_risposta500` | Se l'invio dell'errore 400 fallisce con una `IOException`, l'eccezione non esce dalla servlet e la risposta è 500 (anche via `doPost`). |
+| 82d | `immagine_presente_byteInviatiConIlTipoGiusto` | Test parametrizzato: con il ruolo assente si cerca l'immagine `principale`, altrimenti quella del ruolo indicato; la risposta ha il tipo giusto (PNG o JPEG), la lunghezza e i byte dell'immagine. |
+| 82e | `immagine_assente_rispostaNotFound` | Se il prodotto non ha l'immagine richiesta la risposta è 404 e non viene inviato nessun byte. |
+| 82f | `tipoImmagine_firmaDelFile_tipoMime` | Test parametrizzato sui primi byte del file: `image/png` solo con la firma PNG completa; con meno di 4 byte o un byte della firma diverso, `image/jpeg`. |
 
 ## 17. `StarControlTest`
 
@@ -319,6 +332,7 @@ Votazioni dei prodotti in JSON. La servlet crea da sé il suo `ProductModel`, qu
 | 83 | `votazioni_catalogoVuoto_arrayVuoto` | Con il catalogo vuoto la risposta è il JSON `[]`. |
 | 83b | `votazioni_erroreDatabase_risposta500` | Se il database fallisce l'errore va nel log e la risposta è 500. |
 | 83c | `votazioni_scritturaFallita_risposta500` | Se la risposta non si può scrivere, l'eccezione non esce dalla servlet e la risposta è 500 (anche via `doPost`). |
+| 83d | `votazioni_prodottiRecensitiENo_unOggettoPerProdotto` | Con due prodotti, uno recensito e uno no, la risposta ha un oggetto JSON per prodotto con id, media e numero dei voti (0 senza recensioni) e data di inserimento. |
 
 ---
 
@@ -327,13 +341,13 @@ Votazioni dei prodotti in JSON. La servlet crea da sé il suo `ProductModel`, qu
 | Criterio | Come si verifica |
 |----------|------------------|
 | Ogni classe di equivalenza, valida o non valida, ha almeno un caso di test; per gli intervalli si provano i valori limite, sia dentro sia fuori. | Con le tabelle di questo piano. |
-| Copertura strutturale: per ogni package almeno l'80% delle righe, il 75% dei branch e il 100% delle classi. | Con JaCoCo: `./mvnw verify` fallisce se una soglia non è raggiunta. Dal controllo sono esclusi i package `control` e `GestioneIMG`, che contengono servlet testate solo in parte, `AdminControl`, `UserBean`, `OrdineBean`, `RecensioneBean` e `LocalServer`. Codecov e SonarQube misurano lo stesso perimetro (`codecov.yml`, `sonar.coverage.exclusions` in `ci.yml`); dettagli in [coverage.md](../coverage.md). |
+| Copertura strutturale: sull'intero progetto almeno l'80% delle righe e il 75% dei branch. | Con JaCoCo: `./mvnw verify` fallisce se una soglia non è raggiunta. Nessuna classe è esclusa dal calcolo; Codecov e SonarQube usano lo stesso report. Il codice non testato, con il motivo, è in [coverage.md](../coverage.md). |
 | Mutation testing: almeno l'80% dei mutanti uccisi. | Con PIT, avviato a mano: su GitHub dal workflow *Mutation Testing* (`mutation.yml`, non a ogni push) e in locale con `./mvnw test-compile org.pitest:pitest-maven:mutationCoverage`. Le classi analizzate sono `Model.*` e `AzioniAdminModel`; l'analisi dei mutanti è in [mutation.md](../mutation.md). L'andamento delle metriche, dalla suite di 100 casi a quella attuale, è in [metriche.md](metriche.md). |
 
 ## Strategia di regressione
 
 A ogni modifica si riesegue l'intera suite (*retest-all*): `ci.yml` la lancia a ogni push e pull request
-verso `main`. I 408 casi richiedono pochi secondi, quindi non serve selezionarne un sottoinsieme. Se un
+verso `main`. I 432 casi richiedono pochi secondi, quindi non serve selezionarne un sottoinsieme. Se un
 test fallisce, la pipeline non produce né il WAR né l'immagine Docker.
 
 ## Risultati
@@ -352,13 +366,9 @@ correzioni emerse ricostruendo le specifiche e il design dal codice ([design.md]
 Prima le soglie non erano raggiunte nei package `Model` e `Model.Bean`; ora `./mvnw verify` le rispetta
 tutte. I valori intermedi sono in [metriche.md](metriche.md).
 
-Alcune classi sono testate ma restano fuori dal controllo delle soglie. Con i 408 casi attuali:
-`UserControl` (righe 93%, branch 94%), `AuthFilter` (righe 82%, branch 100%), `CartControl` (righe 97%,
-branch 98%), `ProductControl`, di cui si testano recensioni, scheda del prodotto, parametri della home ed
-errori (righe 74%), `AdminControl`, di cui si testano il controllo del ruolo, lo sconto, i controlli del
-form di inserimento, la pagina di errore e gli errori del database (righe 85%), `IMGmodel` (righe 88%,
-branch 100%), `Html` ed `ErroriServlet` (righe e branch 100%). Di `StarControl` (righe 92%) e
-`GetPicturesControl` (righe 62%) si testano solo i casi di errore (82-83c).
+Dal Lab 8 le soglie valgono per l'intero progetto, senza classi escluse: con 432 casi le righe coperte
+sono il 93,3% e i branch il 91,0%. I valori per package e il codice non testato, con il motivo, sono in
+[coverage.md](../coverage.md).
 
 ### Verifica dei test con difetti inseriti
 
@@ -448,9 +458,9 @@ controllata solo la sintassi degli script, non il loro comportamento in un brows
 
 ## Rami non coperti
 
-Con questi test tutti i package controllati da JaCoCo superano le soglie (righe 80%, branch 75%).
+Con questi test le soglie di JaCoCo sono rispettate (righe 80%, branch 75%, sull'intero progetto).
 I rami che restano scoperti non sono raggiungibili, oppure non producono un effetto da verificare
-(elenco completo del perimetro in [coverage.md](../coverage.md#2-analisi)):
+(elenco completo in [coverage.md](../coverage.md#2-analisi)):
 
 | Classe | Rami | Motivo |
 |--------|------|--------|

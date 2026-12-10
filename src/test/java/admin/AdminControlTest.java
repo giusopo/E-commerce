@@ -3,24 +3,36 @@ package admin;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.description;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletConfig;
 import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.Part;
+import javax.sql.DataSource;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,18 +46,23 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import GestioneIMG.IMGmodel;
+import Model.Bean.ProductBean;
+import Model.Bean.UserBean;
 import Model.Interface.ProductModel_intf;
 import Model.Interface.UserModel_intf;
+import testutil.JdbcMocks;
 import testutil.ServletMocks.RichiestaFinta;
 import testutil.ServletMocks.RispostaFinta;
 
 /**
- * Test 68a-69i di pianoTest.md: la servlet delle azioni dell'amministratore verifica da sola il ruolo,
+ * Test 68a-69n di pianoTest.md: la servlet delle azioni dell'amministratore verifica da sola il ruolo,
  * come difesa in profondità nel caso in cui AuthFilter non venga applicato.
  *
  * Tabella di decisione: utente anonimo (68a) o non admin (68b) → accesso negato; utente admin (69)
  * → azione eseguita. Per l'admin: sconto non salvato (69b, 69c) o azione mancante o sconosciuta (69d)
- * → pagina di errore.
+ * → pagina di errore. Inserimento di un prodotto: riuscito con le immagini (69j), immagine non salvata
+ * (69k), errore del database (69l). Elenchi di prodotti e utenti letti (69m, 69n) o non letti (69i).
  *
  * I DAO sono mock che sostituiscono i campi statici della servlet; richiesta, risposta e sessione
  * sono oggetti finti.
@@ -60,7 +77,12 @@ class AdminControlTest {
     @Mock private ServletConfig config;
     @Mock private ServletContext contesto;
     @Mock private RequestDispatcher dispatcher;
+    /** Database delle immagini: IMGmodel ha metodi statici, quindi si sostituisce il suo DataSource. */
+    @Mock private DataSource dsImmagini;
+    @Mock private Connection connImmagini;
+    @Mock private PreparedStatement psImmagini;
 
+    private DataSource dsImmaginiOriginale;
     private AzioniAdminModel_intf azioniModelOriginale;
     private UserModel_intf userModelOriginale;
     private ProductModel_intf productModelOriginale;
@@ -75,6 +97,7 @@ class AdminControlTest {
         AdminControl.model = azioniModel;
         AdminControl.userModel = userModel;
         AdminControl.productModel = productModel;
+        dsImmaginiOriginale = JdbcMocks.sostituisciDataSource(IMGmodel.class, dsImmagini);
 
         lenient().when(config.getServletContext()).thenReturn(contesto);
         lenient().when(contesto.getRequestDispatcher(anyString())).thenReturn(dispatcher);
@@ -87,6 +110,7 @@ class AdminControlTest {
         AdminControl.model = azioniModelOriginale;
         AdminControl.userModel = userModelOriginale;
         AdminControl.productModel = productModelOriginale;
+        JdbcMocks.sostituisciDataSource(IMGmodel.class, dsImmaginiOriginale);
     }
 
     /** Richiesta a /Admin con i parametri di tutte le azioni provate. */
@@ -215,6 +239,7 @@ class AdminControlTest {
             "prezzo, abc",
             "prezzo, Infinity",
             "grammatura, 0",
+            "grammatura, Infinity",
             "QTAmagazzino, -1",
             "QTAmagazzino, 2.5",
             "percentualeSconto, 101",
@@ -296,5 +321,112 @@ class AdminControlTest {
         assertAll(
                 () -> assertNull(richiesta.sessione().attributo(attributo), "Nessun elenco in sessione"),
                 () -> verify(risposta.get()).sendRedirect(pagina));
+    }
+
+    // --- Inserimento riuscito e salvataggio delle immagini ---
+
+    private static final int ID_GENERATO = 77;
+    private static final byte[] IMMAGINE = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0};
+
+    /** Il DAO inserisce il prodotto e scrive nel bean l'id generato dal database. */
+    private void prodottoInserito() throws SQLException {
+        when(azioniModel.inserisciProdotto(any())).thenAnswer(inv -> {
+            inv.<ProductBean>getArgument(0).setID(ID_GENERATO);
+            return true;
+        });
+    }
+
+    /** Parte del form multipart: un file con i byte indicati, oppure vuota se nessun file è stato scelto. */
+    private static Part parte(byte[] contenuto) throws IOException {
+        Part parte = mock(Part.class);
+        lenient().when(parte.getSize()).thenReturn((long) contenuto.length);
+        lenient().when(parte.getInputStream()).thenReturn(new ByteArrayInputStream(contenuto));
+        return parte;
+    }
+
+    /** Il form con l'immagine principale scelta e la secondaria lasciata vuota. */
+    private static RichiestaFinta formConImmagine() throws Exception {
+        RichiestaFinta richiesta = formInserimento();
+        Part principale = parte(IMMAGINE);
+        Part secondaria = parte(new byte[0]);
+        when(richiesta.get().getPart("immagine1")).thenReturn(principale);
+        // Se la prima immagine non si salva, la seconda non viene nemmeno letta (69k).
+        lenient().when(richiesta.get().getPart("immagine2")).thenReturn(secondaria);
+        return richiesta;
+    }
+
+    @Test
+    @DisplayName("69j - inserisciProdotto riuscito: immagine scelta salvata con l'id generato, vuota ignorata, scheda del prodotto")
+    void inserisciProdotto_riuscito_immaginiSalvateERedirectAllaScheda() throws Exception {
+        prodottoInserito();
+        when(dsImmagini.getConnection()).thenReturn(connImmagini);
+        when(connImmagini.prepareStatement(anyString())).thenReturn(psImmagini);
+        RichiestaFinta richiesta = formConImmagine();
+
+        servlet.doPost(richiesta.get(), risposta.get());
+
+        assertAll(
+                () -> verify(psImmagini).setBinaryStream(eq(1), any(InputStream.class), eq((long) IMMAGINE.length)),
+                () -> verify(psImmagini).setString(2, "principale"),
+                () -> verify(psImmagini).setInt(3, ID_GENERATO),
+                () -> verify(psImmagini, times(1).description("La seconda immagine non è stata scelta"))
+                        .executeUpdate(),
+                () -> verify(risposta.get(), description("Si va alla scheda del nuovo prodotto"))
+                        .sendRedirect("/?action=read&ProductID=" + ID_GENERATO));
+    }
+
+    @Test
+    @DisplayName("69k - prodotto inserito ma immagine non salvata: risposta 500, non la scheda del prodotto")
+    void inserisciProdotto_immagineNonSalvata_risposta500() throws Exception {
+        prodottoInserito();
+        when(dsImmagini.getConnection()).thenThrow(new SQLException("database non raggiungibile"));
+        RichiestaFinta richiesta = formConImmagine();
+
+        assertDoesNotThrow(() -> servlet.doPost(richiesta.get(), risposta.get()));
+
+        assertAll(
+                () -> verify(risposta.get(), description("L'admin deve sapere che l'immagine manca"))
+                        .sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR),
+                () -> verify(risposta.get(), never()).sendRedirect(anyString()));
+    }
+
+    @Test
+    @DisplayName("69l - inserisciProdotto con errore del database: ritorno al form e nessuna immagine salvata")
+    void inserisciProdotto_erroreDatabase_ritornoAlForm() throws Exception {
+        when(azioniModel.inserisciProdotto(any())).thenThrow(new SQLException("database non raggiungibile"));
+
+        assertDoesNotThrow(() -> servlet.doGet(formInserimento().get(), risposta.get()));
+
+        assertAll(
+                () -> verify(risposta.get()).sendRedirect("/admin/InserisciProdotto.jsp"),
+                () -> verifyNoInteractions(dsImmagini));
+    }
+
+    @Test
+    @DisplayName("69m - readallEditPrice: tutti i prodotti in sessione e pagina della modifica dei prezzi")
+    void readallEditPrice_prodottiLetti_inSessione() throws Exception {
+        ArrayList<ProductBean> prodotti = new ArrayList<>(List.of(new ProductBean()));
+        when(productModel.doRetrieveByCat("all", "ID")).thenReturn(prodotti);
+        RichiestaFinta richiesta = azioneDaAdmin("readallEditPrice");
+
+        servlet.doGet(richiesta.get(), risposta.get());
+
+        assertAll(
+                () -> assertSame(prodotti, richiesta.sessione().attributo("products")),
+                () -> verify(risposta.get()).sendRedirect("/admin/modificaProdotto.jsp"));
+    }
+
+    @Test
+    @DisplayName("69n - visualizzaUtenti: elenco degli utenti in sessione e pagina degli utenti")
+    void visualizzaUtenti_utentiLetti_inSessione() throws Exception {
+        ArrayList<UserBean> utenti = new ArrayList<>(List.of(new UserBean()));
+        when(userModel.getUtenti()).thenReturn(utenti);
+        RichiestaFinta richiesta = azioneDaAdmin("visualizzaUtenti");
+
+        servlet.doGet(richiesta.get(), risposta.get());
+
+        assertAll(
+                () -> assertSame(utenti, richiesta.sessione().attributo("listaUtenti")),
+                () -> verify(risposta.get()).sendRedirect("/admin/visualizzaUtenti.jsp"));
     }
 }
