@@ -28,9 +28,16 @@ nelle voci `ignore` di [codecov.yml](codecov.yml):
 
 **Pipeline** (`ci.yml`): `jacoco:report`, upload di `jacoco.xml` a Codecov, poi `jacoco:check@check`,
 senza rieseguire i test. Il **blocco** è la soglia di JaCoCo: sotto soglia la CI fallisce.
-Codecov dà solo un **segnale**, senza impedire l'unione: `codecov/project` se la copertura scende
-rispetto al commit di base, `codecov/patch` se le righe nuove o modificate sono coperte meno dell'80%
-([CICD.md](CICD.md#segnale-e-blocco-sulla-copertura)). In locale:
+Codecov dà solo un **segnale** ([codecov.yml](codecov.yml)): l'app GitHub di Codecov, installata sul
+repository, mette una ✗ su commit e pull request e commenta la PR con le differenze di copertura.
+
+| Controllo | ✗ quando |
+|---|---|
+| `codecov/project` | la copertura del perimetro scende rispetto al commit di base (qualsiasi calo) |
+| `codecov/patch` | le righe nuove o modificate sono coperte meno dell'80% |
+
+I due controlli non sono obbligatori su `main`: avvisano, ma l'unione resta possibile. Il blocco è nella CI
+e vale anche se l'invio a Codecov non riesce (`fail_ci_if_error: false`). In locale:
 
 ```powershell
 ./mvnw clean verify    # test, report e soglie

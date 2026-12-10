@@ -9,7 +9,12 @@ OpenJML 21.0.29 per Windows, con JDK 21 e prover Z3 5.1.0 inclusi.
 - **RAC** (`--rac`) sui 5 bean, usa i test di unità con il profilo Maven `openjml-rac`.
 
 Opzioni: `-encoding UTF-8` e `--nullable-by-default`, perché il codice usa `null` di proposito. 
-In CI abbiamo optato per workflow manuale *OpenJML Verification* ([CICD.md](CICD.md)).
+In CI la verifica è nel workflow manuale [*OpenJML Verification*](.github/workflows/openjml.yml), che lancia
+lo stesso script su `windows-latest` con OpenJML scaricato dalla release ufficiale (SHA-256 controllato).
+Fallisce per errori di compilazione JML o test RAC falliti, non per gli obblighi che ESC lascia aperti, che
+sono attesi e spiegati in [ESC Results](#esc-results). Nella pagina della run scrive il riepilogo di ESC, i
+metodi con obblighi aperti o in timeout e il numero di test RAC; log e report sono nell'artefatto `openjml-results`. Sul runner, più lento,
+qualche metodo in più può andare in timeout.
 
 **Componenti verificati**: i 5 bean.Esclusi (Step 7.1: Identify Verifiable Components): servlet e `AuthFilter` (controller,
 delegano ad altre classi), `Html` (presentazione, formatta l'output) e DAO (integrazione con un servizio

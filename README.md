@@ -39,7 +39,7 @@ Il design ricostruito dal codice, con le regole del sistema, la loro fonte e i t
 
 La configurazione OpenJML e i risultati ESC e RAC del Lab 5 sono in
 [verification.md](verification.md) *(richiesto, Lab 5)*; la verifica si riesegue in locale con `scripts/Invoke-OpenJml.ps1` o dal
-workflow *OpenJML Verification* (vedi [CICD.md](CICD.md)).
+workflow *OpenJML Verification*.
 
 I microbenchmark JMH del Lab 6, con JU2JMH e il warm-up dinamico di AMBER, sono descritti in
 [benchmarking.md](benchmarking.md) *(richiesto, Lab 6)*: metodi misurati e perché, configurazione, risultati e miglioramenti di
@@ -59,7 +59,7 @@ converte una classe di test con JU2JMH.
 
 JaCoCo misura la copertura a ogni push: la pipeline la invia a Codecov e fallisce se le soglie non sono
 raggiunte. PIT misura il mutation score ed è lento, quindi non gira a ogni push: si avvia a mano dal
-workflow *Mutation Testing* nella scheda *Actions* (vedi [CICD.md](CICD.md)), oppure in locale.
+workflow *Mutation Testing* nella scheda *Actions* (vedi [mutation.md](mutation.md)), oppure in locale.
 
 - [coverage.md](coverage.md) *(richiesto, Lab 4)*: configurazione di JaCoCo e Codecov, perimetro misurato, analisi e piano di miglioramento.
 - [mutation.md](mutation.md) *(richiesto, Lab 4)*: configurazione di PIT, analisi dei mutanti sopravvissuti e piano di miglioramento.

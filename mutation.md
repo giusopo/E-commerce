@@ -18,10 +18,16 @@ start target/pit-reports/index.html
 ```
 
 Su GitHub PIT non gira a ogni push, per non consumare la quota di Actions: si avvia a mano con
-[mutation.yml](.github/workflows/mutation.yml) (*Actions* → *Mutation Testing* → *Run workflow*), anche
-solo su alcune classi. Score nella pagina della run, report nell'artefatto `pit-report`. Sotto soglia la
-build fallisce; la soglia vale per l'insieme delle classi analizzate, e ora ogni classe la supera anche da
-sola.
+[mutation.yml](.github/workflows/mutation.yml) (*Actions* → *Mutation Testing* → *Run workflow*).
+
+- **Form** (facoltativo): classi da mutare e test da eseguire, separati da virgola (es. `Model.CartModel`);
+  vuoto, vale il perimetro del `pom.xml`. Sono accettati solo caratteri da nome di classe.
+- **Soglie**: le stesse del `pom.xml`; sotto soglia il job fallisce. La soglia vale per l'insieme delle
+  classi analizzate, e ora ogni classe la supera anche da sola.
+- **Esito**, anche sotto soglia: mutanti uccisi sul totale nella pagina della run, report HTML nell'artefatto
+  `pit-report`.
+
+Il risultato non blocca la CI né la pubblicazione dell'immagine Docker, che dipendono solo da `ci.yml`.
 
 ## 2. Analisi
 

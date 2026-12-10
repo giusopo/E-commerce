@@ -87,8 +87,16 @@ Mutation score con PIT: 96% (322/336), dettagli in [mutation.md](mutation.md).
 
 ## Integrazione nella pipeline
 
-`ci.yml` esegue `./mvnw clean test` a ogni push e pull request verso `main`, salva i report e scrive
-nella run la tabella dei test. Se un test fallisce, WAR e immagine Docker non vengono prodotti.
+`ci.yml` esegue `./mvnw clean test` a ogni push e pull request verso `main`. Se un test fallisce, WAR e
+immagine Docker non vengono prodotti. I risultati sono pubblicati anche quando i test falliscono:
+
+- **artefatto `test-results`**: i report XML di Surefire;
+- **riepilogo nella pagina della run** ([`test_summary.py`](.github/scripts/test_summary.py)): conteggio per
+  esito, i test non superati con il loro messaggio e la tabella di tutti i test, in ordine di numero del
+  piano. Non usa azioni esterne né permessi;
+- **check *Maven Test Results*** (`dorny/test-reporter`), visibile nella pull request: è l'unico passo che
+  richiede un permesso in più, `checks: write`;
+- **Codecov**: riceve anche i risultati dei test (`test-results-action`), oltre alla copertura.
 
 ## Esecuzione
 
