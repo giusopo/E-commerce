@@ -5,6 +5,7 @@ Legge i report XML di Surefire e scrive una tabella Markdown in $GITHUB_STEP_SUM
 numero del piano (pianoTest.md), cioe' il numero all'inizio del @DisplayName.
 
 Uso: python3 .github/scripts/test_summary.py target/surefire-reports
+La cartella dei report deve stare dentro la cartella da cui si lancia lo script.
 """
 
 import glob
@@ -35,6 +36,20 @@ def cella(testo, lunghezza_massima=200):
     if len(testo) > lunghezza_massima:
         testo = testo[: lunghezza_massima - 1] + "…"
     return testo.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("|", "\\|")
+
+
+def percorso_sicuro(percorso):
+    """Il percorso assoluto, solo se e' dentro la cartella di lavoro (regola S8707 di SonarQube).
+
+    realpath risolve "..", i link simbolici e i percorsi relativi: un argomento come "../../etc"
+    non puo' far leggere file fuori dal progetto. Il separatore finale evita che "/progetto-altro"
+    passi il controllo solo perche' inizia con "/progetto".
+    """
+    risolto = os.path.realpath(percorso)
+    base = os.path.realpath(os.getcwd())
+    if risolto != base and not risolto.startswith(base + os.sep):
+        raise ValueError(f"La cartella {percorso!r} e' fuori dalla cartella di lavoro")
+    return risolto
 
 
 def leggi_test(cartella):
@@ -93,7 +108,7 @@ def componi_riepilogo(test):
 
 
 def main():
-    cartella = sys.argv[1] if len(sys.argv) > 1 else "target/surefire-reports"
+    cartella = percorso_sicuro(sys.argv[1] if len(sys.argv) > 1 else "target/surefire-reports")
     riepilogo = componi_riepilogo(leggi_test(cartella))
     destinazione = os.environ.get("GITHUB_STEP_SUMMARY")
     if destinazione:

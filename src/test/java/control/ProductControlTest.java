@@ -1,6 +1,7 @@
 package control;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -13,6 +14,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,7 +48,7 @@ import testutil.ServletMocks.RichiestaFinta;
 import testutil.ServletMocks.RispostaFinta;
 
 /**
- * Test 70-71e di pianoTest.md: inserimento e modifica delle recensioni (doPost di ProductControl), scheda
+ * Test 70-71g di pianoTest.md: inserimento e modifica delle recensioni (doPost di ProductControl), scheda
  * del prodotto e parametri della home (doGet).
  *
  * La risposta JSON {"val":"1"} dice al client che la recensione è stata salvata, {"val":"0"} che non lo
@@ -297,5 +299,29 @@ class ProductControlTest {
         servlet.doPost(richiesta.get(), risposta.get());
 
         assertNienteSalvato();
+    }
+
+    @Test
+    @DisplayName("71f - errore del database nella home per categoria: risposta 500, non una RuntimeException")
+    void readall_erroreDatabase_risposta500() throws Exception {
+        when(productModel.doRetrieveByCat("all", "ID")).thenThrow(new SQLException("database non raggiungibile"));
+
+        assertDoesNotThrow(() -> servlet.doGet(new RichiestaFinta("", "/").parametro("action", "readall").get(),
+                risposta.get()), "L'errore non deve uscire dalla servlet (regola S1989 di SonarQube)");
+
+        assertAll(
+                () -> verify(risposta.get()).sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR),
+                () -> verify(dispatcher, never()).forward(any(), any()));
+    }
+
+    @Test
+    @DisplayName("71g - risposta alla recensione non scritta: nessuna eccezione verso Tomcat e risposta 500")
+    void recensione_scritturaFallita_risposta500() throws Exception {
+        when(risposta.get().getWriter()).thenThrow(new IOException("connessione chiusa"));
+
+        assertDoesNotThrow(() -> servlet.doPost(recensione("recensione", "4").get(), risposta.get()),
+                "L'errore non deve uscire dalla servlet (regola S1989 di SonarQube)");
+
+        verify(risposta.get()).sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
     }
 }

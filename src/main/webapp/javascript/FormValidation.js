@@ -72,7 +72,11 @@ function isAlphanumeric(inputtxt, errMsg, errTxtMsg) {
 }
 
 function emailIsValid(inputtxt) {
-    var mailformat = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
+    // Stessa regex del server (UserControl): parole separate da un solo punto o trattino, una @ e un dominio
+    // che finisce con "." e 2 o 3 caratteri. Quella di prima, /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
+    // con il separatore facoltativo dentro il gruppo ripetuto poteva impiegare un tempo esponenziale
+    // (ReDoS, regola S5852 di SonarQube).
+    var mailformat = /^\w+([.-]\w+)*@\w+([.-]\w+)*\.\w{2,3}$/;
 
     if(inputtxt.match(mailformat) || inputtxt == "") {
 		

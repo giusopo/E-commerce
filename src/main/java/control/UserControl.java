@@ -20,6 +20,8 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.regex.Pattern;
 
 
@@ -27,12 +29,26 @@ import java.util.regex.Pattern;
 public class UserControl extends HttpServlet {
 
 	private static final long serialVersionUID = 1L;
+	/** Gli errori vanno nel log del server, non sulla console come con printStackTrace (regola S4507 di SonarQube). */
+	private static final Logger LOG = Logger.getLogger(UserControl.class.getName());
 	static UserModel model = new UserModel();
 	static CartModel cartModel = new CartModel();
 
 
+    // doGet e doPost non lasciano uscire eccezioni verso Tomcat (regola S1989 di SonarQube): il lavoro
+    // lo fa eseguiAzione, e un errore diventa una risposta 500 con ErroriServlet.
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) {
+        try {
+            eseguiAzione(request, response);
+        } catch (ServletException | IOException e) {
+            ErroriServlet.erroreInterno(response, LOG, e);
+        }
+    }
+
+    /** Registrazione, login, dati dell'utente o logout, secondo il parametro action. */
+    private void eseguiAzione(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
 
         String action = request.getParameter("action");
         HttpSession session = request.getSession();
@@ -78,7 +94,7 @@ public class UserControl extends HttpServlet {
                 	model.AddUser(user);
                 } catch (SQLException e) {
                 	// utente non salvato (es. username già esistente): la registrazione non è riuscita
-                	e.printStackTrace();
+                	LOG.log(Level.SEVERE, "Utente non registrato", e);
                 	response.getWriter().write("{\"val\": \"0\"}");
                 	return;
                 }
@@ -91,14 +107,14 @@ public class UserControl extends HttpServlet {
                 	try {
 						cartId = model.getIdCart(username, hashPassword(password));
 					} catch (SQLException e) {
-						e.printStackTrace();
+						LOG.log(Level.WARNING, "Carrello del nuovo utente non trovato: i prodotti scelti da ospite non vengono copiati", e);
 					}
                 	if(prodottiCarrello.size() > 0 && cartId != -1)
                 		for(ProductBean p : prodottiCarrello)
 							try {
 								cartModel.addProduct(cartId, p, false,p.getQTA_ordinata());
 							} catch (SQLException e) {
-								e.printStackTrace();
+								LOG.log(Level.WARNING, "Prodotto scelto da ospite non copiato nel carrello del nuovo utente", e);
 							}
             	}
         		response.getWriter().write("{\"val\": \"1\"}");
@@ -162,8 +178,7 @@ public class UserControl extends HttpServlet {
 	                		response.getWriter().write("{\"val\":\"0\"}");
     	                }
     				} catch (Exception e) {
-    					System.out.println("exception");
-    					e.printStackTrace();
+    					LOG.log(Level.SEVERE, "Login non riuscito", e);
     			        response.sendRedirect(request.getContextPath() + "/Error.jsp");
     				}
                 } else {
@@ -184,7 +199,7 @@ public class UserControl extends HttpServlet {
             		try {
 						user = model.getUserTramiteID(ID.intValue());
 					} catch (SQLException e) {
-						e.printStackTrace();
+						LOG.log(Level.SEVERE, "Dati dell'utente non letti", e);
 						response.sendRedirect(request.getContextPath() + "/Error.jsp");
 						return;
 					}
@@ -215,12 +230,12 @@ public class UserControl extends HttpServlet {
     }
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) {
         doPost(req, resp);
     }
 
 	// Copia nel carrello salvato i prodotti scelti da ospite: se un prodotto c'è già, le quantità si sommano.
-	// Un prodotto non copiato non annulla il login: l'errore viene stampato, come nella registrazione.
+	// Un prodotto non copiato non annulla il login: l'errore va nel log, come nella registrazione.
 	private void unisciCarrelloOspite(CartBean ospite, UserBean user) {
 		if (ospite == null || ospite.getProducts().isEmpty()) {
 			return;
@@ -229,14 +244,14 @@ public class UserControl extends HttpServlet {
 		try {
 			salvato.setProducts(cartModel.getProducts(user.getID()));
 		} catch (SQLException e) {
-			e.printStackTrace();
+			LOG.log(Level.WARNING, "Carrello salvato non letto: il carrello dell'ospite non viene unito", e);
 			return;
 		}
 		for (ProductBean p : ospite.getProducts()) {
 			try {
 				cartModel.addProduct(user.getCartID(), p, salvato.contiene(p), p.getQTA_ordinata());
 			} catch (SQLException e) {
-				e.printStackTrace();
+				LOG.log(Level.WARNING, "Prodotto scelto da ospite non copiato nel carrello salvato", e);
 			}
 		}
 	}
@@ -328,7 +343,7 @@ public class UserControl extends HttpServlet {
             }
             hashedPassword = sb.toString();
         } catch (NoSuchAlgorithmException e) {
-            e.printStackTrace();
+            LOG.log(Level.SEVERE, "Algoritmo SHA-256 non disponibile", e);
         }
         return hashedPassword;
     }

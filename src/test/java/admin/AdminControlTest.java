@@ -1,21 +1,26 @@
 package admin;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.description;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.io.IOException;
 import java.sql.SQLException;
 
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletConfig;
 import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletResponse;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,7 +40,7 @@ import testutil.ServletMocks.RichiestaFinta;
 import testutil.ServletMocks.RispostaFinta;
 
 /**
- * Test 68a-69d di pianoTest.md: la servlet delle azioni dell'amministratore verifica da sola il ruolo,
+ * Test 68a-69i di pianoTest.md: la servlet delle azioni dell'amministratore verifica da sola il ruolo,
  * come difesa in profondità nel caso in cui AuthFilter non venga applicato.
  *
  * Tabella di decisione: utente anonimo (68a) o non admin (68b) → accesso negato; utente admin (69)
@@ -262,5 +267,34 @@ class AdminControlTest {
                         .sendRedirect("/Error.jsp"),
                 () -> verify(dispatcher, never().description("La pagina dei prodotti non va mostrata"))
                         .forward(any(), any()));
+    }
+
+    @Test
+    @DisplayName("69h - errore nel redirect al login: nessuna eccezione verso Tomcat e risposta 500")
+    void azioneAdmin_redirectFallito_risposta500() throws Exception {
+        doThrow(new IOException("connessione chiusa")).when(risposta.get()).sendRedirect(anyString());
+
+        assertDoesNotThrow(() -> servlet.doPost(azione("impostaSconto").get(), risposta.get()),
+                "L'errore non deve uscire dalla servlet (regola S1989 di SonarQube)");
+
+        verify(risposta.get()).sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+    }
+
+    // Le righe dei catch che prima stampavano lo stack trace ora scrivono nel log (regola S4507 di SonarQube).
+    @ParameterizedTest(name = "[{index}] {0}")
+    @CsvSource({"readallEditPrice, products, /admin/modificaProdotto.jsp",
+                "visualizzaUtenti, listaUtenti, /admin/visualizzaUtenti.jsp"})
+    @DisplayName("69i - errore del database negli elenchi: nessuna eccezione, nessun elenco e ritorno alla pagina")
+    void elenchiAdmin_erroreDatabase_nessunElenco(String azione, String attributo, String pagina) throws Exception {
+        SQLException errore = new SQLException("database non raggiungibile");
+        lenient().when(productModel.doRetrieveByCat("all", "ID")).thenThrow(errore);
+        lenient().when(userModel.getUtenti()).thenThrow(errore);
+        RichiestaFinta richiesta = azioneDaAdmin(azione);
+
+        assertDoesNotThrow(() -> servlet.doGet(richiesta.get(), risposta.get()));
+
+        assertAll(
+                () -> assertNull(richiesta.sessione().attributo(attributo), "Nessun elenco in sessione"),
+                () -> verify(risposta.get()).sendRedirect(pagina));
     }
 }

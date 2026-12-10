@@ -3,6 +3,8 @@ package control;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
@@ -18,6 +20,8 @@ import Model.Interface.*;
 
 public class CartControl extends HttpServlet {
     private static final long serialVersionUID = 1L;
+    /** Gli errori vanno nel log del server, non sulla console come con printStackTrace (regola S4507 di SonarQube). */
+    private static final Logger LOG = Logger.getLogger(CartControl.class.getName());
 
     static ProductModel_intf productModel = new ProductModel();
     static CartModel_intf cartModel = new CartModel();
@@ -27,8 +31,20 @@ public class CartControl extends HttpServlet {
         super();
     }
 
+    // doGet e doPost non lasciano uscire eccezioni verso Tomcat (regola S1989 di SonarQube): il lavoro
+    // lo fa gestisciCarrello, e un errore diventa una risposta 500 con ErroriServlet.
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) {
+        try {
+            gestisciCarrello(request, response);
+        } catch (ServletException | IOException e) {
+            ErroriServlet.erroreInterno(response, LOG, e);
+        }
+    }
+
+    /** Legge il carrello dalla sessione (e dal database, se l'utente ha fatto il login) ed esegue l'azione. */
+    private void gestisciCarrello(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
         CartBean cart = (CartBean) request.getSession().getAttribute("cart");
         boolean login = false;
 
@@ -58,7 +74,7 @@ public class CartControl extends HttpServlet {
                 // L'interfaccia restituisce una Collection: si copia in una lista invece di forzarne il tipo.
                 cart.setProducts(new ArrayList<>(cartModel.getProducts(userID)));
             } catch (SQLException e) {
-                e.printStackTrace();
+                LOG.log(Level.SEVERE, "Carrello dell'utente non letto", e);
             }
 
             request.getSession().setAttribute("cart", cart);
@@ -111,7 +127,7 @@ public class CartControl extends HttpServlet {
                     }
                 }
             } catch (SQLException e) {
-                e.printStackTrace();
+                LOG.log(Level.SEVERE, "Prodotto non aggiunto al carrello", e);
             }
 
             response.sendRedirect("/");
@@ -131,7 +147,7 @@ public class CartControl extends HttpServlet {
                     cart.rimuoviSingolaQuantitàOrdinata(prodotto);
                 }
             } catch (SQLException e) {
-                e.printStackTrace();
+                LOG.log(Level.SEVERE, "Quantità del prodotto non diminuita", e);
             }
             response.sendRedirect("/Cart?action=visualizza");
 
@@ -157,7 +173,7 @@ public class CartControl extends HttpServlet {
                 } catch (SQLException e) {
                     // L'ordine non è stato confermato (anche per giacenza insufficiente): non va mostrato
                     // come se lo fosse.
-                    e.printStackTrace();
+                    LOG.log(Level.SEVERE, "Ordine non confermato", e);
                     response.sendRedirect("/Error.jsp");
                     return;
                 }
@@ -172,7 +188,7 @@ public class CartControl extends HttpServlet {
                 try {
                     ordine = userModel.getOrdineById(userID, idOrdine);
                 } catch (SQLException e) {
-                    e.printStackTrace();
+                    LOG.log(Level.SEVERE, "Ordine non letto", e);
                     response.sendRedirect("/Error.jsp");
                     return;
                 }
@@ -194,7 +210,7 @@ public class CartControl extends HttpServlet {
                 try {
                     request.setAttribute("ordini", userModel.getAllOrdine(userID));
                 } catch (SQLException e) {
-                    e.printStackTrace();
+                    LOG.log(Level.SEVERE, "Storico degli ordini non letto", e);
                     response.sendRedirect("/Error.jsp");
                     return;
                 }
@@ -222,7 +238,7 @@ public class CartControl extends HttpServlet {
                     }
                 }
             } catch (SQLException e) {
-                e.printStackTrace();
+                LOG.log(Level.SEVERE, "Quantità del prodotto non aumentata", e);
             }
             response.sendRedirect("/Cart?action=visualizza");
         } else if (action.equalsIgnoreCase("elimina")) {
@@ -235,7 +251,7 @@ public class CartControl extends HttpServlet {
                 else
                     cart.deleteProduct(prodotto);
             } catch (SQLException e) {
-                e.printStackTrace();
+                LOG.log(Level.SEVERE, "Prodotto non eliminato dal carrello", e);
             }
 
             request.getSession().setAttribute("cart", cart);
@@ -254,7 +270,7 @@ public class CartControl extends HttpServlet {
      * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse response)
      */
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) {
         doGet(request, response);
     }
 }
