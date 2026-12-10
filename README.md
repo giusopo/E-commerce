@@ -8,13 +8,16 @@
 Applicazione e-commerce Java con Servlet, JSP, JDBC e database MySQL/MariaDB.
 Gestisce catalogo, immagini, ricerca, recensioni, utenti, carrello, ordini e area amministrativa.
 
+I report richiesti dai laboratori del corso sono nella radice del progetto e sono indicati con *(richiesto, Lab N)*, dove N è il numero del tutorial;
+gli altri documenti sono in `docs/`.
+
 ## Integrazione continua
 
 Ogni push e ogni pull request verso `main` vengono compilati e testati automaticamente con GitHub Actions,
 che produce il pacchetto `ROOT.war` come artefatto.
-Fasi della pipeline, riproducibilità della build e controlli di qualità sono descritti in [CICD.md](CICD.md).
+Fasi della pipeline, riproducibilità della build e controlli di qualità sono descritti in [CICD.md](CICD.md) *(richiesto, Lab 1)*.
 
-La sicurezza del codice (Lab 7) è descritta in [security.md](security.md): analisi con CodeQL, secret scanning,
+La sicurezza del codice (Lab 7) è descritta in [security.md](security.md) *(richiesto, Lab 7)*: analisi con CodeQL, secret scanning,
 Dependabot, controlli di sicurezza nella pipeline e regole che bloccano il merge su `main`.
 
 ## Test
@@ -29,17 +32,17 @@ pagina della run una tabella dei risultati.
 ./mvnw test
 ```
 
-Strategia, principi FIRST, difetti trovati e limiti sono descritti in [testing.md](testing.md).
+Strategia, principi FIRST, difetti trovati e limiti sono descritti in [testing.md](testing.md) *(richiesto, Lab 3)*.
 L'elenco dei singoli test è in [pianoTest.md](docs/pianoTest.md).
 Il design ricostruito dal codice, con le regole del sistema, la loro fonte e i test che le verificano, è in
 [design.md](docs/design.md).
 
 La configurazione OpenJML e i risultati ESC e RAC del Lab 5 sono in
-[verification.md](verification.md); la verifica si riesegue in locale con `scripts/Invoke-OpenJml.ps1` o dal
+[verification.md](verification.md) *(richiesto, Lab 5)*; la verifica si riesegue in locale con `scripts/Invoke-OpenJml.ps1` o dal
 workflow *OpenJML Verification* (vedi [CICD.md](CICD.md)).
 
 I microbenchmark JMH del Lab 6, con JU2JMH e il warm-up dinamico di AMBER, sono descritti in
-[benchmarking.md](benchmarking.md): metodi misurati e perché, configurazione, risultati e miglioramenti di
+[benchmarking.md](benchmarking.md) *(richiesto, Lab 6)*: metodi misurati e perché, configurazione, risultati e miglioramenti di
 prestazioni. Si eseguono con il profilo Maven `jmh`:
 
 ```powershell
@@ -58,8 +61,8 @@ JaCoCo misura la copertura a ogni push: la pipeline la invia a Codecov e fallisc
 raggiunte. PIT misura il mutation score ed è lento, quindi non gira a ogni push: si avvia a mano dal
 workflow *Mutation Testing* nella scheda *Actions* (vedi [CICD.md](CICD.md)), oppure in locale.
 
-- [coverage.md](coverage.md): configurazione di JaCoCo e Codecov, perimetro misurato, analisi e piano di miglioramento.
-- [mutation.md](mutation.md): configurazione di PIT, analisi dei mutanti sopravvissuti e piano di miglioramento.
+- [coverage.md](coverage.md) *(richiesto, Lab 4)*: configurazione di JaCoCo e Codecov, perimetro misurato, analisi e piano di miglioramento.
+- [mutation.md](mutation.md) *(richiesto, Lab 4)*: configurazione di PIT, analisi dei mutanti sopravvissuti e piano di miglioramento.
 - [metriche.md](docs/metriche.md): andamento di copertura e mutation score nelle varie fasi del lavoro.
 
 ## Avvio con Docker
@@ -75,7 +78,7 @@ docker compose up -d --build
 
 L'applicazione è su http://localhost:8080/. Dopo ogni push su `main` che supera la pipeline, l'immagine viene
 pubblicata su Docker Hub. Scelte, gestione dei segreti ed esperimento di fault injection sono descritti
-in [Docker.md](Docker.md).
+in [Docker.md](Docker.md) *(richiesto, Lab 2a)*.
 
 ## Esecuzione in locale da VS Code (Non fa parte del corso)
 
