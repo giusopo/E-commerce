@@ -30,7 +30,7 @@ esterno, il database).
 
 Annotazioni JML nei bean, spiegate in dettaglio in [design.md §7.2](docs/design.md#72-bean). I costruttori
 creano l'oggetto vuoto; getter e setter non hanno precondizioni, salvo quelle indicate. Getter, ricerche,
-`isEmpty`, `equals`, `hashCode` e `toString` non modificano nulla; tutti i metodi, esclusi costruttori e `isEmpty`, sono
+`isEmpty`, `equals`, `hashCode` e `toString` non modificano nulla; tutti i metodi sono
 `normal_behavior` (niente eccezioni).
 
 ### `CartBean`

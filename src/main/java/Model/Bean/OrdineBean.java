@@ -12,6 +12,7 @@ public class OrdineBean {
 
     // Costruttore
     // La lista dei prodotti non viene creata: resta null finché non la imposta setProdotti.
+    //@ public normal_behavior
     //@ ensures idOrdine == 0 && prezzoTot == 0.0 && percentualeIva == 0;
     //@ ensures dataInoltro.isEmpty() && indirizzoConsegna.isEmpty() && prodotti == null;
     public OrdineBean() {

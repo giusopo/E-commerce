@@ -17,6 +17,7 @@ public class UserBean {
     private /*@ spec_public @*/ int cartID;
 
     // Utente vuoto: ID 0, testi vuoti, data di nascita all'istante 0, nessun carrello (-1), non admin.
+    //@ public normal_behavior
     //@ ensures ID == 0 && cartID == -1 && !permessiAdmin;
     //@ ensures Nome.isEmpty() && Cognome.isEmpty() && UserName.isEmpty() && email.isEmpty() && password.isEmpty();
     //@ ensures numeroDiTelefono.isEmpty() && indirizzoBase.isEmpty();

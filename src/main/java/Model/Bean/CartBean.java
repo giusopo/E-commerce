@@ -9,6 +9,7 @@ public class CartBean {
     // ArrayList di OpenJML non lo dice: dichiararlo qui permette a ESC di usarlo.
     //@ public invariant products != null && products.size() >= 0;
 
+	//@ public normal_behavior
 	//@ ensures products.isEmpty();
 	public CartBean() {
 		this.products = new ArrayList<ProductBean>();
