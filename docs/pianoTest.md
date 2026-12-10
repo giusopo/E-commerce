@@ -327,13 +327,13 @@ Votazioni dei prodotti in JSON. La servlet crea da sé il suo `ProductModel`, qu
 | Criterio | Come si verifica |
 |----------|------------------|
 | Ogni classe di equivalenza, valida o non valida, ha almeno un caso di test; per gli intervalli si provano i valori limite, sia dentro sia fuori. | Con le tabelle di questo piano. |
-| Copertura strutturale: per ogni package almeno l'80% delle righe, il 75% dei branch e il 100% delle classi. | Con JaCoCo: `./mvnw verify` fallisce se una soglia non è raggiunta. Dal controllo sono esclusi i package `control` e `GestioneIMG`, che contengono servlet non testate, `AdminControl`, `UserBean`, `OrdineBean` e `RecensioneBean`. Codecov misura lo stesso perimetro (`codecov.yml`); dettagli in [coverage.md](../coverage.md). |
+| Copertura strutturale: per ogni package almeno l'80% delle righe, il 75% dei branch e il 100% delle classi. | Con JaCoCo: `./mvnw verify` fallisce se una soglia non è raggiunta. Dal controllo sono esclusi i package `control` e `GestioneIMG`, che contengono servlet testate solo nei casi di errore (`StarControl`, `GetPicturesControl`), `AdminControl`, `UserBean`, `OrdineBean` e `RecensioneBean`. Codecov misura lo stesso perimetro (`codecov.yml`); dettagli in [coverage.md](../coverage.md). |
 | Mutation testing: almeno l'80% dei mutanti uccisi. | Con PIT, avviato a mano: su GitHub dal workflow *Mutation Testing* (`mutation.yml`, non a ogni push) e in locale con `./mvnw test-compile org.pitest:pitest-maven:mutationCoverage`. Le classi analizzate sono `Model.*` e `AzioniAdminModel`; l'analisi dei mutanti è in [mutation.md](../mutation.md). L'andamento delle metriche, dalla suite di 100 casi a quella attuale, è in [metriche.md](metriche.md). |
 
 ## Strategia di regressione
 
 A ogni modifica si riesegue l'intera suite (*retest-all*): `ci.yml` la lancia a ogni push e pull request
-verso `main`. I 383 casi richiedono pochi secondi, quindi non serve selezionarne un sottoinsieme. Se un
+verso `main`. I 408 casi richiedono pochi secondi, quindi non serve selezionarne un sottoinsieme. Se un
 test fallisce, la pipeline non produce né il WAR né l'immagine Docker.
 
 ## Risultati
@@ -342,21 +342,23 @@ test fallisce, la pipeline non produce né il WAR né l'immagine Docker.
 
 | Package | Righe prima → dopo | Branch prima → dopo |
 |---------|--------------------|---------------------|
-| `Model` (i quattro DAO) | 69% → 96% | 47% → 95% |
-| `Model.Bean` (`CartBean`, `ProductBean`) | 89% → 98% | 65% → 100% |
+| `Model` (i quattro DAO) | 69% → 96% | 47% → 97% |
+| `Model.Bean` (`CartBean`, `ProductBean`) | 89% → 97% | 65% → 98% |
 | `admin` (`AzioniAdminModel`) | 90% → 92% | 75% → 100% |
 
-"Prima" indica la suite di 100 casi, "dopo" quella attuale di 383 casi descritta in questo piano, con
+"Prima" indica la suite di 100 casi, "dopo" quella attuale di 408 casi descritta in questo piano, con
 la variabile `rs` mai usata tolta da `CartModel`, le chiusure di tutti i DAO con try-with-resources e le
-correzioni emerse ricostruendo le specifiche e il design dal codice ([design.md](design.md)).
+correzioni emerse ricostruendo le specifiche e il design dal codice ([design.md](design.md)) e dall'analisi
+di SonarQube ([Security_and_Quality.md](../Security_and_Quality.md)).
 Prima le soglie non erano raggiunte nei package `Model` e `Model.Bean`; ora `./mvnw verify` le rispetta
 tutte. I valori intermedi sono in [metriche.md](metriche.md).
 
-Alcune classi sono testate ma restano fuori dal controllo delle soglie: `UserControl` (righe 93%,
-branch 96%), `AuthFilter` (righe 82%, branch 100%), `CartControl` (righe 92%, branch 98%), `ProductControl`,
-di cui si testano recensioni, scheda del prodotto e parametri della home (righe 66%), `AdminControl`, di cui
-si testano il controllo del ruolo, lo sconto, i controlli del form di inserimento e la pagina di errore
-(righe 70%), `IMGmodel` (righe 89%, branch 100%) e `Html` (righe e branch 100%).
+Alcune classi sono testate ma restano fuori dal controllo delle soglie: `UserControl` (righe 94%,
+branch 95%), `AuthFilter` (righe 82%, branch 100%), `CartControl` (righe 97%, branch 98%), `ProductControl`,
+di cui si testano recensioni, scheda del prodotto, parametri della home e gli errori (righe 75%), `AdminControl`,
+di cui si testano il controllo del ruolo, lo sconto, i controlli del form di inserimento e gli errori
+(righe 85%), `StarControl` (righe 92%) e `GetPicturesControl` (righe 62%), di cui si testano gli input non
+validi e gli errori, `IMGmodel` (righe 88%, branch 100%), `ErroriServlet` e `Html` (righe e branch 100%).
 
 ### Verifica dei test con difetti inseriti
 
@@ -451,7 +453,7 @@ I rami che restano scoperti non sono raggiungibili, oppure non producono un effe
 
 | Classe | Rami | Motivo |
 |--------|------|--------|
-| `UserControl` | errori del database nella copia e nell'unione del carrello dell'ospite; `NoSuchAlgorithmException` di `hashPassword` | Gli errori della copia sono solo stampati, come prima; SHA-256 è sempre disponibile nella JVM. Il codice morto (`emptyUser`, `Validate`, `addressIsValid`) è stato tolto, come la variabile `rs` mai usata di `CartModel`. |
+| `UserControl` | errori del database nella copia e nell'unione del carrello dell'ospite; `NoSuchAlgorithmException` di `hashPassword` | Gli errori della copia vanno solo nel log del server; SHA-256 è sempre disponibile nella JVM. Il codice morto (`emptyUser`, `Validate`, `addressIsValid`) è stato tolto, come la variabile `rs` mai usata di `CartModel`. |
 | `RecensioneModel` | il caso con 0 righe modificate | Il metodo stampa solo un messaggio, quindi non c'è un risultato da verificare. I controlli `connection == null`, sempre falsi, sono stati tolti con il passaggio a try-with-resources. |
 
 ---

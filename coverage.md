@@ -23,8 +23,8 @@ nelle voci `ignore` di [codecov.yml](codecov.yml):
 
 | Escluse | Perché |
 |---|---|
-| Non testate: `StarControl`, `GetPicturesControl`, `LocalServer`, `UserBean`, `OrdineBean` | scelta del piano di test, motivata in [testing.md](testing.md) |
-| Testate: `UserControl`, `AuthFilter`, `CartControl`, `ProductControl`, `Html`, `AdminControl`, `IMGmodel`, `RecensioneBean` | `control` e `GestioneIMG` sono esclusi per intero perché contengono `StarControl` e `GetPicturesControl`; di `ProductControl` si testano recensioni, scheda e parametri della home, di `AdminControl` il ruolo, lo sconto, i controlli del form e la pagina di errore; di `RecensioneBean`, escluso come gli altri bean di soli dati, `equals` e `hashCode` |
+| Non testate: `LocalServer`, `UserBean`, `OrdineBean` | scelta del piano di test, motivata in [testing.md](testing.md) |
+| Testate: `UserControl`, `AuthFilter`, `CartControl`, `ProductControl`, `Html`, `AdminControl`, `StarControl`, `GetPicturesControl`, `ErroriServlet`, `IMGmodel`, `RecensioneBean` | `control` e `GestioneIMG` sono esclusi per intero perché contengono `StarControl` e `GetPicturesControl`, di cui si testano solo input non validi ed errori; di `ProductControl` si testano recensioni, scheda e parametri della home, di `AdminControl` il ruolo, lo sconto, i controlli del form e la pagina di errore; di `RecensioneBean`, escluso come gli altri bean di soli dati, `equals` e `hashCode` |
 
 **Pipeline** (`ci.yml`): `jacoco:report`, upload di `jacoco.xml` a Codecov, poi `jacoco:check@check`,
 senza rieseguire i test. Il **blocco** è la soglia di JaCoCo: sotto soglia la CI fallisce.
@@ -46,19 +46,19 @@ start target/site/jacoco/index.html
 
 ## 2. Analisi
 
-Suite di 383 casi, tutti superati: le soglie sono rispettate.
+Suite di 408 casi, tutti superati: le soglie sono rispettate.
 
 | | Righe | Branch | Classi |
 |---|---|---|---|
-| **Perimetro** | **96,3%** (626/650) | **97,2%** (171/176) | 7/7 |
-| `Model` (quattro DAO) | 96,3% | 94,8% | 4/4 |
-| `Model.Bean` (`CartBean`, `ProductBean`) | 97,6% | 100% | 2/2 |
+| **Perimetro** | **96,3%** (624/648) | **97,7%** (168/172) | 7/7 |
+| `Model` (quattro DAO) | 96,3% | 96,9% | 4/4 |
+| `Model.Bean` (`CartBean`, `ProductBean`) | 97,4% | 98,4% | 2/2 |
 | `admin` (`AzioniAdminModel`) | 92,1% | 100% | 1/1 |
-| Progetto intero (tutte le classi) | 84,4% (1225/1452) | 83,6% (443/530) | 17/20 |
+| Progetto intero (tutte le classi) | 89,2% (1336/1498) | 85,8% (458/534) | 20/21 |
 
 Il progetto intero è più basso perché include le classi escluse; le più scoperte sono `LocalServer`
-(54 righe mai eseguite), `ProductControl` (pagine per categoria, 40) e `AdminControl` (salvataggio delle
-immagini e caricamento di prodotti e utenti, 34).
+(55 righe mai eseguite), `ProductControl` (pagine per categoria, 30) e `AdminControl` (salvataggio delle
+immagini, 17).
 
 **Codice non coperto nel perimetro:**
 
@@ -66,7 +66,6 @@ immagini e caricamento di prodotti e utenti, 34).
 |---|---|---|
 | blocco `static` dei DAO | lookup JNDI riuscito | nei test non c'è Tomcat |
 | `CartModel.annulla`, `UserModel.AddUser` | `addSuppressed` del rollback | nessun test fa fallire il rollback |
-| `doRetrieveByCat`, `doRetrieveBySubCat` | ordinamento vuoto | provato solo su `doRetrieveAll` (15b) |
 | `UserModel.AddUser` | utente inserito non ritrovato | caso non provato |
 | `RecensioneModel` | 0 righe modificate | c'è solo una stampa |
 | `ProductBean.StartoJSON` | metodo mai chiamato | lo usa solo `StarControl` |
@@ -80,10 +79,10 @@ mancante, sono provati dai test 34d e 34e.
 
 1. **Rollback fallito.** Test per `confermaOrdine` e `AddUser`: l'errore originale deve arrivare al
    chiamante, quello del rollback tra i soppressi.
-2. **Casi mancanti.** Ordinamento vuoto in `doRetrieveByCat` e `doRetrieveBySubCat`, utente non
-   ritrovato in `AddUser`.
+2. **Casi mancanti.** Utente inserito ma non ritrovato in `AddUser`.
 3. **Perimetro.** Il codice morto di `UserControl` è stato tolto (branch dal 68% al 96%), quindi le
    servlet testate potrebbero entrare nel perimetro; servirebbe però escludere per nome `StarControl` e
    `GetPicturesControl` invece dei package `control` e `GestioneIMG`.
-4. **Servlet non testate.** `StarControl` e `GetPicturesControl`, verificate solo con l'applicazione
-   avviata ([pianoTest.md](docs/pianoTest.md)), e le pagine per categoria di `ProductControl`.
+4. **Servlet testate solo negli errori.** Di `StarControl` e `GetPicturesControl` l'invio dei dati e delle
+   immagini è verificato solo con l'applicazione avviata ([pianoTest.md](docs/pianoTest.md)); lo stesso vale
+   per le pagine per categoria di `ProductControl`.

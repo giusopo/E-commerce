@@ -14,8 +14,8 @@ controlli prima del deploy. in questo documento sono riportate le fasi, i dettag
 |---|---|---|
 | `Build and Test with Java 21` | test, copertura, SonarQube, WAR | sotto |
 | `Docker Compose Smoke Test` | avvia app e database con Docker Compose e controlla la home | [Docker.md](Docker.md) |
-| `Secret Scanning (GitGuardian)` | segreti nei commit | — |
-| `Vulnerability Scan (Snyk)` | vulnerabilità high o critical nelle dipendenze Maven | — |
+| `Secret Scanning (GitGuardian)` | segreti nei commit | [Security_and_Quality.md](Security_and_Quality.md) |
+| `Vulnerability Scan (Snyk)` | vulnerabilità high o critical nelle dipendenze Maven | [Security_and_Quality.md](Security_and_Quality.md) |
 | `Security Checks`, `Security Checks (Dependabot)` | CodeQL e avvisi di Dependabot high o critical, dopo i test | [security.md](security.md) |
 
 Se un job fallisce, fallisce la pipeline e [`docker-build.yml`](.github/workflows/docker-build.yml) non
@@ -29,7 +29,8 @@ pubblica l'immagine.
    e check *Maven Test Results* ([testing.md](testing.md)).
 4. **Copertura**: report JaCoCo, invio a Codecov, soglie di `jacoco:check`; sotto soglia il job fallisce
    ([coverage.md](coverage.md)).
-5. **SonarQube Cloud Scan**: fallisce se il Quality Gate non è superato.
+5. **SonarQube Cloud Scan**: fallisce se il Quality Gate non è superato
+   ([Security_and_Quality.md](Security_and_Quality.md)).
 6. **Build application** (`package -DskipTests`): `target/ROOT.war`, senza rieseguire i test.
 7. **Upload WAR artifact**: artefatto `beautyblind-<sha del commit>`.
 

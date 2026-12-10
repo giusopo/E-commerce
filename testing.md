@@ -21,7 +21,7 @@ I casi derivano da tecniche black-box:
 
 | Classe | Motivo |
 |--------|--------|
-| Servlet: `StarControl`, `GetPicturesControl` e le pagine per categoria di `ProductControl` | Hanno poca logica propria: leggono i parametri, chiamano un DAO e passano la richiesta a una JSP. Della home e della scheda del prodotto si testano invece i parametri (71c-71e). |
+| Servlet: `StarControl`, `GetPicturesControl` e le pagine per categoria di `ProductControl` | Hanno poca logica propria: leggono i parametri, chiamano un DAO e passano la richiesta a una JSP o rispondono con i dati. Se ne testano solo gli input non validi e gli errori (71f, 82-83c); della home e della scheda del prodotto si testano anche i parametri (71c-71e). |
 | Bean: `UserBean`, `OrdineBean`, i getter e i setter di `ProductBean` e `RecensioneBean` | Contengono solo getter e setter, quindi i test sarebbero poco utili. Di `RecensioneBean` si testano `equals` e `hashCode` (10e, 10f). |
 | Interfacce `*_intf` | Non contengono codice da eseguire. |
 | `dev.LocalServer` | Serve solo ad avviare l'app in locale ed è escluso dal WAR, quindi non è codice di produzione. |
@@ -53,7 +53,7 @@ I casi derivano da tecniche black-box:
 | `HtmlTest` | 79 | escape HTML del testo mostrato nelle pagine |
 | `verifica.RacTest` | 80a-80d | solo con OpenJML: i controlli JML sono attivi (vedi sotto) |
 
-I quattro casi di `RacTest` hanno il tag `rac` e non fanno parte dei 383 dell'esecuzione normale: si
+I quattro casi di `RacTest` hanno il tag `rac` e non fanno parte dei 408 dell'esecuzione normale: si
 aspettano le violazioni che segnala RAC, cioè le classi compilate da OpenJML con i controlli delle
 specifiche JML, quindi li esegue solo il profilo Maven `openjml-rac`. In quel profilo girano anche tutti
 gli altri casi, che diventano un controllo dei contratti JML ([verification.md](verification.md)).
@@ -66,7 +66,7 @@ query, parametri, `commit`/`rollback` e chiusura delle risorse. Per servlet e fi
 
 ## Principi FIRST
 
-- **Fast**: niente rete né database; i 383 casi girano in pochi secondi.
+- **Fast**: niente rete né database; i 408 casi girano in pochi secondi.
 - **Independent**: mock e dati nuovi in `@BeforeEach`; `DataSource` e DAO ripristinati dopo ogni test.
 - **Repeatable**: dati fissi e inventati; le date limite (45 e 45b) sono calcolate rispetto a oggi.
 - **Self-validating**: ogni controllo ha un messaggio; i controlli indipendenti sono raccolti in
@@ -75,15 +75,15 @@ query, parametri, `commit`/`rollback` e chiusura delle risorse. Per servlet e fi
 
 ## Copertura e adeguatezza
 
-Soglie per package: 80% delle righe e 75% dei branch. Copertura prima (67 casi) e dopo (383 casi):
+Soglie per package: 80% delle righe e 75% dei branch. Copertura prima (67 casi) e dopo (408 casi):
 
 | Package | Righe | Branch |
 |---|---|---|
-| `Model` | 69% → 96% | 47% → 95% |
-| `Model.Bean` | 89% → 98% | 65% → 100% |
+| `Model` | 69% → 96% | 47% → 97% |
+| `Model.Bean` | 89% → 97% | 65% → 98% |
 | `admin` | 90% → 92% | 75% → 100% |
 
-Mutation score con PIT: 96% (322/336), dettagli in [mutation.md](mutation.md).
+Mutation score con PIT: 96% (331/346), dettagli in [mutation.md](mutation.md).
 
 ## Integrazione nella pipeline
 
