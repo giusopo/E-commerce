@@ -1,21 +1,17 @@
-# Lab 5 · Verifica JML di BeautyBlind
-
-## Verification Setup
-
-OpenJML 21.0.29 per Windows, con JDK 21 e prover Z3 5.1.0 inclusi.
+# Lab 5 · Verifica JML
+Utilizziamo OpenJML 21.0.29 per Windows, con JDK 21 e prover Z3 5.1.0 inclusi, siccome sono le versioni utilizzate da noi in locale.
 [`scripts/Invoke-OpenJml.ps1`](scripts/Invoke-OpenJml.ps1) compila con Maven e lancia:
+
+**In CI** la verifica è nel workflow manuale [*OpenJML Verification*](.github/workflows/openjml.yml).
+OpenJML viene scaricato
+dalla release ufficiale e confrontato con il suo SHA-256, così non si usa un file alterato.
 
 - **ESC** (`--esc --timeout=10`) sui 121 metodi con un contratto: i 101 dei 5 bean e i 20 delle altre
   classi, cioè i 19 elencati sotto e il costruttore privato di `Html` (scelti con `--method`);
 - **RAC** (`--rac`) sulle stesse classi, con i test di unità e il profilo Maven `openjml-rac`, tranne
   `ProductModel` e i metodi `skiprac` (vedi [RAC Results](#rac-results)).
 
-Opzioni: `-encoding UTF-8` e `--nullable-by-default`: il codice usa `null` di proposito, quindi un
-riferimento può essere `null` se la specifica non dice il contrario.
-
-**In CI** la verifica è nel workflow manuale [*OpenJML Verification*](.github/workflows/openjml.yml). Gira su
-Windows per usare lo stesso script e la stessa distribuzione di OpenJML del locale; OpenJML viene scaricato
-dalla release ufficiale e confrontato con il suo SHA-256, così non si usa un file alterato.
+Opzioni: `-encoding UTF-8` e `--nullable-by-default`; in alcuni casi il codice ammette l'uso di `null`.
 
 - **Fallisce** se le specifiche JML non compilano o se un test RAC fallisce.
 - **Non fallisce** per i metodi che ESC non riesce a dimostrare (dipendono da come OpenJML descrive le
@@ -101,7 +97,6 @@ altri 24 non indicano errori nel codice: dipendono da come OpenJML descrive le l
 
 | Problema trovato | Soluzione adottata |
 |---|---|
-| OpenJML leggeva come JML il commento `//@WebServlet(...)` di `ProductControl` e `UserControl`. | Uno spazio: `// @WebServlet`. |
 | Il ciclo di `indicePerId` non si dimostrava: il modello di `ArrayList` non garantisce `size() ≥ 0`. | `size() ≥ 0` dichiarato nell'invariante di `CartBean`. |
 | L'invariante "nessun elemento null nella lista" faceva fallire 5 prove di `CartBean`. | Lasciato come precondizione dei metodi che lo usano. |
 | Modelli delle librerie nei bean: `List.remove` può lanciare eccezioni (rimozioni dal carrello); `List.get` può restituire `null` con `--nullable-by-default` (`indicePerId`); `Date` (costruttori di `RecensioneBean` e `UserBean`, `isEmpty` di `RecensioneBean`); `Objects.hash` (`hashCode`); `Object.toString` (`toString`, `StartoJSON`). | Nessuna modifica. RAC controlla questi metodi durante i test, tranne `toString` e `StartoJSON`, che nessun test esegue. |
@@ -147,6 +142,3 @@ poi si crea il prodotto), evitando di istanziare ogni volta un oggetto per poi e
   metodi già specificati si dimostrano in pochi secondi; regex, date, hash e stringhe dipendono dai modelli
   di OpenJML e restano a RAC. Dove la regola completa è una regex o dipende dalla data di oggi
   (`emailIsValid`, `phoneNumberIsValid`, `birthDateIsValid`) il contratto è parziale.
-- **Anche gli strumenti hanno limiti.** I commenti `//@` sono letti come JML, i controlli RAC fanno
-  superare ai metodi lunghi il limite del bytecode e cambiano la gestione dei try-with-resources: ogni
-  limite ha richiesto una scelta, descritta sopra.
