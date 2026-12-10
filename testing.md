@@ -31,7 +31,8 @@ I casi derivano da tecniche black-box:
 | JavaScript delle pagine (`src/main/webapp/javascript`) | Gira nel browser: servirebbero un altro strumento (es. Jest con un DOM simulato) e un report di copertura a parte. I controlli dei form sono ripetuti sul server e testati lì (41-47, 69e-69g). |
 | `.github/scripts/test_summary.py` | Script della pipeline che scrive il riepilogo dei test, non codice dell'applicazione. |
 
-Nessuna classe è esclusa dal calcolo della copertura: il codice senza test abbassa la percentuale.
+Nessuna classe Java è esclusa dal calcolo della copertura: il codice senza test abbassa la percentuale.
+SonarQube esclude dalla sua copertura solo JavaScript e Python, che nessuno strumento del progetto misura.
 Le parti non testate delle classi testate (es. lookup JNDI, `catch` che scrivono solo nel log), con il
 motivo, sono in [coverage.md](coverage.md#2-analisi).
 

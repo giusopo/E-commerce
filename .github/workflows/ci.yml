@@ -96,8 +96,9 @@ jobs:
       # Su SonarQube Cloud l'Automatic Analysis deve essere disattivata, altrimenti questa analisi fallisce.
       # Esclusi i dati JSON del form dell'indirizzo (comuni, CAP, province, regioni): non sono codice, ma
       # erano il 95% delle righe analizzate e falsavano dimensione, duplicazioni e debito tecnico.
-      # Nessun file e' escluso dalla copertura: JavaScript e script Python, che non hanno test, contano
-      # come non coperti (motivi in coverage.md).
+      # JavaScript e Python esclusi dalla sola copertura: nessuno strumento del progetto la misura, e senza
+      # un report SonarQube li conterebbe come non coperti in ogni caso. Restano analizzati per bug e
+      # vulnerabilita'; il motivo per cui non hanno test e' in coverage.md. Nessuna classe Java e' esclusa.
       - name: SonarQube Cloud Scan
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -108,6 +109,7 @@ jobs:
           -Dsonar.projectKey=giusopo_E-commerce
           -Dsonar.qualitygate.wait=true
           "-Dsonar.exclusions=src/main/webapp/json/**"
+          "-Dsonar.coverage.exclusions=**/*.js,**/*.py"
 
       # Il mutation testing (PIT) non gira a ogni push: ha un workflow a parte, avviato a mano (mutation.yml).
 

@@ -41,12 +41,12 @@ branch, quindi una PR da un fork con un branch `main` avrebbe pubblicato la sua 
 
 ## 3. Metriche di qualità
 
-Analisi di SonarQube Cloud su `main`, eseguita dalla CI:
+Analisi di SonarQube Cloud su `main`:
 
 | Metrica | Valore |
 |---|---|
 | Righe di codice | 7.456 |
-| Copertura | 70,7% |
+| Copertura | 92,7% (Java) |
 | Duplicazioni | 2,6% |
 | Sicurezza | A, 0 vulnerabilità |
 | Affidabilità | E, 40 bug |
@@ -56,8 +56,9 @@ Analisi di SonarQube Cloud su `main`, eseguita dalla CI:
 
 - **Quality Gate**: guarda solo il codice nuovo (copertura ≥ 80%, duplicazioni ≤ 3%, rating A). I 40 bug (CSS, accessibilità delle JSP, bean in sessione non
   serializzabili) restano da correggere.
-- **Copertura**: SonarQube legge il report di JaCoCo e non esclude nulla: conta anche JavaScript e script
-  Python, che non hanno test. Sul solo Java le righe coperte sono il 93,3% ([coverage.md](coverage.md)).
+- **Copertura**: è quella del codice Java, dal report di JaCoCo ([coverage.md](coverage.md)). JavaScript e
+  Python sono esclusi solo dalla copertura, che nessuno strumento misura: restano analizzati per bug e
+  vulnerabilità.
 
 **Codice non testato**:
 

@@ -341,7 +341,7 @@ Votazioni dei prodotti in JSON. La servlet crea da sé il suo `ProductModel`, qu
 | Criterio | Come si verifica |
 |----------|------------------|
 | Ogni classe di equivalenza, valida o non valida, ha almeno un caso di test; per gli intervalli si provano i valori limite, sia dentro sia fuori. | Con le tabelle di questo piano. |
-| Copertura strutturale: sull'intero progetto almeno l'80% delle righe e il 75% dei branch. | Con JaCoCo: `./mvnw verify` fallisce se una soglia non è raggiunta. Nessuna classe è esclusa dal calcolo; Codecov e SonarQube usano lo stesso report. Il codice non testato, con il motivo, è in [coverage.md](../coverage.md). |
+| Copertura strutturale: sull'intero progetto almeno l'80% delle righe e il 75% dei branch. | Con JaCoCo: `./mvnw verify` fallisce se una soglia non è raggiunta. Nessuna classe Java è esclusa dal calcolo; Codecov e SonarQube usano lo stesso report, e SonarQube esclude dalla copertura solo JavaScript e Python, che nessuno strumento del progetto misura. Il codice non testato, con il motivo, è in [coverage.md](../coverage.md). |
 | Mutation testing: almeno l'80% dei mutanti uccisi. | Con PIT, avviato a mano: su GitHub dal workflow *Mutation Testing* (`mutation.yml`, non a ogni push) e in locale con `./mvnw test-compile org.pitest:pitest-maven:mutationCoverage`. Le classi analizzate sono `Model.*` e `AzioniAdminModel`; l'analisi dei mutanti è in [mutation.md](../mutation.md). L'andamento delle metriche, dalla suite di 100 casi a quella attuale, è in [metriche.md](metriche.md). |
 
 ## Strategia di regressione

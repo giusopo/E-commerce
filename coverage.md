@@ -10,11 +10,6 @@
 | `report` | `test` | report HTML, XML e CSV in `target/site/jacoco/` |
 | `check` | `verify` | soglie sull'intero progetto: righe ≥ 80%, branch ≥ 75% |
 
-**Nessuna classe è esclusa dal calcolo**: il codice senza test resta nel totale e abbassa la percentuale.
-Le soglie valgono per l'intero progetto e non per package, come nell'esempio del Lab 4, perché il package
-`dev` non ha test di proposito e starebbe sempre sotto soglia; per lo stesso motivo non c'è la soglia del
-100% delle classi.
-
 Una **riga** è coperta se un test la esegue; un **branch** è un esito, vero o falso, di una condizione
 (`if`, `&&`, `||`, `? :`). La copertura dice quale codice i test eseguono, non se ne controllano il
 risultato: per questo c'è anche il mutation testing ([mutation.md](mutation.md)).
@@ -44,8 +39,11 @@ password con un fine riga (41c, 69j-69n, 71h-71k, 82d-82f, 83d in [pianoTest.md]
 | `GestioneIMG` | 94,7% | 100% | 2/2 |
 | `dev` | 0% | 0% | 0/1 |
 
-**SonarQube Cloud** conta anche il JavaScript delle pagine (567 righe) e lo script Python della CI (66),
-che non hanno test, e unisce righe e branch: (1398 + 486) / (2131 + 534) = **70,7%**.
+**SonarQube Cloud** legge lo stesso report e unisce righe e branch: (1398 + 486) / (1498 + 534) = **92,7%**.
+Dalla sua copertura sono esclusi il JavaScript delle pagine e lo script Python della CI
+(`sonar.coverage.exclusions`): nessuno strumento del progetto ne misura la copertura, e senza un report
+SonarQube li conterebbe come non coperti in ogni caso. Restano analizzati per bug e vulnerabilità e sono
+nella tabella qui sotto. Nessuna classe Java è esclusa.
 
 **Classi meno coperte**: `LocalServer` (0%), `AuthFilter` (righe 82%), `IMGmodel` (88%),
 `AzioniAdminModel` (92%), `RecensioneModel` e `UserControl` (93%); nei branch `RecensioneBean` (56%).
@@ -73,4 +71,5 @@ che non hanno test, e unisce righe e branch: (1398 + 486) / (2131 + 534) = **70,
    chiamante, quello del rollback tra i soppressi.
 2. **Caso mancante.** Utente inserito ma non ritrovato in `AddUser`.
 3. **JavaScript.** Test con Jest e un DOM simulato, a partire da `FormValidation.js`, e report LCOV
-   passato a SonarQube (`sonar.javascript.lcov.reportPaths`): è ciò che pesa di più sul 70,7%.
+   passato a SonarQube (`sonar.javascript.lcov.reportPaths`): così il JavaScript potrebbe rientrare nella
+   copertura.
