@@ -26,7 +26,7 @@ descrivono il sistema corretto; la sezione 10 elenca i limiti che restano.
   (flussi delle funzionalità, dalla pagina al database) [S2, Annex B.3].
 - **Data reverse engineering** dello schema e del codice che lo usa [S1, slide 64–70].
 - Analisi **statica** manuale di Java, JSP, JavaScript, configurazione e schema; analisi **dinamica** con
-  la suite di test (`./mvnw verify`: 383 casi, tutti superati) e con l'applicazione avviata su un database
+  la suite di test (`./mvnw verify`: 408 casi, tutti superati) e con l'applicazione avviata su un database
   MariaDB 11.4.13 di prova, inizializzato con `ecommerce.sql`.
 - Gli identificativi [Sx] sono le fonti del corso elencate in
   [reverse_engineering_fonti_ISTA.md](reverse_engineering_fonti_ISTA.md).
@@ -39,7 +39,7 @@ descrivono il sistema corretto; la sezione 10 elenca i limiti che restano.
 | Pagine e script: 14 JSP, 2 frammenti HTML, 5 script | `src/main/webapp` | come le pagine chiamano le servlet; controlli nel browser |
 | Configurazione | [web.xml](../src/main/webapp/WEB-INF/web.xml), [context.xml](../src/main/webapp/META-INF/context.xml) | URL, filtro, pagine di errore, pool di connessioni |
 | Schema e dati iniziali | [ecommerce.sql](../src/main/db/ecommerce.sql), [aggiornamento-schema.sql](../src/main/db/aggiornamento-schema.sql) | vincoli garantiti dal database |
-| Test: 383 casi | `src/test/java`, [pianoTest.md](pianoTest.md) | comportamento atteso e verificato |
+| Test: 408 casi | `src/test/java`, [pianoTest.md](pianoTest.md) | comportamento atteso e verificato |
 | Documenti | [README](../README.md), [testing](../testing.md), [coverage](../coverage.md), [mutation](../mutation.md), [metriche](metriche.md), [CICD](../CICD.md), [Docker](../Docker.md), [esecuzioneLocaleVS](esecuzioneLocaleVS.md) | ambiente, scelte di test, difetti corretti |
 
 - **Artefatti in disaccordo.** Il codice dice cosa il sistema fa, i test cosa è stato verificato come
@@ -327,12 +327,12 @@ il chiamante deve assicurare: nessun metodo le controlla, salvo dove è detto.
 
 | Gruppo | Classi | Casi delle loro classi di test |
 |---|---|---|
-| Nel perimetro di JaCoCo e PIT ([coverage.md](../coverage.md), [mutation.md](../mutation.md)) | `CartModel`, `ProductModel`, `UserModel`, `RecensioneModel`, `CartBean`, `ProductBean`, `AzioniAdminModel` | 204; mutation score 96% (PIT esegue i 238 casi dei package `Model` e `admin`) |
-| Testate, fuori dal perimetro | `UserControl`, `AuthFilter`, `CartControl`, `ProductControl`, `AdminControl`, `IMGmodel`, `Html`, `RecensioneBean` | 179 |
-| Non testate | `StarControl`, `GetPicturesControl`, `LocalServer`, le JSP e gli script; `UserBean` e `OrdineBean` solo attraverso i DAO e le servlet | — |
+| Nel perimetro di JaCoCo e PIT ([coverage.md](../coverage.md), [mutation.md](../mutation.md)) | `CartModel`, `ProductModel`, `UserModel`, `RecensioneModel`, `CartBean`, `ProductBean`, `AzioniAdminModel` | 207; mutation score 96% (PIT esegue i 238 casi dei package `Model` e `admin`) |
+| Testate, fuori dal perimetro | `UserControl`, `AuthFilter`, `CartControl`, `ProductControl`, `AdminControl`, `IMGmodel`, `Html`, `ErroriServlet`, `RecensioneBean`; di `StarControl` e `GetPicturesControl` solo i casi di errore | 201 |
+| Non testate | `LocalServer`, le JSP e gli script; `UserBean` e `OrdineBean` solo attraverso i DAO e le servlet | — |
 
-Servlet non testate, JSP e script sono stati provati con l'applicazione avviata (colonna "Verifica":
-*prova*).
+Le parti non testate delle servlet, le JSP e gli script sono stati provati con l'applicazione avviata
+(colonna "Verifica": *prova*).
 
 ### 7.2 Bean
 
@@ -742,10 +742,10 @@ Scelte che restano nel sistema e che le specifiche devono tenere presenti.
 |---|---|---|
 | L01 | `ProductModel.doDelete` è verificato dal test 19 ma nessuna servlet lo usa; se venisse usato cancellerebbe a cascata anche le righe degli ordini conclusi | va specificato come metodo del DAO, sapendo che non fa parte di nessun flusso |
 | L02 | Password con SHA-256 senza sale e senza limite ai tentativi di login; il logout è una richiesta GET, come prevede il test 57 | — |
-| L03 | Nelle azioni sul carrello, nella copia e nell'unione del carrello dell'ospite e nel caricamento delle liste dell'area admin un errore del database viene solo stampato e la risposta è quella di un'azione riuscita | le postcondizioni di queste azioni valgono solo se il database risponde |
+| L03 | Nelle azioni sul carrello, nella copia e nell'unione del carrello dell'ospite e nel caricamento delle liste dell'area admin un errore del database viene solo scritto nel log e la risposta è quella di un'azione riuscita | le postcondizioni di queste azioni valgono solo se il database risponde |
 | L04 | Nei DAO di `Model` alcune condizioni scelgono solo quale messaggio stampare (7 mutanti equivalenti, [mutation.md](../mutation.md)) | non hanno effetti da specificare |
 | L05 | Il vincolo `CHECK` di `ordine` è applicato da MariaDB e da MySQL 8.0.16 in poi; le versioni precedenti di MySQL lo accettano ma lo ignorano. L'unicità del carrello (UNIQUE) vale con qualsiasi versione. L'applicazione è stata provata solo su MariaDB | — |
-| L06 | `StarControl` e `GetPicturesControl` non hanno test di unità: sono verificate solo con l'applicazione avviata | i loro contratti (7.4) sono "prova", non "test" |
+| L06 | `StarControl` e `GetPicturesControl` hanno test di unità solo per i casi di errore (82-83c); il caso riuscito è verificato con l'applicazione avviata | nei loro contratti (7.4) gli errori sono "test", il resto "prova" |
 
 ## 11. Indicazioni per il Lab 5
 
