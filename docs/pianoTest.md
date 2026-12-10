@@ -289,6 +289,8 @@ RAC non distinguerebbero "nessun contratto violato" da "nessun contratto control
 | 80b | `setProductsNull_violazionePrecondizione` | `setProducts(null)` produce l'errore di RAC "JML precondition is false". |
 | 80c | `scontoFuoriIntervallo_violazionePrecondizione` | `setPercentualeSconto(101)` viola la precondizione che protegge l'invariante 0 ≤ sconto ≤ 100 di `ProductBean`. |
 | 80d | `statoIncoerente_violazioneInvariante` | Uno sconto di 150 scritto con la riflessione, aggirando il setter, fa fallire l'invariante all'ingresso del metodo chiamato dopo ("JML assumed invariant is false on entering method"). |
+| 80e | `tipoImmagineNull_violazionePrecondizione` | `GetPicturesControl.tipoImmagine(null)` viola la precondizione (data validation): RAC controlla anche i contratti delle servlet, non solo quelli dei bean. |
+| 80f | `areaAdminSenzaPercorso_violazionePrecondizione` | `AuthFilter.isAreaAdmin` con una richiesta senza `servletPath` viola la precondizione (security checks). |
 
 ## 15. `ErroriServletTest`
 

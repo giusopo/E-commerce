@@ -44,16 +44,18 @@ I casi derivano da tecniche black-box:
 | `UserModelTest` | 27-33 | registrazione, login, utenti, ordini |
 | `AzioniAdminModelTest` | 34-36 | inserimento prodotti con id generato e sconti |
 | `RecensioneModelTest` | 37-38 | recensioni |
-| `UserControlTest` | 39-58 | registrazione, login con unione del carrello dell'ospite, dati utente, logout |
+| `UserControlTest` | 39-58b | registrazione, login con unione del carrello dell'ospite, dati utente, logout |
 | `AuthFilterTest` | 59-67 | accesso all'area `/admin` e alla servlet `/Admin` |
-| `AdminControlTest` | 68-69g | ruolo, sconto, controlli del form di inserimento e azione sconosciuta |
-| `ProductControlTest` | 70-71e | recensioni, scheda del prodotto e parametri della home |
-| `CartControlTest` | 72-77d | azioni del carrello, giacenza, conferma e storico degli ordini |
+| `AdminControlTest` | 68-69i | ruolo, sconto, controlli del form di inserimento, azione sconosciuta ed errori |
+| `ProductControlTest` | 70-71g | recensioni, scheda del prodotto, parametri della home ed errori |
+| `CartControlTest` | 72-77f | azioni del carrello, giacenza, conferma e storico degli ordini, errori |
 | `IMGmodelTest` | 78a-78d | lettura e salvataggio delle immagini |
 | `HtmlTest` | 79 | escape HTML del testo mostrato nelle pagine |
-| `verifica.RacTest` | 80a-80d | solo con OpenJML: i controlli JML sono attivi (vedi sotto) |
+| `verifica.RacTest` | 80a-80f | solo con OpenJML: i controlli JML sono attivi (vedi sotto) |
+| `ErroriServletTest` | 81-81c | errori delle servlet nel log e risposta 500 |
+| `GetPicturesControlTest`, `StarControlTest` | 82-83c | input non validi ed errori di immagini e votazioni |
 
-I quattro casi di `RacTest` hanno il tag `rac` e non fanno parte dei 408 dell'esecuzione normale: si
+I sei casi di `RacTest` hanno il tag `rac` e non fanno parte dei 408 dell'esecuzione normale: si
 aspettano le violazioni che segnala RAC, cioè le classi compilate da OpenJML con i controlli delle
 specifiche JML, quindi li esegue solo il profilo Maven `openjml-rac`. In quel profilo girano anche tutti
 gli altri casi, che diventano un controllo dei contratti JML ([verification.md](verification.md)).
