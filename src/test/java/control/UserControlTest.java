@@ -56,7 +56,7 @@ import testutil.ServletMocks.RispostaFinta;
 import testutil.ServletMocks.SessioneFinta;
 
 /**
- * Test 39-58b di pianoTest.md, con i sotto-numeri: registrazione, login, dati utente e logout.
+ * Test 39-58c di pianoTest.md, con i sotto-numeri: registrazione, login, dati utente e logout.
  *
  * I DAO sono mock che sostituiscono i campi statici della servlet; richiesta,
  * risposta e sessione sono oggetti finti. I validatori privati vengono verificati
@@ -225,6 +225,47 @@ class UserControlTest {
         assertAll(
                 () -> verify(cartModel, never().description("Non ci sono prodotti da copiare in un carrello esistente"))
                         .addProduct(anyInt(), any(), anyBoolean(), anyInt()),
+                () -> assertEquals("1", risposta.val(), "La registrazione dovrebbe comunque riuscire"));
+    }
+
+    // L'utente è già salvato: un errore nel copiare il carrello dell'ospite va nel log e non annulla la registrazione.
+    @Test
+    @DisplayName("40c - registrazione con carrello ospite e carrello del nuovo utente non letto: nessuna copia, registrazione riuscita")
+    void register_carrelloNuovoUtenteNonLetto_registrazioneRiuscita() throws Exception {
+        CartBean carrelloOspite = new CartBean();
+        carrelloOspite.addProduct(prodotto(1, 2));
+        RichiestaFinta richiesta = registrazione();
+        richiesta.sessione().con("cart", carrelloOspite);
+        when(userModel.getIdCart(USERNAME, HASH_PASSWORD)).thenThrow(new SQLException("database non raggiungibile"));
+
+        servlet.doPost(richiesta.get(), risposta.get());
+
+        assertAll(
+                () -> verify(cartModel, never().description("Senza l'id del nuovo carrello non si copia nulla"))
+                        .addProduct(anyInt(), any(), anyBoolean(), anyInt()),
+                () -> assertEquals("1", risposta.val(), "La registrazione dovrebbe comunque riuscire"));
+    }
+
+    @Test
+    @DisplayName("40d - registrazione con un prodotto dell'ospite non copiato: gli altri copiati, registrazione riuscita")
+    void register_prodottoNonCopiato_altriCopiatiERegistrazioneRiuscita() throws Exception {
+        ProductBean rossetto = prodotto(1, 2);
+        ProductBean mascara = prodotto(2, 1);
+        CartBean carrelloOspite = new CartBean();
+        carrelloOspite.addProduct(rossetto);
+        carrelloOspite.addProduct(mascara);
+        RichiestaFinta richiesta = registrazione();
+        richiesta.sessione().con("cart", carrelloOspite);
+        when(userModel.getIdCart(USERNAME, HASH_PASSWORD)).thenReturn(ID_CARRELLO);
+        // Il primo inserimento (il rossetto) fallisce, il secondo riesce.
+        doThrow(new SQLException("prodotto non inserito")).doNothing()
+                .when(cartModel).addProduct(anyInt(), any(), anyBoolean(), anyInt());
+
+        servlet.doPost(richiesta.get(), risposta.get());
+
+        assertAll(
+                () -> verify(cartModel, description("Il mascara va copiato anche se il rossetto non è stato copiato"))
+                        .addProduct(ID_CARRELLO, mascara, false, 1),
                 () -> assertEquals("1", risposta.val(), "La registrazione dovrebbe comunque riuscire"));
     }
 
@@ -457,15 +498,19 @@ class UserControlTest {
                 () -> verify(dispatcher).forward(richiesta.get(), risposta.get()));
     }
 
-    @Test
-    @DisplayName("52 - login senza username e password: nessuna eccezione")
-    void login_parametriMancanti_nessunaEccezione() throws Exception {
-        RichiestaFinta richiesta = new RichiestaFinta("", "/User").parametro("action", "login");
+    @ParameterizedTest(name = "[{index}] username = {0}, password = {1}")
+    @CsvSource(value = {"NULL, NULL", "giulia01, NULL", "NULL, Password1!"}, nullValues = "NULL")
+    @DisplayName("52 - login senza username o senza password: nessuna eccezione, DB non interrogato, ritorno al login")
+    void login_parametriMancanti_nessunaEccezione(String username, String password) throws Exception {
+        RichiestaFinta richiesta = login(username, password);
 
         // Guardia: le altre verifiche hanno senso solo se la servlet non è fallita.
         assertDoesNotThrow(() -> servlet.doPost(richiesta.get(), risposta.get()),
-                "Una richiesta di login senza parametri non deve far fallire la servlet con un'eccezione");
-        verify(userModel, never()).getUserTramiteCredenziali(any(), any());
+                "Una richiesta di login senza un parametro non deve far fallire la servlet con un'eccezione");
+        assertAll(
+                () -> verify(userModel, never()).getUserTramiteCredenziali(any(), any()),
+                () -> verify(contesto, description("Si torna alla pagina di login"))
+                        .getRequestDispatcher("/LoginRegistrazione.jsp"));
     }
 
     @Test
@@ -540,6 +585,65 @@ class UserControlTest {
                 () -> verifyNoInteractions(cartModel),
                 () -> assertEquals(carrelloOspite, richiesta.sessioneCorrente().attributo("cart"),
                         "Il carrello dell'ospite resta in sessione"));
+    }
+
+    // Per esempio un ospite che ha svuotato il carrello prima di entrare.
+    @Test
+    @DisplayName("53e - login da ospite con carrello vuoto: carrello salvato non letto né modificato, login riuscito")
+    void login_ospiteConCarrelloVuoto_carrelloSalvatoNonToccato() throws Exception {
+        when(userModel.getUserTramiteCredenziali(USERNAME, HASH_PASSWORD)).thenReturn(utente(false));
+        RichiestaFinta richiesta = login(USERNAME, PASSWORD);
+        richiesta.sessione().con("cart", new CartBean());
+
+        servlet.doPost(richiesta.get(), risposta.get());
+
+        assertAll(
+                () -> verifyNoInteractions(cartModel),
+                () -> assertEquals("1", risposta.val(), "Il login dovrebbe riuscire"));
+    }
+
+    // Un errore nell'unire il carrello dell'ospite va nel log e non annulla il login.
+    @Test
+    @DisplayName("53f - login da ospite con carrello salvato non letto: nessun prodotto unito, login riuscito")
+    void login_carrelloSalvatoNonLetto_loginRiuscito() throws Exception {
+        when(userModel.getUserTramiteCredenziali(USERNAME, HASH_PASSWORD)).thenReturn(utente(false));
+        CartBean carrelloOspite = new CartBean();
+        carrelloOspite.addProduct(prodotto(1, 2));
+        RichiestaFinta richiesta = login(USERNAME, PASSWORD);
+        richiesta.sessione().con("cart", carrelloOspite);
+        when(cartModel.getProducts(ID_UTENTE)).thenThrow(new SQLException("database non raggiungibile"));
+
+        servlet.doPost(richiesta.get(), risposta.get());
+
+        assertAll(
+                () -> verify(cartModel, never().description("Senza il carrello salvato non si unisce nulla"))
+                        .addProduct(anyInt(), any(), anyBoolean(), anyInt()),
+                () -> assertEquals(ID_UTENTE, richiesta.sessioneCorrente().attributo("userID"), "Utente in sessione"),
+                () -> assertEquals("1", risposta.val(), "Il login dovrebbe comunque riuscire"));
+    }
+
+    @Test
+    @DisplayName("53g - login da ospite con un prodotto non unito: gli altri uniti, login riuscito")
+    void login_prodottoNonUnito_altriUnitiELoginRiuscito() throws Exception {
+        when(userModel.getUserTramiteCredenziali(USERNAME, HASH_PASSWORD)).thenReturn(utente(false));
+        ProductBean rossetto = prodotto(1, 2);
+        ProductBean mascara = prodotto(2, 1);
+        CartBean carrelloOspite = new CartBean();
+        carrelloOspite.addProduct(rossetto);
+        carrelloOspite.addProduct(mascara);
+        RichiestaFinta richiesta = login(USERNAME, PASSWORD);
+        richiesta.sessione().con("cart", carrelloOspite);
+        when(cartModel.getProducts(ID_UTENTE)).thenReturn(new ArrayList<>());
+        // Il primo inserimento (il rossetto) fallisce, il secondo riesce.
+        doThrow(new SQLException("prodotto non inserito")).doNothing()
+                .when(cartModel).addProduct(anyInt(), any(), anyBoolean(), anyInt());
+
+        servlet.doPost(richiesta.get(), risposta.get());
+
+        assertAll(
+                () -> verify(cartModel, description("Il mascara va unito anche se il rossetto non è stato unito"))
+                        .addProduct(ID_CARRELLO, mascara, false, 1),
+                () -> assertEquals("1", risposta.val(), "Il login dovrebbe comunque riuscire"));
     }
 
     @Test
@@ -636,5 +740,19 @@ class UserControlTest {
                 "L'errore non deve uscire dalla servlet (regola S1989 di SonarQube)");
 
         verify(risposta.get()).sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+    }
+
+    // Le pagine mandano sempre un'azione: senza, la servlet non fa nulla (diverso dal test 58).
+    @Test
+    @DisplayName("58c - richiesta senza azione: nessun accesso al database, nessuna pagina e risposta vuota")
+    void azioneMancante_nessunEffetto() throws Exception {
+        RichiestaFinta richiesta = new RichiestaFinta("", "/User");
+
+        servlet.doPost(richiesta.get(), risposta.get());
+
+        assertAll(
+                () -> verifyNoInteractions(userModel, cartModel, dispatcher),
+                () -> verify(risposta.get(), never()).sendRedirect(anyString()),
+                () -> assertEquals("", risposta.testo(), "Senza azione non c'è niente da rispondere"));
     }
 }

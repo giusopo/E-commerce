@@ -37,6 +37,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -49,8 +50,8 @@ import testutil.ServletMocks.RichiestaFinta;
 import testutil.ServletMocks.RispostaFinta;
 
 /**
- * Test 70-71k di pianoTest.md: inserimento e modifica delle recensioni (doPost di ProductControl), scheda
- * del prodotto, home, pagine per categoria e barra di ricerca (doGet).
+ * Test 70-71m di pianoTest.md: inserimento e modifica delle recensioni (doPost di ProductControl), scheda
+ * del prodotto, home, pagine per categoria e barra di ricerca (doGet), azioni sconosciute.
  *
  * La risposta JSON {"val":"1"} dice al client che la recensione è stata salvata, {"val":"0"} che non lo
  * è stata. Classi di equivalenza del punteggio: valido (valori limite 1 e 5), sotto l'intervallo (0),
@@ -205,6 +206,20 @@ class ProductControlTest {
         assertAll(
                 () -> verifyNoInteractions(recensioni),
                 () -> assertEquals("0", risposta.val(), "Senza login la recensione non può essere salvata"));
+    }
+
+    // recensioniProdotto.js manda sempre il commento, anche vuoto; una richiesta scritta a mano può ometterlo.
+    @Test
+    @DisplayName("70e - recensione senza il campo commento: salvata con un commento vuoto e risposta val 1")
+    void recensione_commentoAssente_salvataConCommentoVuoto() throws Exception {
+        RichiestaFinta richiesta = daUtenteLoggato(recensione("recensione", "4").parametro("commento", null));
+
+        servlet.doPost(richiesta.get(), risposta.get());
+
+        assertAll(
+                () -> verify(recensioni, description("La recensione va salvata con un commento vuoto, non null"))
+                        .addRecensione(ID_UTENTE, ID_PRODOTTO, 4, ""),
+                () -> assertEquals("1", risposta.val(), "Una recensione salvata deve dare val 1"));
     }
 
     @Test
@@ -400,5 +415,34 @@ class ProductControlTest {
         assertAll(
                 () -> verify(richiesta.get()).setAttribute("recensione", propria),
                 () -> verify(dispatcher).forward(richiesta.get(), risposta.get()));
+    }
+
+    // --- Azioni che le pagine non inviano ---
+
+    @Test
+    @DisplayName("71l - azione sconosciuta nella GET: nessun accesso al database, nessuna pagina e risposta vuota")
+    void doGet_azioneSconosciuta_nessunaPagina() throws Exception {
+        RichiestaFinta richiesta = new RichiestaFinta("", "/").parametro("action", "sconosciuta");
+
+        servlet.doGet(richiesta.get(), risposta.get());
+
+        assertAll(
+                () -> verifyNoInteractions(productModel, recensioni, dispatcher),
+                () -> verify(risposta.get(), never()).sendError(anyInt()),
+                () -> assertEquals("", risposta.testo(), "Per un'azione sconosciuta non c'è niente da rispondere"));
+    }
+
+    @ParameterizedTest(name = "[{index}] action = {0}")
+    @NullSource
+    @ValueSource(strings = "sconosciuta")
+    @DisplayName("71m - azione mancante o sconosciuta nella POST: nessun accesso al database e risposta vuota")
+    void doPost_azioneMancanteOSconosciuta_nessunaRisposta(String azione) throws Exception {
+        RichiestaFinta richiesta = daUtenteLoggato(new RichiestaFinta("", "/").parametro("action", azione));
+
+        servlet.doPost(richiesta.get(), risposta.get());
+
+        assertAll(
+                () -> verifyNoInteractions(productModel, recensioni),
+                () -> assertEquals("", risposta.testo(), "Senza un'azione sulle recensioni non c'è niente da rispondere"));
     }
 }

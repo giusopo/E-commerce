@@ -200,6 +200,18 @@ class CartControlTest {
     }
 
     @Test
+    @DisplayName("72c - richiesta POST: gestita come la GET, carrello vuoto creato e mostrato")
+    void doPost_comeDoGet_carrelloMostrato() throws Exception {
+        RichiestaFinta richiesta = azione("visualizza");
+
+        servlet.doPost(richiesta.get(), risposta.get());
+
+        assertAll(
+                () -> assertTrue(carrelloInSessione(richiesta).getProducts().isEmpty(), "Il nuovo carrello deve essere vuoto"),
+                () -> assertForward(richiesta, "/Cart.jsp"));
+    }
+
+    @Test
     @DisplayName("73 - aggiungi un prodotto nuovo (ospite): nel carrello con quantità 1")
     void aggiungi_ospiteProdottoNuovo_aggiuntoConQuantitaUno() throws Exception {
         RichiestaFinta richiesta = azioneSulProdotto("aggiungi");
@@ -381,6 +393,30 @@ class CartControlTest {
                 () -> verify(cartModel, description("Il prodotto va tolto qualunque sia la quantità"))
                         .deleteProduct(ID_CARRELLO, dalCatalogo, true),
                 () -> assertForward(richiesta, PAGINA_CARRELLO));
+    }
+
+    // L'errore va nel log: si mostra il carrello letto nella richiesta precedente, senza una pagina di errore.
+    @Test
+    @DisplayName("74g - visualizza (utente loggato) con carrello salvato non letto: carrello in sessione invariato e mostrato")
+    void visualizza_carrelloSalvatoNonLetto_carrelloInvariatoEMostrato() throws Exception {
+        RichiestaFinta richiesta = azione("visualizza");
+        CartBean precedente = new CartBean();
+        precedente.addProduct(prodotto(ID_PRODOTTO, 2));
+        richiesta.sessione()
+                .con("username", "giulia01")
+                .con("userID", ID_UTENTE)
+                .con("cartID", ID_CARRELLO)
+                .con("cart", precedente);
+        when(cartModel.getProducts(ID_UTENTE)).thenThrow(new SQLException("database non raggiungibile"));
+
+        assertDoesNotThrow(() -> servlet.doGet(richiesta.get(), risposta.get()));
+
+        CartBean carrello = carrelloInSessione(richiesta);
+        assertAll(
+                () -> assertEquals(1, carrello.getProducts().size(), "Il carrello in sessione non deve cambiare"),
+                () -> assertEquals(2, carrello.getProducts().get(0).getQTA_ordinata(), "Quantità invariata"),
+                () -> verify(risposta.get(), never()).sendError(anyInt()),
+                () -> assertForward(richiesta, "/Cart.jsp"));
     }
 
     static Stream<Arguments> idNonValidi() {

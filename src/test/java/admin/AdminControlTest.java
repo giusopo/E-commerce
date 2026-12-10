@@ -56,13 +56,13 @@ import testutil.ServletMocks.RichiestaFinta;
 import testutil.ServletMocks.RispostaFinta;
 
 /**
- * Test 68a-69n di pianoTest.md: la servlet delle azioni dell'amministratore verifica da sola il ruolo,
+ * Test 68a-69o di pianoTest.md: la servlet delle azioni dell'amministratore verifica da sola il ruolo,
  * come difesa in profondità nel caso in cui AuthFilter non venga applicato.
  *
  * Tabella di decisione: utente anonimo (68a) o non admin (68b) → accesso negato; utente admin (69)
  * → azione eseguita. Per l'admin: sconto non salvato (69b, 69c) o azione mancante o sconosciuta (69d)
- * → pagina di errore. Inserimento di un prodotto: riuscito con le immagini (69j), immagine non salvata
- * (69k), errore del database (69l). Elenchi di prodotti e utenti letti (69m, 69n) o non letti (69i).
+ * → pagina di errore. Inserimento di un prodotto: riuscito con le immagini (69j) o senza (69o), immagine
+ * non salvata (69k), errore del database (69l). Elenchi di prodotti e utenti letti (69m, 69n) o non letti (69i).
  *
  * I DAO sono mock che sostituiscono i campi statici della servlet; richiesta, risposta e sessione
  * sono oggetti finti.
@@ -428,5 +428,21 @@ class AdminControlTest {
         assertAll(
                 () -> assertSame(utenti, richiesta.sessione().attributo("listaUtenti")),
                 () -> verify(risposta.get()).sendRedirect("/admin/visualizzaUtenti.jsp"));
+    }
+
+    // Il form del sito manda sempre le due parti, anche vuote (69j); una richiesta scritta a mano può ometterle.
+    @Test
+    @DisplayName("69o - inserisciProdotto senza le immagini nella richiesta: prodotto inserito, nessuna immagine, scheda del prodotto")
+    void inserisciProdotto_immaginiAssenti_prodottoInseritoSenzaImmagini() throws Exception {
+        prodottoInserito();
+        // getPart restituisce null: la richiesta non contiene i campi immagine1 e immagine2.
+        RichiestaFinta richiesta = formInserimento();
+
+        assertDoesNotThrow(() -> servlet.doPost(richiesta.get(), risposta.get()));
+
+        assertAll(
+                () -> verifyNoInteractions(dsImmagini),
+                () -> verify(risposta.get(), description("Si va alla scheda del nuovo prodotto"))
+                        .sendRedirect("/?action=read&ProductID=" + ID_GENERATO));
     }
 }
