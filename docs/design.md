@@ -764,20 +764,22 @@ JML scritte a partire da qui e i risultati della verifica con OpenJML sono in [v
 | Categoria del Lab | Componenti | Contratti in questo documento | Note |
 |---|---|---|---|
 | State management | `CartBean` | 7.2: invariante di classe, invarianti di protocollo, contratti dei metodi; R09, R10 | usa solo classi Java standard: adatto sia a ESC sia a RAC. Per dimostrare gli invarianti di protocollo servono precondizioni su `addProduct` e `incrementaQuantitàOrdinata` |
-| Data validation | `Html.escape`; `AdminControl.scontoValido` e `prodottoDalForm`; `ProductControl.punteggioValido`, `commentoValido` e `interoPositivo`; `CartControl.sottoGiacenza`; `UserControl`: `vuoto`, `isAllLetter`, `isAlphanumeric`, `emailIsValid`, `phoneNumberIsValid`, `passwordIsValid`, `birthDateIsValid`, `datiRegistrazioneValidi`, `hashPassword`; `GetPicturesControl.tipoImmagine` | 7.4, 7.5; R13–R16, R27 | `Html.escape`, `scontoValido`, `punteggioValido`, `interoPositivo`, `sottoGiacenza` e `tipoImmagine` sono funzioni pure su stringhe, interi o array: le più adatte a ESC. Espressioni regolari, date e hash di `UserControl` sono difficili per ESC, quindi conviene RAC |
-| Security checks | `AuthFilter.isAreaAdmin` e `doFilter`; il controllo del ruolo in `AdminControl.doGet` | 7.4 (tabella di decisione); R22, I09 | `isAreaAdmin` dipende solo da due stringhe; `doFilter` dalla Servlet API |
+| Data validation | `Html.escape`; `AdminControl.scontoValido` e `prodottoDalForm`; `ProductControl.punteggioValido`, `commentoValido` e `interoPositivo`; `CartControl.sottoGiacenza`; `UserControl`: `vuoto`, `isAllLetter`, `isAlphanumeric`, `emailIsValid`, `phoneNumberIsValid`, `passwordIsValid`, `birthDateIsValid`, `datiRegistrazioneValidi`; `GetPicturesControl.tipoImmagine` | 7.4, 7.5; R13–R16, R27 | `Html.escape`, `scontoValido`, `punteggioValido`, `interoPositivo`, `sottoGiacenza` e `tipoImmagine` sono funzioni pure su stringhe, interi o array: le più adatte a ESC. Espressioni regolari, date e hash di `UserControl` sono difficili per ESC, quindi conviene RAC |
+| Security checks | `AuthFilter.isAreaAdmin` e `doFilter`; il controllo del ruolo in `AdminControl.doGet`; `UserControl.hashPassword`; `ProductModel.ordinaPerId` | 7.4 (tabella di decisione); R22, I09 | `isAreaAdmin` dipende solo da due stringhe; `doFilter` dalla Servlet API |
 | Service, logica applicativa | non c'è uno strato di servizi: le regole sono nei DAO, soprattutto in `CartModel.confermaOrdine` | 7.3: C1–C6 e contratti dei metodi; R01–R07, R26 | dipendono da JDBC e dal lookup JNDI (C6): si prestano più a RAC, con i mock dei test, che a ESC |
-| Oggetti del dominio | `ProductBean` (`equals`, `hashCode`, `isEmpty`), `RecensioneBean` (`equals`, `hashCode`, `isEmpty`), getter | 7.2 | i vincoli di dominio non sono garantiti dai setter: come invarianti richiedono precondizioni sui setter |
+| Data validation: vincoli del dominio | `ProductBean` (`equals`, `hashCode`, `isEmpty`), `RecensioneBean` (`equals`, `hashCode`, `isEmpty`), getter | 7.2 | i vincoli di dominio non sono garantiti dai setter: come invarianti richiedono precondizioni sui setter |
 
-Il Lab sconsiglia controller, viste e classi di integrazione, quindi le specifiche JML riguardano solo i
-bean: lo stato del carrello (`CartBean`) e gli oggetti del dominio. Restano senza specifiche, e verificati
-dai test di unità:
+Le specifiche JML seguono queste categorie ([verification.md](../verification.md)): *state management*
+(`CartBean`), *data validation* (i vincoli degli altri bean, le funzioni di controllo dei form, `tipoImmagine` e
+`Html.escape`) e *security checks* (`AuthFilter.isAreaAdmin`, `UserControl.hashPassword` e
+`ProductModel.ordinaPerId`, che ammette solo l'ordinamento per ID). Delle servlet, del filtro e di
+`ProductModel` hanno un contratto solo questi metodi. Restano senza specifiche, e verificati dai test di unità:
 
-- le servlet e `AuthFilter`, cioè i controller, che contengono anche la validazione e i controlli di
-  sicurezza;
-- `Html`, che prepara il testo per le pagine (presentazione);
-- i DAO, che dipendono da JDBC (integrazione con il database);
-- le JSP, `StarControl`, che non ha logica propria, e `LocalServer`, che non è codice di produzione.
+- la gestione delle richieste (`doGet`, `doPost`, `doFilter`), cioè il codice di controller che il Lab
+  sconsiglia; la decisione di accesso di `AuthFilter` è verificata dai test 59-67;
+- i DAO, tranne `ordinaPerId`: dipendono da JDBC (integrazione con il database);
+- `commentoValido`, che si limita a chiamare `Html.escape`, `StarControl`, che non ha logica propria, le JSP
+  e `LocalServer`, che non è codice di produzione.
 
 Note pratiche:
 
