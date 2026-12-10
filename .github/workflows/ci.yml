@@ -85,7 +85,7 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./target/surefire-reports/TEST-*.xml
 
-      # Lab 4: soglie di JaCoCo (righe 80%, branch 75%, classi 100%) sui dati dei test appena eseguiti.
+      # Lab 4: soglie di JaCoCo (righe 80%, branch 75%, sull'intero progetto) sui dati dei test appena eseguiti.
       # Equivale al controllo di "mvn verify", senza rieseguire i test.
       - name: Run JaCoCo quality gates
         run: ./mvnw -B -ntp jacoco:check@check
@@ -96,10 +96,8 @@ jobs:
       # Su SonarQube Cloud l'Automatic Analysis deve essere disattivata, altrimenti questa analisi fallisce.
       # Esclusi i dati JSON del form dell'indirizzo (comuni, CAP, province, regioni): non sono codice, ma
       # erano il 95% delle righe analizzate e falsavano dimensione, duplicazioni e debito tecnico.
-      # La copertura si misura sullo stesso perimetro delle soglie di JaCoCo e di Codecov (pom.xml,
-      # codecov.yml): fuori ci sono le classi Java escluse dal piano dei test, il JavaScript delle pagine
-      # e lo script Python della CI, che non hanno test di unita' (motivi in coverage.md). L'esclusione
-      # vale solo per la copertura: questi file restano analizzati per bug e vulnerabilita'.
+      # Nessun file e' escluso dalla copertura: JavaScript e script Python, che non hanno test, contano
+      # come non coperti (motivi in coverage.md).
       - name: SonarQube Cloud Scan
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -110,7 +108,6 @@ jobs:
           -Dsonar.projectKey=giusopo_E-commerce
           -Dsonar.qualitygate.wait=true
           "-Dsonar.exclusions=src/main/webapp/json/**"
-          "-Dsonar.coverage.exclusions=src/main/java/control/**,src/main/java/GestioneIMG/**,src/main/java/dev/**,src/main/java/admin/AdminControl.java,src/main/java/Model/Bean/UserBean.java,src/main/java/Model/Bean/OrdineBean.java,src/main/java/Model/Bean/RecensioneBean.java,src/main/webapp/**/*.js,.github/**"
 
       # Il mutation testing (PIT) non gira a ogni push: ha un workflow a parte, avviato a mano (mutation.yml).
 

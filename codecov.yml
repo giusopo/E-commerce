@@ -1,23 +1,12 @@
-# Codecov misura lo stesso perimetro delle soglie di JaCoCo (pom.xml, esecuzione "check") e della
-# copertura di SonarQube (sonar.coverage.exclusions in ci.yml): le esclusioni qui sotto sono le stesse
-# <excludes> del pom.xml, espresse come percorsi dei sorgenti. Se cambia una delle liste, vanno
-# aggiornate anche le altre. Il motivo di ogni esclusione è in
-# coverage.md e testing.md.
-ignore:
-  - "src/main/java/control/**"                    # servlet e filtro (control/**)
-  - "src/main/java/GestioneIMG/**"                # IMGmodel e GetPicturesControl (GestioneIMG/**)
-  - "src/main/java/dev/**"                        # launcher locale (dev/**)
-  - "src/main/java/admin/AdminControl.java"       # admin/AdminControl*
-  - "src/main/java/Model/Bean/UserBean.java"      # Model/Bean/UserBean*
-  - "src/main/java/Model/Bean/OrdineBean.java"    # Model/Bean/OrdineBean*
-  - "src/main/java/Model/Bean/RecensioneBean.java" # Model/Bean/RecensioneBean*
+# Codecov misura tutte le classi del report di JaCoCo, come le soglie del pom.xml e SonarQube: nessuna
+# classe è esclusa dal calcolo. Il codice non testato, e il motivo, è descritto in coverage.md.
 
 # Controlli che Codecov mette su commit e pull request. Sono un segnale: non vanno resi obbligatori
 # su main, quindi una ✗ avvisa ma non impedisce l'unione. Il blocco è la soglia assoluta di JaCoCo
 # (passo "Run JaCoCo quality gates" in ci.yml). Servono l'app GitHub di Codecov sul repository.
 coverage:
   status:
-    # codecov/project: copertura del perimetro confrontata con il commit di base (main per una pull
+    # codecov/project: copertura del progetto confrontata con il commit di base (main per una pull
     # request, il commit precedente per un push). Qualsiasi calo dà una ✗.
     project:
       default:
