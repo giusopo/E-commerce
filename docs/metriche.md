@@ -12,13 +12,15 @@ nell'ottava li trova il confronto tra codice, schema, pagine e test fatto per de
 
 | Metrica | Strumento | Domanda | Soglia |
 |---|---|---|---|
-| Copertura di righe e branch | JaCoCo 0.8.16 | Quanto codice viene **eseguito** dai test? | 80% righe, 75% branch, 100% classi per package |
+| Copertura di righe e branch | JaCoCo 0.8.16 | Quanto codice viene **eseguito** dai test? | 80% righe, 75% branch, 100% classi per package; dal Lab 8 80% righe e 75% branch sull'intero progetto |
 | Mutation score | PIT 1.30.2 | Quanti errori inseriti apposta (mutanti) vengono **scoperti** dai test? | 80% |
 | Test strength | PIT 1.30.2 | Dei mutanti su codice eseguito, quanti vengono scoperti? | nessuna |
 
-Il perimetro è lo stesso per i due strumenti: i DAO (`Model.*Model`, `AzioniAdminModel`), `CartBean` e
-`ProductBean`. Servlet, bean con soli getter e setter, `IMGmodel` e `LocalServer` sono esclusi, come
-spiegato in `pianoTest.md`. Nelle prime tre tappe il codice non cambia e PIT genera sempre gli stessi 575
+Nelle otto tappe il perimetro è lo stesso per i due strumenti: i DAO (`Model.*Model`, `AzioniAdminModel`),
+`CartBean` e `ProductBean`. Servlet, bean con soli getter e setter, `IMGmodel` e `LocalServer` erano
+esclusi, come spiegato in `pianoTest.md`. Dal Lab 8 JaCoCo misura tutte le classi, senza esclusioni
+([coverage.md](../coverage.md)), mentre PIT resta su questo perimetro.
+Nelle prime tre tappe il codice non cambia e PIT genera sempre gli stessi 575
 mutanti, quindi i numeri sono confrontabili tra loro. Nelle tappe 4 e 5 cambia il codice di `CartModel`
 e i mutanti scendono a 543 e poi a 497; nella tappa 6 cambia il codice degli altri DAO e scendono a 326;
 nella tappa 7 cambiano `UserModel` e `AzioniAdminModel` e salgono a 330; nella tappa 8 cambiano

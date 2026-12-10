@@ -31,7 +31,7 @@ Il job gira su un runner `ubuntu-latest`grazie a GitHub.
 8. **Upload coverage to Codecov** e **Upload test results to Codecov**: inviano copertura e risultati dei
    test a Codecov, con il token salvato nel secret `CODECOV_TOKEN`.
 9. **Run JaCoCo quality gates** (`./mvnw jacoco:check@check`): applica le soglie di copertura del `pom.xml`
-   ai dati dei test appena eseguiti; sotto soglia il job fallisce.
+   (righe 80%, branch 75%, sull'intero progetto) ai dati dei test appena eseguiti; sotto soglia il job fallisce.
 10. **Build application** (`./mvnw -B -ntp package -DskipTests`): genera `target/ROOT.war` ( Non riesegue i test perché sono già stati eseguiti nel passo precedente).
 11. **Upload WAR artifact** (`actions/upload-artifact@v4`): se tutti i passi precedenti non falliscono,
    pubblica il WAR come artefatto `beautyblind-<sha del commit>`.
@@ -40,8 +40,8 @@ Il job gira su un runner `ubuntu-latest`grazie a GitHub.
 
 | | Chi lo dà | Quando | Effetto |
 |---|---|---|---|
-| **Segnale** | Codecov, con i controlli `codecov/project` e `codecov/patch` ([codecov.yml](codecov.yml)) | la copertura del perimetro scende rispetto al commit di base, oppure le righe nuove o modificate sono coperte meno dell'80% | una ✗ sul commit e sulla pull request, e il commento di Codecov con le differenze; l'unione resta possibile |
-| **Blocco** | JaCoCo, nel passo *Run JaCoCo quality gates* | un package scende sotto righe 80%, branch 75% o classi 100% | il job `Build and Test with Java 21` fallisce; se il check è obbligatorio su `main`, la pull request non si può unire |
+| **Segnale** | Codecov, con i controlli `codecov/project` e `codecov/patch` ([codecov.yml](codecov.yml)) | la copertura del progetto scende rispetto al commit di base, oppure le righe nuove o modificate sono coperte meno dell'80% | una ✗ sul commit e sulla pull request, e il commento di Codecov con le differenze; l'unione resta possibile |
+| **Blocco** | JaCoCo, nel passo *Run JaCoCo quality gates* | la copertura dell'intero progetto scende sotto righe 80% o branch 75% | il job `Build and Test with Java 21` fallisce; se il check è obbligatorio su `main`, la pull request non si può unire |
 
 Il blocco non dipende da Codecov: le soglie sono applicate nella CI, quindi valgono anche se l'invio a
 Codecov non riesce (`fail_ci_if_error: false`). Servono due impostazioni fuori dal codice:
@@ -60,7 +60,7 @@ Actions, come avverte il tutorial del Lab 4. Per questo non fa parte della pipel
 *Actions* → *Mutation Testing* → *Run workflow* (`workflow_dispatch`).
 
 - **Campi del form** (facoltativi): classi da mutare e test da eseguire, separati da virgola, per
-  analizzare solo una parte del codice. Vuoti, si usa il perimetro del `pom.xml`. Sono accettati solo
+  analizzare solo una parte del codice. Vuoti, si usano le classi e i test indicati nel `pom.xml`. Sono accettati solo
   caratteri da nome di classe.
 - **Run PITest mutation testing with quality gates**: stesse soglie del `pom.xml` (mutation score e
   copertura delle righe all'80%); sotto soglia il job fallisce.

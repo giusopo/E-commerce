@@ -20,11 +20,10 @@ I casi derivano da tecniche black-box:
   admin" decidono se la richiesta prosegue o va al login. `AdminControl` controlla il ruolo prima di
   leggere l'azione, quindi per l'admin basta provarne una.
 
-## Classi escluse dai test
+## Codice escluso dai test
 
 | Classe | Motivo |
 |--------|--------|
-| Servlet: `StarControl`, `GetPicturesControl`, le pagine per categoria e la ricerca di `ProductControl`, l'inserimento riuscito e gli elenchi di `AdminControl` | Hanno poca logica propria: leggono i parametri, chiamano un DAO e passano i dati a una JSP o alla risposta. Della home e della scheda del prodotto si testano invece i parametri (71c-71e); di `StarControl` e `GetPicturesControl` solo i casi di errore (82-83c, Lab 8). |
 | Bean: `UserBean`, `OrdineBean`, i getter e i setter di `ProductBean` e `RecensioneBean` | Contengono solo getter e setter, quindi i test sarebbero poco utili. Di `RecensioneBean` si testano `equals` e `hashCode` (10e, 10f). |
 | Interfacce `*_intf` | Non contengono codice da eseguire. |
 | `dev.LocalServer` | Serve solo ad avviare l'app in locale ed è escluso dal WAR, quindi non è codice di produzione. |
@@ -32,8 +31,9 @@ I casi derivano da tecniche black-box:
 | JavaScript delle pagine (`src/main/webapp/javascript`) | Gira nel browser: servirebbero un altro strumento (es. Jest con un DOM simulato) e un report di copertura a parte. I controlli dei form sono ripetuti sul server e testati lì (41-47, 69e-69g). |
 | `.github/scripts/test_summary.py` | Script della pipeline che scrive il riepilogo dei test, non codice dell'applicazione. |
 
-Le classi escluse dal perimetro della copertura non ricevono test nuovi; il perimetro e il codice
-non coperto sono descritti in [coverage.md](coverage.md).
+Nessuna classe è esclusa dal calcolo della copertura: il codice senza test abbassa la percentuale.
+Le parti non testate delle classi testate (es. lookup JNDI, `catch` che scrivono solo nel log), con il
+motivo, sono in [coverage.md](coverage.md#2-analisi).
 
 ## Strumenti
 
@@ -54,16 +54,17 @@ non coperto sono descritti in [coverage.md](coverage.md).
 | `RecensioneModelTest` | 37-38 | recensioni |
 | `UserControlTest` | 39-58b | registrazione, login con unione del carrello dell'ospite, dati utente, logout |
 | `AuthFilterTest` | 59-67 | accesso all'area `/admin` e alla servlet `/Admin` |
-| `AdminControlTest` | 68a-69i | ruolo, sconto, controlli del form di inserimento, azione sconosciuta ed errori |
-| `ProductControlTest` | 70-71g | recensioni, scheda del prodotto, parametri della home ed errori |
+| `AdminControlTest` | 68a-69n | ruolo, sconto, inserimento dei prodotti con le immagini, elenchi, azione sconosciuta ed errori |
+| `ProductControlTest` | 70-71k | recensioni, scheda del prodotto, home, pagine per categoria, ricerca ed errori |
 | `CartControlTest` | 72-77f | azioni del carrello, giacenza, conferma e storico degli ordini |
 | `IMGmodelTest` | 78a-78d | lettura e salvataggio delle immagini |
 | `HtmlTest` | 79 | escape HTML del testo mostrato nelle pagine |
 | `verifica.RacTest` | 80a-80d | solo con OpenJML: i controlli JML sono attivi (vedi sotto) |
 | `ErroriServletTest` | 81-81c | errore di una servlet: log e risposta 500 |
-| `GetPicturesControlTest`, `StarControlTest` | 82-83c | casi di errore dell'invio delle immagini e delle votazioni |
+| `GetPicturesControlTest` | 82-82f | invio delle immagini dei prodotti e loro tipo |
+| `StarControlTest` | 83-83d | votazioni dei prodotti in JSON |
 
-I quattro casi di `RacTest` hanno il tag `rac` e non fanno parte dei 408 dell'esecuzione normale: si
+I quattro casi di `RacTest` hanno il tag `rac` e non fanno parte dei 432 dell'esecuzione normale: si
 aspettano le violazioni che segnala RAC, cioè le classi compilate da OpenJML con i controlli delle
 specifiche JML, quindi li esegue solo il profilo Maven `openjml-rac`. In quel profilo girano anche tutti
 gli altri casi, che diventano un controllo dei contratti JML ([verification.md](verification.md)).
@@ -76,7 +77,7 @@ query, parametri, `commit`/`rollback` e chiusura delle risorse. Per servlet e fi
 
 ## Principi FIRST
 
-- **Fast**: niente rete né database; i 408 casi girano in pochi secondi.
+- **Fast**: niente rete né database; i 432 casi girano in pochi secondi.
 - **Independent**: mock e dati nuovi in `@BeforeEach`; `DataSource` e DAO ripristinati dopo ogni test.
 - **Repeatable**: dati fissi e inventati; le date limite (45 e 45b) sono calcolate rispetto a oggi.
 - **Self-validating**: ogni controllo ha un messaggio; i controlli indipendenti sono raccolti in
@@ -85,8 +86,11 @@ query, parametri, `commit`/`rollback` e chiusura delle risorse. Per servlet e fi
 
 ## Copertura e adeguatezza
 
-Ogni classe di equivalenza ha almeno un caso, e `./mvnw verify` fallisce se un package
-testato scende sotto l'80% delle righe o il 75% dei branch. Copertura prima (100 casi) e dopo (383 casi):
+Ogni classe di equivalenza ha almeno un caso, e `./mvnw verify` fallisce se il progetto scende sotto
+l'80% delle righe o il 75% dei branch. Dal Lab 8 le soglie valgono per l'intero progetto, senza classi
+escluse: con 432 casi le righe coperte sono il 93,3% e i branch il 91,0% ([coverage.md](coverage.md)).
+Nel Lab 4 si misuravano solo DAO, `CartBean`, `ProductBean` e `AzioniAdminModel`; per queste classi,
+copertura prima (100 casi) e dopo (383 casi):
 
 | Package | Righe | Branch |
 |---|---|---|

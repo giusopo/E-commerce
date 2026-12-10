@@ -7,61 +7,21 @@
 | Esecuzione | Fase | Cosa fa |
 |---|---|---|
 | `prepare-agent` | inizio build | aggancia l'agente di JaCoCo alla JVM dei test |
-| `report` | `test` | report HTML, XML e CSV di **tutte** le classi in `target/site/jacoco/` |
-| `check` | `verify` | soglie per package, solo sul perimetro: righe ≥ 80%, branch ≥ 75%, classi ≥ 100% |
+| `report` | `test` | report HTML, XML e CSV in `target/site/jacoco/` |
+| `check` | `verify` | soglie sull'intero progetto: righe ≥ 80%, branch ≥ 75% |
 
-### Come si misura
+**Nessuna classe è esclusa dal calcolo**: il codice senza test resta nel totale e abbassa la percentuale.
+Le soglie valgono per l'intero progetto e non per package, come nell'esempio del Lab 4, perché il package
+`dev` non ha test di proposito e starebbe sempre sotto soglia; per lo stesso motivo non c'è la soglia del
+100% delle classi.
 
-Mentre girano i test JUnit, l'agente di JaCoCo registra quali istruzioni del bytecode vengono eseguite.
-Una **riga** è coperta se almeno un test la esegue. Un **branch** è uno dei due esiti, vero o falso, di
-una condizione (`if`, `&&`, `||`, `? :`), ed è coperto se un test lo percorre. La copertura dice quanto
-codice i test eseguono, non se ne controllano il risultato: per questo c'è anche il mutation testing
-([mutation.md](mutation.md)).
+Una **riga** è coperta se un test la esegue; un **branch** è un esito, vero o falso, di una condizione
+(`if`, `&&`, `||`, `? :`). La copertura dice quale codice i test eseguono, non se ne controllano il
+risultato: per questo c'è anche il mutation testing ([mutation.md](mutation.md)).
 
-SonarQube Cloud non esegue i test: legge `target/site/jacoco/jacoco.xml` prodotto dalla CI. Le sue
-"righe da coprire" e "condizioni" sono le righe e i branch di JaCoCo, e la sua **Copertura** li unisce:
-(righe coperte + branch coperti) / (righe + branch).
-
-### Perimetro
-
-Il **perimetro** è l'insieme delle classi su cui si calcolano le soglie e la copertura mostrata da
-Codecov e da SonarQube. Le classi escluse non entrano nel calcolo: le loro righe non contano né come
-coperte né come da coprire, quindi non abbassano la percentuale. La copertura del perimetro misura solo
-il codice che abbiamo scelto di testare; quella del progetto intero, con tutte le classi, è nella
-sezione 2. Non tutte le classi vanno testate: quelle fuori dal perimetro non ricevono test nuovi.
-
-Nel perimetro ci sono 7 classi: i DAO `CartModel`, `ProductModel`, `UserModel` e `RecensioneModel`,
-`CartBean`, `ProductBean` e `AzioniAdminModel`. Le esclusioni sono le `<excludes>` di `check`, ripetute
-nelle voci `ignore` di [codecov.yml](codecov.yml) e in `sonar.coverage.exclusions`
-([ci.yml](.github/workflows/ci.yml)):
-
-| Esclusi | Test | Perché |
-|---|---|---|
-| `LocalServer` | nessuno | Avvia il sito in locale e non entra nel WAR né nell'immagine Docker: non è codice di produzione. |
-| `UserBean`, `OrdineBean` | solo attraverso DAO e servlet | Contengono solo getter e setter. |
-| `RecensioneBean` | `equals` e `hashCode` (10e, 10f) | Bean di soli dati, escluso come gli altri. |
-| `StarControl`, `GetPicturesControl` | solo i casi di errore (82-83c, Lab 8) | Poca logica propria: leggono un DAO e scrivono la risposta. Il resto è stato provato con l'applicazione avviata. |
-| `ProductControl` | recensioni, scheda, parametri della home, errori | Le pagine per categoria e la ricerca passano solo i dati del DAO alla pagina. |
-| `AdminControl` | ruolo, sconto, controlli del form, errori | L'inserimento riuscito con le immagini e gli elenchi di prodotti e utenti passano solo i dati tra form, DAO e pagina. |
-| `UserControl`, `AuthFilter`, `CartControl`, `Html`, `ErroriServlet`, `IMGmodel` | sì | `control` e `GestioneIMG` sono esclusi per intero perché contengono servlet testate solo in parte. |
-
-Solo SonarQube analizza anche file che non sono Java; dalla sua copertura sono esclusi:
-
-| Esclusi | Perché |
-|---|---|
-| JavaScript delle pagine (`src/main/webapp/javascript`) | Gira nel browser: servirebbero un altro strumento (es. Jest con un DOM simulato) e un report di copertura a parte. I controlli dei form sono ripetuti sul server e testati lì (41-47, 69e-69g). |
-| `.github/scripts/test_summary.py` | Script della pipeline che scrive il riepilogo dei test, non codice dell'applicazione. |
-
-L'esclusione vale solo per la copertura: SonarQube analizza ancora questi file per bug e vulnerabilità
-(così ha trovato la ReDoS di `FormValidation.js` e il path traversal di `test_summary.py`,
-[Security_and_Quality.md](Security_and_Quality.md)). Senza esclusioni contava come scoperto tutto ciò che
-non ha un report di copertura, e mostrava il 67%.
-
-**Pipeline** (`ci.yml`): `jacoco:report`, upload di `jacoco.xml` a Codecov, poi `jacoco:check@check`,
-senza rieseguire i test. Il **blocco** è la soglia di JaCoCo: sotto soglia la CI fallisce.
-Codecov dà solo un **segnale**, senza impedire l'unione: `codecov/project` se la copertura scende
-rispetto al commit di base, `codecov/patch` se le righe nuove o modificate sono coperte meno dell'80%
-([CICD.md](CICD.md#segnale-e-blocco-sulla-copertura)). In locale:
+**Pipeline** (`ci.yml`): `jacoco:report`, invio di `jacoco.xml` a Codecov, `jacoco:check@check`, poi
+SonarQube Cloud, che legge lo stesso report. Il **blocco** è la soglia di JaCoCo: sotto soglia la CI
+fallisce. Codecov dà solo un **segnale** ([CICD.md](CICD.md#segnale-e-blocco-sulla-copertura)). In locale:
 
 ```powershell
 ./mvnw clean verify    # test, report e soglie
@@ -70,42 +30,47 @@ start target/site/jacoco/index.html
 
 ## 2. Analisi
 
-Suite di 408 casi, tutti superati: le soglie sono rispettate.
+Suite di 432 casi, tutti superati: le soglie sono rispettate. Nel Lab 8 sono stati aggiunti i casi per
+parti prima scoperte: immagini, votazioni, pagine per categoria, ricerca, inserimento dei prodotti e
+password con un fine riga (41c, 69j-69n, 71h-71k, 82d-82f, 83d in [pianoTest.md](docs/pianoTest.md)).
 
 | | Righe | Branch | Classi |
 |---|---|---|---|
-| **Perimetro** | **96,3%** (624/648) | **97,7%** (168/172) | 7/7 |
-| `Model` (quattro DAO) | 96,3% | 96,9% | 4/4 |
-| `Model.Bean` (`CartBean`, `ProductBean`) | 97,4% | 98,4% | 2/2 |
-| `admin` (`AzioniAdminModel`) | 92,1% | 100% | 1/1 |
-| Totale | 89,2% (1336/1498) | 85,8% (458/534) | 20/21 |
+| **Totale** | **93,3%** (1398/1498) | **91,0%** (486/534) | 20/21 |
+| `Model` (DAO) | 96,3% | 96,9% | 4/4 |
+| `Model.Bean` | 99,1% | 84,4% | 5/5 |
+| `admin` | 98,1% | 98,6% | 2/2 |
+| `control` | 96,3% | 96,2% | 7/7 |
+| `GestioneIMG` | 94,7% | 100% | 2/2 |
+| `dev` | 0% | 0% | 0/1 |
 
-Su SonarQube Cloud la copertura del perimetro è (624 + 168) / (648 + 172) = **96,6%**.
+**SonarQube Cloud** conta anche il JavaScript delle pagine (567 righe) e lo script Python della CI (66),
+che non hanno test, e unisce righe e branch: (1398 + 486) / (2131 + 534) = **70,7%**.
 
-Il totale è più basso perché include le classi escluse; le più scoperte sono `LocalServer` (55 righe
-mai eseguite), `ProductControl` (pagine per categoria e ricerca, 30), `AdminControl` (inserimento riuscito
-con le immagini ed elenchi, 17) e `GetPicturesControl` (invio dell'immagine, 12).
+**Classi meno coperte**: `LocalServer` (0%), `AuthFilter` (righe 82%), `IMGmodel` (88%),
+`AzioniAdminModel` (92%), `RecensioneModel` e `UserControl` (93%); nei branch `RecensioneBean` (56%).
 
-**Codice non coperto nel perimetro** (24 righe e 4 branch):
+**Codice non testato e perché:**
 
-| Dove | Cosa manca | Perché |
+| Dove | Non coperto | Perché non è testato |
 |---|---|---|
-| blocco `static` dei cinque DAO | lookup JNDI riuscito (15 righe) | nei test non c'è Tomcat: i test mettono al suo posto un `DataSource` finto |
-| `CartModel.annulla`, `UserModel.AddUser` | `addSuppressed` del rollback (4 righe) | nessun test fa fallire il rollback |
-| `UserModel.AddUser` | utente inserito non ritrovato (1 branch) | caso non provato |
-| `RecensioneModel.addRecensione`, `modificaRecensione` | ramo con almeno una riga salvata (2 righe, 2 branch) | entrambi i rami stampano solo un messaggio |
-| `ProductBean.StartoJSON` | metodo mai chiamato (2 righe) | lo usa solo `StarControl`, fuori dal perimetro |
-| `ProductBean.toString` | metodo mai chiamato (1 riga) | serve solo per le stampe di debug |
-| `ProductBean.equals` | confronto con sé stesso (1 branch) | caso banale, non provato |
-
-Il branch di `admin` è al 100%: l'`if` vuoto di `modificaSconto` è stato sostituito dall'esito del
-metodo (test 35b e 69b-69d), e i rami nuovi di `inserisciProdotto`, sottocategoria vuota e id generato
-mancante, sono provati dai test 34d e 34e.
+| `dev.LocalServer` | tutta la classe (55 righe, 20 branch) | Avvia il sito in locale; non entra nel WAR né nell'immagine Docker. Si verifica usandolo. |
+| JavaScript delle pagine | 5 file (567 righe) | Gira nel browser: servirebbe un altro strumento. I controlli dei form sono ripetuti sul server e testati lì. |
+| `.github/scripts/test_summary.py` | 66 righe | Script della CI, non dell'applicazione; il suo risultato si vede a ogni esecuzione. |
+| blocco `static` dei sei DAO | lookup JNDI (18 righe) | Funziona solo dentro Tomcat; nei test il `DataSource` è un mock. |
+| `UserControl` | errori nel copiare o unire il carrello dell'ospite (9 righe) | Vanno solo nel log e l'operazione prosegue: non c'è un risultato da verificare. |
+| `UserControl.hashPassword` | `NoSuchAlgorithmException` (2 righe) | Irraggiungibile: SHA-256 c'è sempre nella JVM. |
+| `CartControl` | `doPost` ed errore nel leggere il carrello salvato (4 righe) | `doPost` chiama solo `doGet`, già testato; l'errore va solo nel log. |
+| `CartModel.annulla`, `UserModel.AddUser` | rollback fallito, utente inserito non ritrovato (4 righe, 1 branch) | Non ancora testati: si possono simulare con il database finto e sono i punti 1 e 2 del piano (sezione 3). |
+| `RecensioneModel`, `ProductControl`, `AuthFilter` | stampe su console, `init` e `destroy` del filtro (6 righe, 2 branch) | Solo stampe, o metodi chiamati da Tomcat. |
+| `toString` di `ProductBean` e `RecensioneBean` | 2 righe | Usati solo nelle stampe di debug. |
+| `equals` e `isEmpty` dei bean | alcune combinazioni (15 branch) | Si provano i campi che cambiano il risultato; le altre danno lo stesso esito. |
+| servlet | controlli di valori mancanti (10 branch) | Stesso esito dei casi già provati: risposta vuota o `val 0`. |
 
 ## 3. Piano di miglioramento suggerito dall'agente (claudeCode Opus5.5)
 
 1. **Rollback fallito.** Test per `confermaOrdine` e `AddUser`: l'errore originale deve arrivare al
    chiamante, quello del rollback tra i soppressi.
-2. **Caso mancante.** Utente inserito ma non ritrovato in `AddUser`. L'ordinamento vuoto di
-   `doRetrieveByCat` e `doRetrieveBySubCat` ora è coperto (`ProductModel` ha il 100% dei branch).
-3. **Perimetro.** Resta quello scelto nel piano dei test: le classi escluse non ricevono test nuovi.
+2. **Caso mancante.** Utente inserito ma non ritrovato in `AddUser`.
+3. **JavaScript.** Test con Jest e un DOM simulato, a partire da `FormValidation.js`, e report LCOV
+   passato a SonarQube (`sonar.javascript.lcov.reportPaths`): è ciò che pesa di più sul 70,7%.

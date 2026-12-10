@@ -46,7 +46,7 @@ Analisi di SonarQube Cloud su `main`, eseguita dalla CI:
 | Metrica | Valore |
 |---|---|
 | Righe di codice | 7.456 |
-| Copertura | 96,6% (righe 96,3%, condizioni 97,7%) |
+| Copertura | 70,7% |
 | Duplicazioni | 2,6% |
 | Sicurezza | A, 0 vulnerabilità |
 | Affidabilità | E, 40 bug |
@@ -56,21 +56,22 @@ Analisi di SonarQube Cloud su `main`, eseguita dalla CI:
 
 - **Quality Gate**: guarda solo il codice nuovo (copertura ≥ 80%, duplicazioni ≤ 3%, rating A). I 40 bug (CSS, accessibilità delle JSP, bean in sessione non
   serializzabili) restano da correggere.
-- **Copertura**: SonarQube legge il report di JaCoCo, sullo stesso perimetro di JaCoCo e Codecov: i DAO,
-  `CartBean`, `ProductBean` e `AzioniAdminModel`.
+- **Copertura**: SonarQube legge il report di JaCoCo e non esclude nulla: conta anche JavaScript e script
+  Python, che non hanno test. Sul solo Java le righe coperte sono il 93,3% ([coverage.md](coverage.md)).
 
-**Non testato**, con il motivo (dettagli in [coverage.md](coverage.md)):
+**Codice non testato**:
 
-| Classe o metodo | Perché |
+| Dove | Perché |
 |---|---|
-| Servlet e filtro (`control`), `GetPicturesControl`, `AdminControl` | Fuori dal perimetro: testati login, carrello, ruoli, recensioni ed errori, non le pagine che passano solo dati. |
-| `UserBean`, `OrdineBean`, `RecensioneBean` | Fuori dal perimetro: bean di soli dati. |
-| `LocalServer`, JavaScript, `test_summary.py` | Avvio in locale, fuori dal WAR; codice del browser, con i controlli dei form testati sul server; script della CI. |
-| Blocco `static` dei DAO | Lookup JNDI: funziona solo dentro Tomcat. |
-| Rollback fallito in `CartModel` e `UserModel` | Caso raro, nel piano di miglioramento. |
-| `ProductBean.toString` e `StartoJSON`, stampe di `RecensioneModel` | Debug, o usati solo fuori dal perimetro. |
+| `dev.LocalServer` | Avvia il sito in locale, non è nel WAR. |
+| JavaScript delle pagine, `test_summary.py` | Codice del browser, con i controlli dei form ripetuti e testati sul server; script della CI. |
+| Blocco `static` dei DAO | Lookup JNDI, funziona solo in Tomcat. |
+| `catch` che scrivono solo nel log, `NoSuchAlgorithmException` | Nessun risultato da verificare; SHA-256 c'è sempre. |
+| Rollback fallito in `CartModel` e `UserModel` | Non ancora testato: è nel piano di miglioramento. |
+| `toString`, stampe, `init` e `destroy` di `AuthFilter` | Solo debug, o chiamati da Tomcat. |
+| Alcune combinazioni di `equals`, `isEmpty` e controlli di `null` | Stesso esito dei casi provati. |
 
-Per correggere gli errori riportati da SonarQube Cloud sono stati scritti nuovi casi di test e aggiornato quindi [pianoTest.md](docs/pianoTest.md): 15c, 58b, 69h-69i, 71f-71g, 77e-77f, 81-83c.
+Per correggere gli errori riportati da SonarQube Cloud sono stati scritti nuovi casi di test e aggiornato quindi [pianoTest.md](docs/pianoTest.md): 15c, 58b, 69h-69i, 71f-71g, 77e-77f, 81-83c; per il codice prima scoperto: 41c, 69j-69n, 71h-71k, 82d-82f, 83d.
 
 ## 4. Lezioni apprese
 

@@ -10,7 +10,9 @@
 | Non mutate | stampe su `System.out` (`avoidCallsTo`) |
 | Report | HTML e XML in `target/pit-reports/` |
 
-Le classi mutate sono il perimetro delle soglie di JaCoCo, descritto in [coverage.md](coverage.md).
+Le classi mutate sono quelle che leggono e scrivono il database (i DAO di `Model` e `AzioniAdminModel`)
+e i bean con logica (`CartBean`, `ProductBean`). La copertura di JaCoCo, invece, misura tutte le classi,
+senza esclusioni ([coverage.md](coverage.md)).
 
 ```powershell
 ./mvnw test-compile org.pitest:pitest-maven:mutationCoverage
