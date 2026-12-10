@@ -72,6 +72,13 @@ public class GetPicturesControl extends HttpServlet {
 	}
 
 	/** image/png per i file che iniziano con la firma PNG, image/jpeg per gli altri. */
+	/*@ normal_behavior
+	  @   requires immagine != null;
+	  @   ensures \result.equals("image/png") || \result.equals("image/jpeg");
+	  @   ensures \result.equals("image/png") <==> (immagine.length >= 4 && (immagine[0] & 0xFF) == 0x89
+	  @       && immagine[1] == 'P' && immagine[2] == 'N' && immagine[3] == 'G');
+	  @ spec_pure
+	  @*/
 	static String tipoImmagine(byte[] immagine) {
 		boolean png = immagine.length >= 4 && (immagine[0] & 0xFF) == 0x89 && immagine[1] == 'P'
 				&& immagine[2] == 'N' && immagine[3] == 'G';

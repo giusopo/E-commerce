@@ -160,6 +160,10 @@ public class AdminControl extends HttpServlet {
     }
 
     /** Uno sconto è una percentuale intera da 0 a 100. */
+    // Lab 5, data validation: lo sconto ammesso è lo stesso dell'invariante di ProductBean.
+    //@ normal_behavior
+    //@   ensures \result <==> (0 <= sconto && sconto <= 100);
+    //@ spec_pure
     static boolean scontoValido(int sconto) {
         return sconto >= 0 && sconto <= 100;
     }
@@ -170,6 +174,15 @@ public class AdminControl extends HttpServlet {
      * prezzo e grammatura numeri maggiori di 0; giacenza intera non negativa; sconto intero da 0 a 100
      * (0 se manca); unità "g" o "ml". La sottocategoria è facoltativa.
      */
+    // Lab 5, data validation: o null, o un prodotto che rispetta tutti i controlli del form.
+    /*@ normal_behavior
+      @   requires request != null;
+      @   ensures \result == null || (!\result.getNome().isEmpty() && !\result.getDescrizione().isEmpty()
+      @       && !\result.getCategoria().isEmpty() && !\result.getColorazione().isEmpty()
+      @       && (\result.getUnita().equals("g") || \result.getUnita().equals("ml"))
+      @       && \result.getPrezzo() > 0 && \result.getGrammatura() > 0 && \result.getQTA_magazzino() >= 0
+      @       && 0 <= \result.getPercentualeSconto() && \result.getPercentualeSconto() <= 100);
+      @*/
     static ProductBean prodottoDalForm(HttpServletRequest request) {
         String nome = testo(request, "nome");
         String descrizione = testo(request, "descrizione");

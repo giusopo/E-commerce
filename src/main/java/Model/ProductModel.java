@@ -272,6 +272,15 @@ public class ProductModel implements ProductModel_intf {
  	 * true se si ordina per ID, false senza ordinamento (order null o vuoto). Qualunque altro valore
  	 * e' rifiutato: non diventa mai parte della query.
  	 */
+ 	// Lab 5, security checks: nella query entra solo l'ordinamento per ID, ogni altro valore è rifiutato.
+ 	/*@ normal_behavior
+ 	  @   requires order == null || order.isEmpty() || order.equals("ID");
+ 	  @   ensures \result <==> (order != null && order.equals("ID"));
+ 	  @ also exceptional_behavior
+ 	  @   requires order != null && !order.isEmpty() && !order.equals("ID");
+ 	  @   signals_only IllegalArgumentException;
+ 	  @ spec_pure
+ 	  @*/
  	static boolean ordinaPerId(String order) {
  		if (order == null || order.isEmpty()) {
  			return false;
