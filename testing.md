@@ -4,12 +4,9 @@
 
 I casi derivano da tecniche black-box:
 
-- **Classi di equivalenza (criterio debole).** Le classi valide stanno nel minor numero di casi; ogni
-  caso ha al massimo una classe non valida, così un errore non ne nasconde un altro (47: un campo vuoto per caso).
-- **Valori limite.** L'ultimo valore accettato e il primo rifiutato: password di 8 e 20 caratteri (41b)
-  contro 7 e 21 (41), nascita oggi e domani (45b, 45), 0 e 1 righe cancellate (19), sconto 0 e 100
-  contro -1 e 101 (69g, 69e), quantità nel carrello uguale alla giacenza (73e, 74f, 26g).
-- **Partizione per categorie.** Per ogni parametro, categorie e scelte (es. 0, 1 o più risultati;
+- **Classi di equivalenza (criterio debole).**
+- **Valori limite.**
+- **Partizione per categorie.**
   categoria `all` o specifica). Per le risorse dei DAO le scelte sono: connessione fallita (17, 17b, 26b,
   33h, 38e), chiamata riuscita (14b, 26c, 33i, 38f: tutto chiuso), query fallita (14, 17c, 17d, 26d, 33j:
   errore invariato, risorse chiuse) e chiusura dello statement fallita (17e-17h, 26e-26f, 33k-33n,
@@ -35,7 +32,7 @@ I casi derivano da tecniche black-box:
 - **JUnit 6.1.3** e **Mockito 5.24.0**, in scope `test`: non entrano nel WAR.
 - Test compilati per Java 21 (JUnit 6 richiede almeno Java 17); l'app resta compilata per Java 11.
 - Surefire 3.5.4 carica Mockito come agente Java e scrive nei report il `@DisplayName`.
-- **JaCoCo 0.8.16** (copertura, in CI) e **PIT 1.30.2** (mutazioni, a mano): [coverage.md](coverage.md), [mutation.md](mutation.md).
+- **JaCoCo 0.8.16** (copertura, in CI) e **PIT 1.30.2**: [coverage.md](coverage.md), [mutation.md](mutation.md).
 
 ## Cosa testiamo
 
@@ -78,8 +75,7 @@ query, parametri, `commit`/`rollback` e chiusura delle risorse. Per servlet e fi
 
 ## Copertura e adeguatezza
 
-Ogni classe di equivalenza ha almeno un caso, e `./mvnw verify` fallisce se un package
-testato scende sotto l'80% delle righe o il 75% dei branch. Copertura prima (100 casi) e dopo (383 casi):
+Soglie per package: 80% delle righe e 75% dei branch. Copertura prima (67 casi) e dopo (383 casi):
 
 | Package | Righe | Branch |
 |---|---|---|
@@ -87,18 +83,12 @@ testato scende sotto l'80% delle righe o il 75% dei branch. Copertura prima (100
 | `Model.Bean` | 89% → 98% | 65% → 100% |
 | `admin` | 90% → 92% | 75% → 100% |
 
-Abbiamo inserito a mano 5 difetti (es. password di 8 caratteri rifiutata): ognuno è stato scoperto
-solo dai casi nuovi o modificati.
+Mutation score con PIT: 96% (322/336), dettagli in [mutation.md](mutation.md).
 
 ## Integrazione nella pipeline
 
 `ci.yml` esegue `./mvnw clean test` a ogni push e pull request verso `main`, salva i report e scrive
 nella run la tabella dei test. Se un test fallisce, WAR e immagine Docker non vengono prodotti.
-
-
-## Uso di strumenti AI
-
-Parte dei test è stata scritta con un assistente AI, revisioni successive hanno fatto emergere una verifica Mockito non supportata (test 26 e 29) e test con più comportamenti o con controlli indipendenti in sequenza, che sono stati corretti.
 
 ## Esecuzione
 
