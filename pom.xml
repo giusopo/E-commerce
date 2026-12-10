@@ -165,7 +165,8 @@
                         <configuration>
                             <!-- Le soglie valgono solo per il codice coperto dal piano dei test (docs/pianoTest.md):
                                  servlet, bean con soli getter/setter e launcher locale restano nel report
-                                 ma non nel controllo. -->
+                                 ma non nel controllo. Le stesse esclusioni sono in codecov.yml e in
+                                 sonar.coverage.exclusions (ci.yml). -->
                             <excludes>
                                 <exclude>control/**</exclude>
                                 <exclude>GestioneIMG/**</exclude>
