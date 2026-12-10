@@ -65,7 +65,7 @@ motivo, sono in [coverage.md](coverage.md#2-analisi).
 | `GetPicturesControlTest` | 82-82f | invio delle immagini dei prodotti e loro tipo |
 | `StarControlTest` | 83-83d | votazioni dei prodotti in JSON |
 
-I quattro casi di `RacTest` hanno il tag `rac` e non fanno parte dei 432 dell'esecuzione normale: si
+I quattro casi di `RacTest` hanno il tag `rac` e non fanno parte dei 463 dell'esecuzione normale: si
 aspettano le violazioni che segnala RAC, cioè le classi compilate da OpenJML con i controlli delle
 specifiche JML, quindi li esegue solo il profilo Maven `openjml-rac`. In quel profilo girano anche tutti
 gli altri casi, che diventano un controllo dei contratti JML ([verification.md](verification.md)).
@@ -78,7 +78,7 @@ query, parametri, `commit`/`rollback` e chiusura delle risorse. Per servlet e fi
 
 ## Principi FIRST
 
-- **Fast**: niente rete né database; i 432 casi girano in pochi secondi.
+- **Fast**: niente rete né database; i 463 casi girano in pochi secondi.
 - **Independent**: mock e dati nuovi in `@BeforeEach`; `DataSource` e DAO ripristinati dopo ogni test.
 - **Repeatable**: dati fissi e inventati; le date limite (45 e 45b) sono calcolate rispetto a oggi.
 - **Self-validating**: ogni controllo ha un messaggio; i controlli indipendenti sono raccolti in
@@ -89,7 +89,7 @@ query, parametri, `commit`/`rollback` e chiusura delle risorse. Per servlet e fi
 
 Ogni classe di equivalenza ha almeno un caso, e `./mvnw verify` fallisce se il progetto scende sotto
 l'80% delle righe o il 75% dei branch. Dal Lab 8 le soglie valgono per l'intero progetto, senza classi
-escluse: con 432 casi le righe coperte sono il 93,3% e i branch il 91,0% ([coverage.md](coverage.md)).
+escluse: con 463 casi le righe coperte sono il 94,3% e i branch il 95,1% ([coverage.md](coverage.md)).
 Nel Lab 4 si misuravano solo DAO, `CartBean`, `ProductBean` e `AzioniAdminModel`; per queste classi,
 copertura prima (100 casi) e dopo (383 casi):
 

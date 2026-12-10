@@ -46,7 +46,7 @@ Analisi di SonarQube Cloud su `main`:
 | Metrica | Valore |
 |---|---|
 | Righe di codice | 7.456 |
-| Copertura | 92,7% (Java) |
+| Copertura | 94,5% (Java, calcolata) |
 | Duplicazioni | 2,6% |
 | Sicurezza | A, 0 vulnerabilità |
 | Affidabilità | E, 40 bug |
@@ -56,29 +56,28 @@ Analisi di SonarQube Cloud su `main`:
 
 - **Quality Gate**: guarda solo il codice nuovo (copertura ≥ 80%, duplicazioni ≤ 3%, rating A). I 40 bug (CSS, accessibilità delle JSP, bean in sessione non
   serializzabili) restano da correggere.
-- **Copertura**: è quella del codice Java, dal report di JaCoCo ([coverage.md](coverage.md)). JavaScript e
-  Python sono esclusi solo dalla copertura, che nessuno strumento misura: restano analizzati per bug e
-  vulnerabilità.
+- **Copertura**: solo codice Java, dal report di JaCoCo ([coverage.md](coverage.md)); il 94,5% è calcolato e va
+  confermato dall'analisi dopo il merge. JavaScript e Python sono esclusi solo dalla copertura, che nessuno
+  strumento misura: restano analizzati per bug e vulnerabilità.
 
 **Codice non testato**:
 
 | Dove | Perché |
 |---|---|
 | `dev.LocalServer` | Avvia il sito in locale, non è nel WAR. |
-| JavaScript delle pagine, `test_summary.py` | Codice del browser, con i controlli dei form ripetuti e testati sul server; script della CI. |
+| JavaScript, `test_summary.py` | Gira nel browser, e i form sono ricontrollati e testati sul server; script della CI. |
 | Blocco `static` dei DAO | Lookup JNDI, funziona solo in Tomcat. |
-| `catch` che scrivono solo nel log, `NoSuchAlgorithmException` | Nessun risultato da verificare; SHA-256 c'è sempre. |
-| Rollback fallito in `CartModel` e `UserModel` | Non ancora testato: è nel piano di miglioramento. |
-| `toString`, stampe, `init` e `destroy` di `AuthFilter` | Solo debug, o chiamati da Tomcat. |
-| Alcune combinazioni di `equals`, `isEmpty` e controlli di `null` | Stesso esito dei casi provati. |
+| `NoSuchAlgorithmException`, 3 controlli di `null` nelle servlet | Irraggiungibili: SHA-256 c'è sempre, i valori controllati non sono mai `null`. |
+| Rollback fallito in `CartModel` e `UserModel`, utente non ritrovato in `AddUser` | Non ancora testati, nel piano di miglioramento. |
+| `toString`, stampe, `init` e `destroy` di `AuthFilter` | Non usati, solo debug o chiamati da Tomcat. |
 
-Per correggere gli errori riportati da SonarQube Cloud sono stati scritti nuovi casi di test e aggiornato quindi [pianoTest.md](docs/pianoTest.md): 15c, 58b, 69h-69i, 71f-71g, 77e-77f, 81-83c; per il codice prima scoperto: 41c, 69j-69n, 71h-71k, 82d-82f, 83d.
+Per correggere gli errori riportati da SonarQube Cloud sono stati scritti nuovi casi di test e aggiornato quindi [pianoTest.md](docs/pianoTest.md): 15c, 58b, 69h-69i, 71f-71g, 77e-77f, 81-83c; per il codice prima scoperto: 10g-10l, 40c, 40d, 41c, 52, 53e-53g, 58c, 69j-69o, 70e, 71h-71m, 72c, 74g, 82d-82f, 83d.
 
 ## 4. Lezioni apprese
 
 - **Strumenti complementari**: CodeQL (Lab 7) aveva trovato la regex dell'email nel server, SonarQube anche nel
   JavaScript e nei workflow; GitGuardian guarda i segreti, Snyk le dipendenze: nessuno copre tutto.
-- **La pipeline va protetta come il codice**: la vulnerabilità più grave non era nell'applicazione ma in un
-  workflow, e avrebbe esposto le credenziali di Docker Hub.
+- **La pipeline va protetta come il codice**: la vulnerabilità più grave (S7631) era in un workflow, non
+  nell'applicazione.
 - **Un controllo serve se blocca**: con `sonar.qualitygate.wait` e il ruleset il Quality Gate ferma davvero il
   merge.

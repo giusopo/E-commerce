@@ -27,14 +27,14 @@ sola.
 
 ## 2. Analisi
 
-Dei 383 casi, PIT esegue i 238 dei package `Model` e `admin`: **336 mutanti**, **322 uccisi**,
+Dei 463 casi, PIT esegue i 267 dei package `Model` e `admin`: **346 mutanti**, **332 uccisi**,
 **10 sopravvissuti**, **4 senza copertura**.
 
 | Metrica | Valore |
 |---|---|
-| **Mutation score** | **96%** (322/336): 53 mutanti uccisi di margine sulla soglia |
-| Test strength (uccisi tra i mutanti su codice eseguito) | 97% (322/332) |
-| Copertura delle righe delle classi mutate | 97% (682/703) |
+| **Mutation score** | **96%** (332/346): 55 mutanti uccisi di margine sulla soglia |
+| Test strength (uccisi tra i mutanti su codice eseguito) | 97% (332/342) |
+| Copertura delle righe delle classi mutate | 97% (680/701) |
 
 I mutanti sono scesi da 575 (80%) a 543 (84%) togliendo la variabile `rs` mai usata da `CartModel`, a 497
 (87%) con try-with-resources in `CartModel`, poi a 326 (95%) con try-with-resources negli altri DAO, dopo
@@ -45,20 +45,21 @@ nascita e `modificaSconto` restituisce l'esito al posto di un `if` vuoto. Poi a 
 emerse dal confronto tra codice, schema, pagine e test ([design.md](docs/design.md)): `confermaOrdine` controlla
 la giacenza e restituisce l'id del nuovo carrello, `inserisciProdotto` scrive unità e sottocategoria e legge
 l'id generato, la ricerca applica l'escape JSON ai nomi. In `ProductModel` i mutanti sono invece scesi da
-75 a 71, perché `doRetrieveAll` usa la stessa lettura dei prodotti delle pagine per categoria.
+75 a 71, perché `doRetrieveAll` usa la stessa lettura dei prodotti delle pagine per categoria. Ora 346: 25 in
+`CartBean` (ricerca per indice dei contratti JML), 73 in `ProductModel` (colonne ammesse in `ORDER BY`).
 
 | Classe | Mutanti | Score |
 |---|---|---|
-| `CartBean` | 17 | 100% |
+| `CartBean` | 25 | 100% |
 | `AzioniAdminModel` | 27 | 100% |
-| `ProductModel` | 71 | 99% |
+| `ProductModel` | 73 | 99% |
 | `CartModel` | 53 | 98% |
 | `UserModel` | 89 | 97% |
 | `ProductBean` | 46 | 93% |
 | **`RecensioneModel`** | 33 | **82%** |
 
-In un'esecuzione un mutante di `UserModel` risulta `RUN_ERROR` invece di `KILLED`: è un errore del processo
-che esegue i test, e PIT lo conta comunque tra i mutanti rilevati.
+Un mutante `TIMED_OUT` o `RUN_ERROR` invece di `KILLED` (qui uno di `RecensioneModel` va in timeout) PIT
+lo conta comunque tra i rilevati.
 
 **Senza copertura (4):** `addSuppressed` del rollback fallito (`CartModel.annulla`, `UserModel.AddUser`)
 e `toString` e `StartoJSON` di `ProductBean`, che i test di `Model` e `admin` non chiamano.
