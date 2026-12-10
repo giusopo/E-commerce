@@ -7,7 +7,7 @@ fonte, sono raccolte in [design.md](design.md).
 
 Nei test dei DAO e di `IMGmodel` il database viene sostituito da mock di `DataSource`, `Connection`, `PreparedStatement` e `ResultSet`.
 
-Nei test di `UserControl`, `AuthFilter`, `AdminControl`, `ProductControl` e `CartControl` la richiesta, la risposta e la sessione HTTP sono oggetti finti creati con Mockito, e i DAO sono mock.
+Nei test delle servlet e di `AuthFilter` la richiesta, la risposta e la sessione HTTP sono oggetti finti creati con Mockito, e i DAO sono mock (o, per le servlet che li creano da sé, il loro DataSource).
 
 ## 1. `CartBeanTest` (carrello ospite), `ProductBeanTest` e `RecensioneBeanTest`
 
@@ -208,14 +208,19 @@ Nei test di `UserControl`, `AuthFilter`, `AdminControl`, `ProductControl` e `Car
 | 69c | `impostaSconto_erroreDatabase_paginaDiErrore` | Come il test 69b, ma quando il database fallisce. |
 | 69d | `azioneMancanteOSconosciuta_utenteAdmin_paginaDiErrore` | Test parametrizzato: con un'azione mancante, vuota o sconosciuta l'admin viene reindirizzato a `Error.jsp`, senza usare i DAO. |
 | 69e | `impostaSconto_valoreNonValido_paginaDiErroreSenzaDao` | Test parametrizzato con i valori limite -1 e 101, uno sconto non numerico e un id non numerico: lo sconto non viene salvato e l'admin va a `Error.jsp`. |
-| 69f | `inserisciProdotto_campoNonValido_ritornoAlFormSenzaDao` | Test parametrizzato, una classe non valida per caso: nome, descrizione, categoria o colorazione vuoti o assenti, prezzo o grammatura 0, non numerici o infiniti, giacenza negativa o non intera, sconto 101, unità diversa da `g` e `ml`. Il DAO non viene chiamato e l'admin torna al form. |
+| 69f | `inserisciProdotto_campoNonValido_ritornoAlFormSenzaDao` | Test parametrizzato, una classe non valida per caso: nome, descrizione, categoria o colorazione vuoti o assenti, prezzo o grammatura 0, prezzo non numerico, prezzo o grammatura infiniti, giacenza negativa o non intera, sconto 101, unità diversa da `g` e `ml`. Il DAO non viene chiamato e l'admin torna al form. |
 | 69g | `inserisciProdotto_valoriAlLimite_prodottoPassatoAlDao` | Test parametrizzato con i valori limite validi: sconto 0 e 100, sconto lasciato vuoto (vale 0) e giacenza 0. Il prodotto viene passato al DAO. |
 | 69h | `azioneAdmin_redirectFallito_risposta500` | Se il redirect al login fallisce con una `IOException`, l'eccezione non esce dalla servlet e la risposta è 500 (regola S1989 di SonarQube). |
 | 69i | `elenchiAdmin_erroreDatabase_nessunElenco` | Test parametrizzato su `readallEditPrice` e `visualizzaUtenti`: se il database fallisce non esce nessuna eccezione, l'elenco non viene messo in sessione e l'admin torna alla pagina; l'errore va nel log (regola S4507 di SonarQube). |
+| 69j | `inserisciProdotto_riuscito_immaginiSalvateERedirectAllaScheda` | Prodotto inserito: l'immagine scelta nel form viene salvata con l'id generato dal database e il ruolo `principale`, quella lasciata vuota viene ignorata, e l'admin va alla scheda del nuovo prodotto. |
+| 69k | `inserisciProdotto_immagineNonSalvata_risposta500` | Prodotto inserito ma immagine non salvata per un errore del database: la risposta è 500, così l'admin sa che l'immagine manca, e non si va alla scheda. |
+| 69l | `inserisciProdotto_erroreDatabase_ritornoAlForm` | Se il database fallisce nell'inserimento l'admin torna al form e nessuna immagine viene salvata. |
+| 69m | `readallEditPrice_prodottiLetti_inSessione` | I prodotti letti dal DAO vanno in sessione e l'admin va alla pagina della modifica dei prezzi. |
+| 69n | `visualizzaUtenti_utentiLetti_inSessione` | Gli utenti letti dal DAO vanno in sessione e l'admin va alla pagina degli utenti. |
 
 ## 10. `ProductControlTest`
 
-Si testano l'inserimento e la modifica delle recensioni (`doPost`), la scheda del prodotto e i parametri della home (`doGet`). Le altre pagine del catalogo passano solo i dati dei DAO alle JSP e non sono testate.
+Si testano l'inserimento e la modifica delle recensioni (`doPost`), la scheda del prodotto, la home, le pagine per categoria e la barra di ricerca (`doGet`).
 
 | # | Test | Descrizione |
 |---|------|-------------|
@@ -230,6 +235,10 @@ Si testano l'inserimento e la modifica delle recensioni (`doPost`), la scheda de
 | 71e | `home_paginaELimite_offsetCalcolato` | Test parametrizzato: la home legge i prodotti da `(page - 1) × limit`; pagina e limite mancanti, non numerici o minori di 1 valgono come la prima pagina da 15 prodotti. |
 | 71f | `readall_erroreDatabase_risposta500` | Se il database fallisce nella home per categoria la risposta è 500 e la pagina non viene mostrata: prima la `SQLException` diventava una `RuntimeException` lasciata a Tomcat (regola S1989 di SonarQube). |
 | 71g | `recensione_scritturaFallita_risposta500` | Se la risposta alla recensione non si può scrivere (`IOException`), l'eccezione non esce dalla servlet e la risposta è 500. |
+| 71h | `catalogo_categoriaRichiesta_prodottiPassatiAllaHome` | Test parametrizzato sulle pagine del menu (`readall`, `readbycat`, `readbysubcat`): il DAO viene chiamato con la categoria e la sottocategoria richieste e i prodotti passano alla home. |
+| 71i | `ricerca_testoInserito_rispostaJson` | Barra di ricerca: il JSON dei prodotti trovati per il testo inserito è la risposta, in UTF-8, senza cambiare pagina. |
+| 71j | `home_erroreDatabase_risposta500` | Se il database fallisce nella home la risposta è 500 e la pagina non viene mostrata. |
+| 71k | `read_utenteLoggato_recensioneDellUtente` | Per un utente loggato la scheda riceve la recensione che l'utente ha scritto sul prodotto. |
 
 ## 11. `CartControlTest`
 
@@ -302,13 +311,16 @@ Risposta comune agli errori che arrivano fino a `doGet` e `doPost` (regola S1989
 
 ## 16. `GetPicturesControlTest`
 
-Errori della servlet che invia le immagini dei prodotti. Il DataSource di `IMGmodel` si sostituisce come in `IMGmodelTest`.
+La servlet che invia le immagini dei prodotti. Il DataSource di `IMGmodel` si sostituisce come in `IMGmodelTest`.
 
 | # | Test | Descrizione |
 |---|------|-------------|
 | 82 | `immagine_idNonValido_rispostaBadRequest` | Test parametrizzato: con `IDpic` mancante o non numerico la risposta è 400 e il database non viene interrogato. |
 | 82b | `immagine_erroreDatabase_risposta500` | Se il database fallisce l'errore va nel log e la risposta è 500. |
 | 82c | `immagine_rispostaFallita_risposta500` | Se l'invio dell'errore 400 fallisce con una `IOException`, l'eccezione non esce dalla servlet e la risposta è 500 (anche via `doPost`). |
+| 82d | `immagine_presente_byteInviatiConIlTipoGiusto` | Test parametrizzato: con il ruolo assente si cerca l'immagine `principale`, altrimenti quella del ruolo indicato; la risposta ha il tipo giusto (PNG o JPEG), la lunghezza e i byte dell'immagine. |
+| 82e | `immagine_assente_rispostaNotFound` | Se il prodotto non ha l'immagine richiesta la risposta è 404 e non viene inviato nessun byte. |
+| 82f | `tipoImmagine_firmaDelFile_tipoMime` | Test parametrizzato sui primi byte del file: `image/png` solo con la firma PNG completa; con meno di 4 byte o un byte della firma diverso, `image/jpeg`. |
 
 ## 17. `StarControlTest`
 
@@ -319,6 +331,7 @@ Votazioni dei prodotti in JSON. La servlet crea da sé il suo `ProductModel`, qu
 | 83 | `votazioni_catalogoVuoto_arrayVuoto` | Con il catalogo vuoto la risposta è il JSON `[]`. |
 | 83b | `votazioni_erroreDatabase_risposta500` | Se il database fallisce l'errore va nel log e la risposta è 500. |
 | 83c | `votazioni_scritturaFallita_risposta500` | Se la risposta non si può scrivere, l'eccezione non esce dalla servlet e la risposta è 500 (anche via `doPost`). |
+| 83d | `votazioni_prodottiRecensitiENo_unOggettoPerProdotto` | Con due prodotti, uno recensito e uno no, la risposta ha un oggetto JSON per prodotto con id, media e numero dei voti (0 senza recensioni) e data di inserimento. |
 
 ---
 
