@@ -13,6 +13,11 @@ gli altri documenti sono in `docs/`.
 
 ## Integrazione continua
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/pipeline-cicd-dark.svg">
+  <img src="docs/img/pipeline-cicd-light.svg" width="100%" alt="Pipeline CI/CD: un push o una pull request verso main avvia quattro job in parallelo (Build &amp; Test, Docker smoke test, GitGuardian, Snyk); dopo Build &amp; Test girano CodeQL e Dependabot; se tutti i job sono verdi, dopo un push su main l'immagine Docker viene pubblicata su Docker Hub.">
+</picture>
+
 Ogni push e ogni pull request verso `main` vengono compilati e testati automaticamente con GitHub Actions,
 che produce il pacchetto `ROOT.war` come artefatto.
 Fasi della pipeline, riproducibilità della build e controlli di qualità sono descritti in [CICD.md](CICD.md) *(richiesto, Lab 1)*.
