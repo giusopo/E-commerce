@@ -51,6 +51,12 @@ public class AuthFilter implements Filter {
 	 * Vero per le pagine /admin/... e per la servlet /Admin. Il confronto ignora le maiuscole e usa
 	 * il percorso già normalizzato dal container (senza context path e senza parametri come ;jsessionid).
 	 */
+	// Lab 5, security checks: ogni percorso che inizia con /admin, con qualsiasi maiuscola, è area admin.
+	/*@ private normal_behavior
+	  @   requires request != null && request.getServletPath() != null;
+	  @   ensures \result <==> (request.getServletPath() + (request.getPathInfo() == null ? "" : request.getPathInfo()))
+	  @       .toLowerCase(Locale.ROOT).startsWith("/admin");
+	  @*/
 	private static boolean isAreaAdmin(HttpServletRequest request) {
 		String percorso = request.getServletPath() + (request.getPathInfo() == null ? "" : request.getPathInfo());
 		return percorso.toLowerCase(Locale.ROOT).startsWith("/admin");

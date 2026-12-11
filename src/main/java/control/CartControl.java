@@ -43,6 +43,8 @@ public class CartControl extends HttpServlet {
     }
 
     /** Legge il carrello dalla sessione (e dal database, se l'utente ha fatto il login) ed esegue l'azione. */
+    // RAC (Lab 5): con i controlli il metodo supererebbe il limite di 64 KB del bytecode.
+    //@ skiprac
     private void gestisciCarrello(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         CartBean cart = (CartBean) request.getSession().getAttribute("cart");
@@ -94,11 +96,20 @@ public class CartControl extends HttpServlet {
     }
 
     /** La quantità nel carrello può crescere solo se resta entro la giacenza del prodotto appena riletto. */
+    // Lab 5, data validation: la quantità nel carrello (0 se il prodotto manca) resta sotto la giacenza.
+    /*@ private normal_behavior
+      @   requires cart != null && prodotto != null;
+      @   requires (\forall int i; 0 <= i && i < cart.products.size(); cart.products.get(i) != null);
+      @   ensures \result <==> (cart.contiene(prodotto) ? cart.getQuantitàOrdinata(prodotto) : 0) < prodotto.getQTA_magazzino();
+      @ spec_pure
+      @*/
     private static boolean sottoGiacenza(CartBean cart, ProductBean prodotto) {
         int nelCarrello = Math.max(0, cart.getQuantitàOrdinata(prodotto));
         return nelCarrello < prodotto.getQTA_magazzino();
     }
 
+    // RAC (Lab 5): con i controlli il metodo supererebbe il limite di 64 KB del bytecode.
+    //@ skiprac
     private void eseguiAzione(String action, HttpServletRequest request, HttpServletResponse response,
             CartBean cart, boolean login, int userID, int cartID) throws ServletException, IOException {
 

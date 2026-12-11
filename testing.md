@@ -4,12 +4,9 @@
 
 I casi derivano da tecniche black-box:
 
-- **Classi di equivalenza (criterio debole).** Le classi valide stanno nel minor numero di casi; ogni
-  caso ha al massimo una classe non valida, così un errore non ne nasconde un altro (47: un campo vuoto per caso).
-- **Valori limite.** L'ultimo valore accettato e il primo rifiutato: password di 8 e 20 caratteri (41b)
-  contro 7 e 21 (41), nascita oggi e domani (45b, 45), 0 e 1 righe cancellate (19), sconto 0 e 100
-  contro -1 e 101 (69g, 69e), quantità nel carrello uguale alla giacenza (73e, 74f, 26g).
-- **Partizione per categorie.** Per ogni parametro, categorie e scelte (es. 0, 1 o più risultati;
+- **Classi di equivalenza (criterio debole).**
+- **Valori limite.**
+- **Partizione per categorie.**
   categoria `all` o specifica). Per le risorse dei DAO le scelte sono: connessione fallita (17, 17b, 26b,
   33h, 38e), chiamata riuscita (14b, 26c, 33i, 38f: tutto chiuso), query fallita (14, 17c, 17d, 26d, 33j:
   errore invariato, risorse chiuse) e chiusura dello statement fallita (17e-17h, 26e-26f, 33k-33n,
@@ -41,7 +38,7 @@ motivo, sono in [coverage.md](coverage.md#2-analisi).
 - **JUnit 6.1.3** e **Mockito 5.24.0**, in scope `test`: non entrano nel WAR.
 - Test compilati per Java 21 (JUnit 6 richiede almeno Java 17); l'app resta compilata per Java 11.
 - Surefire 3.5.4 carica Mockito come agente Java e scrive nei report il `@DisplayName`.
-- **JaCoCo 0.8.16** (copertura, in CI) e **PIT 1.30.2** (mutazioni, a mano): [coverage.md](coverage.md), [mutation.md](mutation.md).
+- **JaCoCo 0.8.16** (copertura, in CI) e **PIT 1.30.2**: [coverage.md](coverage.md), [mutation.md](mutation.md).
 
 ## Cosa testiamo
 
@@ -60,12 +57,12 @@ motivo, sono in [coverage.md](coverage.md#2-analisi).
 | `CartControlTest` | 72-77f | azioni del carrello, giacenza, conferma e storico degli ordini |
 | `IMGmodelTest` | 78a-78d | lettura e salvataggio delle immagini |
 | `HtmlTest` | 79 | escape HTML del testo mostrato nelle pagine |
-| `verifica.RacTest` | 80a-80d | solo con OpenJML: i controlli JML sono attivi (vedi sotto) |
+| `verifica.RacTest` | 80a-80f | solo con OpenJML: i controlli JML sono attivi (vedi sotto) |
 | `ErroriServletTest` | 81-81c | errore di una servlet: log e risposta 500 |
 | `GetPicturesControlTest` | 82-82f | invio delle immagini dei prodotti e loro tipo |
 | `StarControlTest` | 83-83d | votazioni dei prodotti in JSON |
 
-I quattro casi di `RacTest` hanno il tag `rac` e non fanno parte dei 463 dell'esecuzione normale: si
+I sei casi di `RacTest` hanno il tag `rac` e non fanno parte dei 463 dell'esecuzione normale: si
 aspettano le violazioni che segnala RAC, cioè le classi compilate da OpenJML con i controlli delle
 specifiche JML, quindi li esegue solo il profilo Maven `openjml-rac`. In quel profilo girano anche tutti
 gli altri casi, che diventano un controllo dei contratti JML ([verification.md](verification.md)).
@@ -90,27 +87,29 @@ query, parametri, `commit`/`rollback` e chiusura delle risorse. Per servlet e fi
 Ogni classe di equivalenza ha almeno un caso, e `./mvnw verify` fallisce se il progetto scende sotto
 l'80% delle righe o il 75% dei branch. Dal Lab 8 le soglie valgono per l'intero progetto, senza classi
 escluse: con 463 casi le righe coperte sono il 94,3% e i branch il 95,1% ([coverage.md](coverage.md)).
-Nel Lab 4 si misuravano solo DAO, `CartBean`, `ProductBean` e `AzioniAdminModel`; per queste classi,
-copertura prima (100 casi) e dopo (383 casi):
+Prima del Lab 8 si misuravano solo DAO, `CartBean`, `ProductBean` e `AzioniAdminModel`; per queste classi,
+copertura prima (67 casi) e dopo (408 casi):
 
 | Package | Righe | Branch |
 |---|---|---|
-| `Model` | 69% → 96% | 47% → 95% |
-| `Model.Bean` | 89% → 98% | 65% → 100% |
+| `Model` | 69% → 96% | 47% → 97% |
+| `Model.Bean` | 89% → 97% | 65% → 98% |
 | `admin` | 90% → 92% | 75% → 100% |
 
-Abbiamo inserito a mano 5 difetti (es. password di 8 caratteri rifiutata): ognuno è stato scoperto
-solo dai casi nuovi o modificati.
+Mutation score con PIT: 96% (332/346), dettagli in [mutation.md](mutation.md).
 
 ## Integrazione nella pipeline
 
-`ci.yml` esegue `./mvnw clean test` a ogni push e pull request verso `main`, salva i report e scrive
-nella run la tabella dei test. Se un test fallisce, WAR e immagine Docker non vengono prodotti.
+`ci.yml` esegue `./mvnw clean test` a ogni push e pull request verso `main`. Se un test fallisce, WAR e
+immagine Docker non vengono prodotti. I risultati sono pubblicati anche quando i test falliscono:
 
-
-## Uso di strumenti AI
-
-Parte dei test è stata scritta con un assistente AI, revisioni successive hanno fatto emergere una verifica Mockito non supportata (test 26 e 29) e test con più comportamenti o con controlli indipendenti in sequenza, che sono stati corretti.
+- **artefatto `test-results`**: i report XML di Surefire;
+- **riepilogo nella pagina della run** ([`test_summary.py`](.github/scripts/test_summary.py)): conteggio per
+  esito, i test non superati con il loro messaggio e la tabella di tutti i test, in ordine di numero del
+  piano. Non usa azioni esterne né permessi;
+- **check *Maven Test Results*** (`dorny/test-reporter`), visibile nella pull request: è l'unico passo che
+  richiede un permesso in più, `checks: write`;
+- **Codecov**: riceve anche i risultati dei test (`test-results-action`), oltre alla copertura.
 
 ## Esecuzione
 

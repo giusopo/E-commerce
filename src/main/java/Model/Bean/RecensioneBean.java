@@ -17,6 +17,7 @@ public class RecensioneBean {
     //@ public invariant votazione == -1 || (1 <= votazione && votazione <= 5);
 
     // Costruttore con valori di default
+    //@ public normal_behavior
     //@ ensures isEmpty();
     public RecensioneBean() {
         this.ID = -1;
@@ -102,6 +103,7 @@ public class RecensioneBean {
     }
     
     // Vuota = valori di default del costruttore (-1), cioè nessuna recensione letta dal database.
+    //@ public normal_behavior
     //@ ensures \result == (ID == -1 && dataInserimento.getTime() == 0 && votazione == -1
     //@     && (commento == null || commento.isEmpty()) && PRODOTTO_ID == -1 && userID == -1);
     //@ spec_pure

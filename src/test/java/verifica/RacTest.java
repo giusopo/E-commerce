@@ -5,20 +5,28 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import javax.servlet.http.HttpServletRequest;
+
 import Model.Bean.CartBean;
 import Model.Bean.ProductBean;
+import control.AuthFilter;
+import GestioneIMG.GetPicturesControl;
 
 /**
  * Test 80 di pianoTest.md: dimostrano che i controlli JML sono davvero attivi nelle classi compilate da
- * OpenJML con --rac. Senza questi casi, 383 test superati non distinguerebbero "nessun contratto violato"
+ * OpenJML con --rac. Senza questi casi, i test superati non distinguerebbero "nessun contratto violato"
  * da "nessun contratto controllato".
  *
  * Hanno il tag "rac": nell'esecuzione normale sono esclusi, perché senza RAC le violazioni non vengono
@@ -80,5 +88,42 @@ class RacTest {
         // RAC lo segnala come "JML assumed invariant is false on entering method ...setNome".
         assertTrue(violazione.getMessage().contains("invariant is false"),
                 "Messaggio di RAC: " + violazione.getMessage());
+    }
+
+    @Test
+    @DisplayName("80e - tipoImmagine(null) viola la precondizione di GetPicturesControl (data validation)")
+    void tipoImmagineNull_violazionePrecondizione() throws ReflectiveOperationException {
+        // Metodo di una servlet, visibile solo nel suo package: lo si chiama con la riflessione.
+        Method tipoImmagine = GetPicturesControl.class.getDeclaredMethod("tipoImmagine", byte[].class);
+        tipoImmagine.setAccessible(true);
+
+        AssertionError violazione = violazioneJml(() -> tipoImmagine.invoke(null, (Object) null));
+        assertTrue(violazione.getMessage().contains("JML precondition is false"),
+                "Messaggio di RAC: " + violazione.getMessage());
+    }
+
+    @Test
+    @DisplayName("80f - isAreaAdmin senza servletPath viola la precondizione di AuthFilter (security checks)")
+    void areaAdminSenzaPercorso_violazionePrecondizione() throws ReflectiveOperationException {
+        Method isAreaAdmin = AuthFilter.class.getDeclaredMethod("isAreaAdmin", HttpServletRequest.class);
+        isAreaAdmin.setAccessible(true);
+        HttpServletRequest richiesta = mock(HttpServletRequest.class);
+        when(richiesta.getServletPath()).thenReturn(null);
+
+        AssertionError violazione = violazioneJml(() -> isAreaAdmin.invoke(null, richiesta));
+        assertTrue(violazione.getMessage().contains("JML precondition is false"),
+                "Messaggio di RAC: " + violazione.getMessage());
+    }
+
+    /** La violazione di RAC lanciata dal metodo chiamato con la riflessione, che la avvolge. */
+    private static AssertionError violazioneJml(ChiamataRiflessa chiamata) {
+        InvocationTargetException errore = assertThrows(InvocationTargetException.class, chiamata::esegui);
+        assertTrue(errore.getCause() instanceof AssertionError, "Attesa una violazione JML: " + errore.getCause());
+        return (AssertionError) errore.getCause();
+    }
+
+    @FunctionalInterface
+    private interface ChiamataRiflessa {
+        void esegui() throws ReflectiveOperationException;
     }
 }

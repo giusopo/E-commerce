@@ -39,6 +39,11 @@ Il ruleset su `main` richiede *Build and Test*, quindi anche il Quality Gate.
 **S7631** era la più grave: `docker-build.yml` ha le credenziali di Docker Hub e filtrava solo il nome del
 branch, quindi una PR da un fork con un branch `main` avrebbe pubblicato la sua immagine.
 
+Dopo le correzioni l'analisi di `main` non ha più issue di sicurezza aperte (Security A, 0 issue) e il
+Quality Gate è superato:
+
+![Riepilogo di SonarQube Cloud su main](docs/img/lab8/sonarqube-riepilogo-main.png)
+
 ## 3. Metriche di qualità
 
 Analisi di SonarQube Cloud su `main`:

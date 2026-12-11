@@ -21,7 +21,8 @@ jobs:
   openjml:
     runs-on: windows-latest
     name: ESC e RAC con OpenJML
-    timeout-minutes: 60
+    # In locale ESC impiega circa 35 minuti sui 121 metodi con un contratto; il runner è più lento.
+    timeout-minutes: 150
 
     steps:
       - name: Checkout code

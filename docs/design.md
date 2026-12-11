@@ -149,9 +149,17 @@ dei mock e il `DataSource` dei DAO con la riflessione (`testutil.JdbcMocks`).
 | Deploy | `ROOT.war` alla radice `/`, perché i collegamenti usano percorsi assoluti | `pom.xml`, `Dockerfile` |
 | Utente del database | `beautyblind_app`, con i soli privilegi `SELECT`, `INSERT`, `UPDATE`, `DELETE` | `docker/db/02-privileges.sql`, esecuzioneLocaleVS |
 
-Un database creato con lo schema precedente non reimporta il dump: va aggiornato una volta con
-`aggiornamento-schema.sql`, come spiegato in [Docker.md](../Docker.md) ed
-[esecuzioneLocaleVS.md](esecuzioneLocaleVS.md).
+Un database creato con lo schema precedente (prezzi senza decimali, senza il vincolo di un carrello per
+utente) non reimporta il dump: va aggiornato una volta, senza perdere i dati, con `aggiornamento-schema.sql`.
+In locale il comando è in [esecuzioneLocaleVS.md](esecuzioneLocaleVS.md); con Docker:
+
+```powershell
+Get-Content src/main/db/aggiornamento-schema.sql | docker compose exec -T db sh -c 'mariadb -uroot -p$(cat /run/secrets/db_root_password) ecommerce'
+```
+
+La password generata da `New-DockerSecrets.ps1` è alfanumerica, quindi non va racchiusa tra virgolette.
+Abbiamo mantenuto questa "pezza" al db siccome nell'ambito di questo corso non ci interessava intervenire
+troppo sullo schema e riadattare i dati già presenti. Probabilmente è un qualcosa su cui interverremo.
 
 ## 4. Dati
 
@@ -421,7 +429,7 @@ Valgono per tutti i metodi di `CartModel`, `ProductModel`, `UserModel`, `Recensi
 | C2 | Se `getConnection()` fallisce, il metodo lancia la stessa `SQLException`, non una `NullPointerException` | 17, 17b, 26b, 33h, 38e |
 | C3 | Se una query fallisce, la stessa `SQLException` arriva al chiamante e le risorse sono chiuse | 14, 17c, 17d, 26d, 33j |
 | C4 | Se fallisce la chiusura dello statement, dopo una query riuscita arriva al chiamante quell'errore; dopo una query fallita arriva l'errore della query, con quello della chiusura tra i soppressi. In entrambi i casi la connessione viene chiusa | 17e–17h, 26e, 26f, 33k–33n, 38g, 38h |
-| C5 | I valori arrivano al database come parametri del `PreparedStatement`; fa eccezione l'ordinamento (`order`), concatenato alla query: i chiamanti passano sempre la costante `"ID"` | 18, 18c, 78a; `order`: codice |
+| C5 | I valori arrivano al database come parametri del `PreparedStatement`. L'ordinamento (`order`) non può essere un parametro: `ProductModel` accetta solo `"ID"`, aggiunto alla query come costante; vuoto o `null` vuol dire nessun ordinamento, ogni altro valore è rifiutato con `IllegalArgumentException` prima di aprire la connessione | 18, 18c, 78a, 15c |
 | C6 | Il `DataSource` si ottiene una sola volta, con il lookup JNDI nel blocco statico. Fuori da Tomcat il lookup fallisce, viene stampato un errore e `ds` resta `null`; i test lo sostituiscono con un mock | codice |
 
 Per i DAO di `Model` vale R25. Le transazioni sono descritte nella sezione 9.
@@ -490,6 +498,11 @@ Le votazioni (R21) vengono da una seconda query su tutte le recensioni, raggrupp
 
 ### 7.4 Servlet e filtro
 
+Nessuna servlet lascia uscire eccezioni da `doGet` e `doPost`: un errore che arriva fin lì va nel log del
+server con `ErroriServlet.erroreInterno` e la risposta è 500, mostrata da `Error500.jsp` senza dettagli
+interni; se la risposta è già stata inviata, l'errore resta solo nel log (81–81c). Gli errori gestiti
+all'interno delle azioni vanno anch'essi nel log, non sulla console.
+
 #### `AuthFilter`
 
 Il percorso è `servletPath` seguito da `pathInfo`, confrontato senza maiuscole (`isAreaAdmin`). Il filtro
@@ -557,7 +570,8 @@ quantità di `p` nel carrello (0 se assente) è minore della giacenza di `p`.
 
 Con un `id` mancante o non numerico (`aggiungi`, `aumentaQTA`, `decrementaQTA`, `elimina`,
 `getOrdineStorico`) la risposta è 400 e il carrello non cambia (test 75). Un errore del database nelle
-azioni sul carrello viene solo scritto nel log e la risposta è quella di un'azione riuscita (L03).
+azioni sul carrello viene solo scritto nel log: il carrello non cambia e la risposta è quella di un'azione
+riuscita (77f, L03).
 
 #### `ProductControl` (`/`)
 
@@ -574,6 +588,7 @@ azioni sul carrello viene solo scritto nel log e la risposta è quella di un'azi
 | POST con altra azione o senza azione | — | — | risposta vuota | 71m |
 
 Nelle azioni GET un errore del database va nel log e la risposta è 500 (`Error500.jsp`): l'eccezione non arriva a Tomcat (71f, 71j).
+Lo stesso accade se non si può scrivere la risposta a una recensione (71g).
 
 `salvaRecensione` restituisce falso senza usare il database se in sessione non c'è `userID`, se
 `productID` o `punteggio` non sono numeri o se il punteggio è fuori da 1–5. Per una modifica restituisce
@@ -593,7 +608,8 @@ JSP per tutto il resto del testo mostrato.
 
 - `StarControl` (`/StarControl`) restituisce un array JSON con ID, votazione, numero di recensioni e data
   di inserimento di tutti i prodotti del catalogo, letti con `doRetrieveAll("ID", 0, 9999)`; `[]` con il
-  catalogo vuoto, 500 con un errore del database (test 83–83d). Lo usa `HomeAnimations.js` (R21).
+  catalogo vuoto, 500 con un errore del database o se la risposta non si può scrivere (test 83–83d). Lo
+  usa `HomeAnimations.js` (R21).
 - `GetPicturesControl` (`/getPicture`) restituisce i byte dell'immagine indicata da `IDpic` e `ruolo`
   (`principale` se manca), con tipo `image/png` per i file con la firma PNG e `image/jpeg` per gli altri,
   dichiarato prima dei byte (`tipoImmagine`). `IDpic` mancante o non numerico: 400; nessuna immagine: 404,
@@ -726,8 +742,10 @@ magazzino. `CartBean` non è protetto da richieste contemporanee della stessa se
 
 **Sicurezza.**
 - Accesso all'area admin controllato due volte (R22).
-- Query con parametri in tutti i DAO, `IMGmodel` compreso; fa eccezione solo la clausola `ORDER BY`, con un
-  valore fisso (C5).
+- Query con parametri in tutti i DAO, `IMGmodel` compreso; la clausola `ORDER BY` accetta solo `ID`, ogni
+  altro valore è rifiutato (C5).
+- Nessun dettaglio interno nelle pagine di errore: le servlet non lasciano eccezioni a Tomcat
+  (`ErroriServlet`).
 - Testo di utenti e prodotti sottoposto a escape nelle pagine; commenti delle recensioni sottoposti a
   escape prima del salvataggio (`Html`).
 - Identificativo di sessione rinnovato al login (I12).
@@ -755,20 +773,22 @@ JML scritte a partire da qui e i risultati della verifica con OpenJML sono in [v
 | Categoria del Lab | Componenti | Contratti in questo documento | Note |
 |---|---|---|---|
 | State management | `CartBean` | 7.2: invariante di classe, invarianti di protocollo, contratti dei metodi; R09, R10 | usa solo classi Java standard: adatto sia a ESC sia a RAC. Per dimostrare gli invarianti di protocollo servono precondizioni su `addProduct` e `incrementaQuantitàOrdinata` |
-| Data validation | `Html.escape`; `AdminControl.scontoValido` e `prodottoDalForm`; `ProductControl.punteggioValido`, `commentoValido` e `interoPositivo`; `CartControl.sottoGiacenza`; `UserControl`: `vuoto`, `isAllLetter`, `isAlphanumeric`, `emailIsValid`, `phoneNumberIsValid`, `passwordIsValid`, `birthDateIsValid`, `datiRegistrazioneValidi`, `hashPassword`; `GetPicturesControl.tipoImmagine` | 7.4, 7.5; R13–R16, R27 | `Html.escape`, `scontoValido`, `punteggioValido`, `interoPositivo`, `sottoGiacenza` e `tipoImmagine` sono funzioni pure su stringhe, interi o array: le più adatte a ESC. Espressioni regolari, date e hash di `UserControl` sono difficili per ESC, quindi conviene RAC |
-| Security checks | `AuthFilter.isAreaAdmin` e `doFilter`; il controllo del ruolo in `AdminControl.doGet` | 7.4 (tabella di decisione); R22, I09 | `isAreaAdmin` dipende solo da due stringhe; `doFilter` dalla Servlet API |
+| Data validation | `Html.escape`; `AdminControl.scontoValido` e `prodottoDalForm`; `ProductControl.punteggioValido`, `commentoValido` e `interoPositivo`; `CartControl.sottoGiacenza`; `UserControl`: `vuoto`, `isAllLetter`, `isAlphanumeric`, `emailIsValid`, `phoneNumberIsValid`, `passwordIsValid`, `birthDateIsValid`, `datiRegistrazioneValidi`; `GetPicturesControl.tipoImmagine` | 7.4, 7.5; R13–R16, R27 | `Html.escape`, `scontoValido`, `punteggioValido`, `interoPositivo`, `sottoGiacenza` e `tipoImmagine` sono funzioni pure su stringhe, interi o array: le più adatte a ESC. Espressioni regolari, date e hash di `UserControl` sono difficili per ESC, quindi conviene RAC |
+| Security checks | `AuthFilter.isAreaAdmin` e `doFilter`; il controllo del ruolo in `AdminControl.doGet`; `UserControl.hashPassword`; `ProductModel.ordinaPerId` | 7.4 (tabella di decisione); R22, I09 | `isAreaAdmin` dipende solo da due stringhe; `doFilter` dalla Servlet API |
 | Service, logica applicativa | non c'è uno strato di servizi: le regole sono nei DAO, soprattutto in `CartModel.confermaOrdine` | 7.3: C1–C6 e contratti dei metodi; R01–R07, R26 | dipendono da JDBC e dal lookup JNDI (C6): si prestano più a RAC, con i mock dei test, che a ESC |
-| Oggetti del dominio | `ProductBean` (`equals`, `hashCode`, `isEmpty`), `RecensioneBean` (`equals`, `hashCode`, `isEmpty`), getter | 7.2 | i vincoli di dominio non sono garantiti dai setter: come invarianti richiedono precondizioni sui setter |
+| Data validation: vincoli del dominio | `ProductBean` (`equals`, `hashCode`, `isEmpty`), `RecensioneBean` (`equals`, `hashCode`, `isEmpty`), getter | 7.2 | i vincoli di dominio non sono garantiti dai setter: come invarianti richiedono precondizioni sui setter |
 
-Il Lab sconsiglia controller, viste e classi di integrazione, quindi le specifiche JML riguardano solo i
-bean: lo stato del carrello (`CartBean`) e gli oggetti del dominio. Restano senza specifiche, e verificati
-dai test di unità:
+Le specifiche JML seguono queste categorie ([verification.md](../verification.md)): *state management*
+(`CartBean`), *data validation* (i vincoli degli altri bean, le funzioni di controllo dei form, `tipoImmagine` e
+`Html.escape`) e *security checks* (`AuthFilter.isAreaAdmin`, `UserControl.hashPassword` e
+`ProductModel.ordinaPerId`, che ammette solo l'ordinamento per ID). Delle servlet, del filtro e di
+`ProductModel` hanno un contratto solo questi metodi. Restano senza specifiche, e verificati dai test di unità:
 
-- le servlet e `AuthFilter`, cioè i controller, che contengono anche la validazione e i controlli di
-  sicurezza;
-- `Html`, che prepara il testo per le pagine (presentazione);
-- i DAO, che dipendono da JDBC (integrazione con il database);
-- le JSP, `StarControl`, che non ha logica propria, e `LocalServer`, che non è codice di produzione.
+- la gestione delle richieste (`doGet`, `doPost`, `doFilter`), cioè il codice di controller che il Lab
+  sconsiglia; la decisione di accesso di `AuthFilter` è verificata dai test 59-67;
+- i DAO, tranne `ordinaPerId`: dipendono da JDBC (integrazione con il database);
+- `commentoValido`, che si limita a chiamare `Html.escape`, `StarControl`, che non ha logica propria, le JSP
+  e `LocalServer`, che non è codice di produzione.
 
 Note pratiche:
 

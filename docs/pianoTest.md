@@ -317,6 +317,8 @@ RAC non distinguerebbero "nessun contratto violato" da "nessun contratto control
 | 80b | `setProductsNull_violazionePrecondizione` | `setProducts(null)` produce l'errore di RAC "JML precondition is false". |
 | 80c | `scontoFuoriIntervallo_violazionePrecondizione` | `setPercentualeSconto(101)` viola la precondizione che protegge l'invariante 0 ≤ sconto ≤ 100 di `ProductBean`. |
 | 80d | `statoIncoerente_violazioneInvariante` | Uno sconto di 150 scritto con la riflessione, aggirando il setter, fa fallire l'invariante all'ingresso del metodo chiamato dopo ("JML assumed invariant is false on entering method"). |
+| 80e | `tipoImmagineNull_violazionePrecondizione` | `GetPicturesControl.tipoImmagine(null)` viola la precondizione (data validation): RAC controlla anche i contratti delle servlet, non solo quelli dei bean. |
+| 80f | `areaAdminSenzaPercorso_violazionePrecondizione` | `AuthFilter.isAreaAdmin` con una richiesta senza `servletPath` viola la precondizione (security checks). |
 
 ## 15. `ErroriServletTest`
 
@@ -374,13 +376,14 @@ test fallisce, la pipeline non produce né il WAR né l'immagine Docker.
 
 | Package | Righe prima → dopo | Branch prima → dopo |
 |---------|--------------------|---------------------|
-| `Model` (i quattro DAO) | 69% → 96% | 47% → 95% |
-| `Model.Bean` (`CartBean`, `ProductBean`) | 89% → 98% | 65% → 100% |
+| `Model` (i quattro DAO) | 69% → 96% | 47% → 97% |
+| `Model.Bean` (`CartBean`, `ProductBean`) | 89% → 97% | 65% → 98% |
 | `admin` (`AzioniAdminModel`) | 90% → 92% | 75% → 100% |
 
-"Prima" indica la suite di 100 casi, "dopo" quella di 383 casi della tappa 8 di [metriche.md](metriche.md), con
+"Prima" indica la suite di 100 casi, "dopo" quella di 408 casi, prima dei casi aggiunti nel Lab 8, con
 la variabile `rs` mai usata tolta da `CartModel`, le chiusure di tutti i DAO con try-with-resources e le
-correzioni emerse ricostruendo le specifiche e il design dal codice ([design.md](design.md)).
+correzioni emerse ricostruendo le specifiche e il design dal codice ([design.md](design.md)) e dall'analisi
+di SonarQube ([Security_and_Quality.md](../Security_and_Quality.md)).
 Prima le soglie non erano raggiunte nei package `Model` e `Model.Bean`; ora `./mvnw verify` le rispetta
 tutte. I valori intermedi sono in [metriche.md](metriche.md).
 

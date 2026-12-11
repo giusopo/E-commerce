@@ -25,7 +25,7 @@ import java.util.logging.Logger;
 import java.util.regex.Pattern;
 
 
-//@WebServlet(name = "User", urlPatterns = "/User")
+// @WebServlet(name = "User", urlPatterns = "/User")
 public class UserControl extends HttpServlet {
 
 	private static final long serialVersionUID = 1L;
@@ -47,6 +47,8 @@ public class UserControl extends HttpServlet {
     }
 
     /** Registrazione, login, dati dell'utente o logout, secondo il parametro action. */
+    // RAC (Lab 5): con i controlli il metodo supererebbe il limite di 64 KB del bytecode.
+    //@ skiprac
     private void eseguiAzione(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
@@ -259,6 +261,13 @@ public class UserControl extends HttpServlet {
 	// Stesse regole del form di registrazione (FormValidation.js): campi obbligatori, nome e cognome
 	// solo lettere, username alfanumerico, telefono, data di nascita, email e password validi.
 	// L'indirizzo è solo obbligatorio: nel browser è composto da regione, provincia e comune.
+	/*@ private normal_behavior
+	  @   ensures \result <==> (!vuoto(nome) && !vuoto(cognome) && !vuoto(username) && !vuoto(telefono)
+	  @       && !vuoto(dataNascita) && !vuoto(email) && !vuoto(indirizzo) && !vuoto(password)
+	  @       && isAllLetter(nome) && isAllLetter(cognome) && isAlphanumeric(username)
+	  @       && phoneNumberIsValid(telefono) && birthDateIsValid(dataNascita)
+	  @       && emailIsValid(email) && passwordIsValid(password));
+	  @*/
 	private boolean datiRegistrazioneValidi(String nome, String cognome, String username, String telefono,
 			String dataNascita, String email, String indirizzo, String password) {
 
@@ -272,6 +281,9 @@ public class UserControl extends HttpServlet {
 				&& emailIsValid(email) && passwordIsValid(password);
 	}
 
+	//@ private normal_behavior
+	//@   ensures \result <==> (valore == null || valore.trim().isEmpty());
+	//@ spec_pure
 	private static boolean vuoto(String valore) {
 		return valore == null || valore.trim().isEmpty();
 	}
@@ -285,6 +297,21 @@ public class UserControl extends HttpServlet {
 	// I fine riga che "." non riconosce: con le vecchie regex una password che li conteneva non era valida.
 	private static final Pattern FINE_RIGA = Pattern.compile("[\\n\\r\\u0085\\u2028\\u2029]");
 
+	// Lab 5, data validation: la regola completa della password, carattere per carattere.
+	/*@ private normal_behavior
+	  @   requires password != null;
+	  @   ensures \result <==> (8 <= password.length() && password.length() <= 20
+	  @       && (\forall int i; 0 <= i && i < password.length(); password.charAt(i) != '\n'
+	  @           && password.charAt(i) != '\r' && password.charAt(i) != '\u0085'
+	  @           && password.charAt(i) != '\u2028' && password.charAt(i) != '\u2029')
+	  @       && (\exists int i; 0 <= i && i < password.length(); 'A' <= password.charAt(i) && password.charAt(i) <= 'Z')
+	  @       && (\exists int i; 0 <= i && i < password.length(); 'a' <= password.charAt(i) && password.charAt(i) <= 'z')
+	  @       && (\exists int i; 0 <= i && i < password.length(); '0' <= password.charAt(i) && password.charAt(i) <= '9')
+	  @       && (\exists int i; 0 <= i && i < password.length(); !(('A' <= password.charAt(i) && password.charAt(i) <= 'Z')
+	  @           || ('a' <= password.charAt(i) && password.charAt(i) <= 'z')
+	  @           || ('0' <= password.charAt(i) && password.charAt(i) <= '9') || password.charAt(i) == ' ')));
+	  @ spec_pure
+	  @*/
 	private boolean passwordIsValid(String password) {
         // Da 8 a 20 caratteri. La lunghezza si controlla per prima: la password arriva dalla richiesta e
         // può essere lunghissima.
@@ -297,10 +324,23 @@ public class UserControl extends HttpServlet {
                 && CIFRA.matcher(password).find() && SPECIALE.matcher(password).find();
     }
 
+ 	/*@ private normal_behavior
+ 	  @   requires inputtxt != null;
+ 	  @   ensures \result <==> (\forall int i; 0 <= i && i < inputtxt.length();
+ 	  @       ('A' <= inputtxt.charAt(i) && inputtxt.charAt(i) <= 'Z') || ('a' <= inputtxt.charAt(i) && inputtxt.charAt(i) <= 'z'));
+ 	  @ spec_pure
+ 	  @*/
  	private boolean isAllLetter(String inputtxt) {
         return Pattern.matches("^[A-Za-z]*$", inputtxt);
     }
 
+ 	/*@ private normal_behavior
+ 	  @   requires inputtxt != null;
+ 	  @   ensures \result <==> (\forall int i; 0 <= i && i < inputtxt.length();
+ 	  @       ('A' <= inputtxt.charAt(i) && inputtxt.charAt(i) <= 'Z') || ('a' <= inputtxt.charAt(i) && inputtxt.charAt(i) <= 'z')
+ 	  @       || ('0' <= inputtxt.charAt(i) && inputtxt.charAt(i) <= '9'));
+ 	  @ spec_pure
+ 	  @*/
  	private boolean isAlphanumeric(String inputtxt) {
         return Pattern.matches("^[0-9a-zA-Z]*$", inputtxt);
     }
@@ -311,16 +351,31 @@ public class UserControl extends HttpServlet {
 	// (CodeQL, java/redos).
 	private static final Pattern EMAIL = Pattern.compile("^\\w+([.-]\\w+)*@\\w+([.-]\\w+)*\\.\\w{2,3}$");
 
+ 	// Contratto parziale: una sola @, non in prima posizione (la regex completa è sopra).
+ 	//@ private normal_behavior
+ 	//@   requires inputtxt != null;
+ 	//@   ensures \result ==> inputtxt.indexOf('@') > 0 && inputtxt.indexOf('@') == inputtxt.lastIndexOf('@');
+ 	//@ spec_pure
  	private boolean emailIsValid(String inputtxt) {
         return EMAIL.matcher(inputtxt).matches();
     }
 
+ 	// Contratto parziale: + facoltativo, 10 cifre e al più due separatori e una parentesi.
+ 	//@ private normal_behavior
+ 	//@   requires inputtxt != null;
+ 	//@   ensures \result ==> 10 <= inputtxt.length() && inputtxt.length() <= 14;
+ 	//@ spec_pure
  	private boolean phoneNumberIsValid(String inputtxt) {
         return Pattern.matches("^\\+?([0-9]{2})\\)?[-. ]?([0-9]{4})[-. ]?([0-9]{4})$", inputtxt);
     }
 
  	// La data deve essere una data esistente nel formato aaaa-mm-gg, senza altro testo, non futura e più
  	// recente di 100 anni fa: oggi è accettata, esattamente 100 anni fa no.
+ 	// Contratto parziale: dipende dalla data di oggi; una data valida è nel formato aaaa-mm-gg.
+ 	//@ private normal_behavior
+ 	//@   requires birthDate != null;
+ 	//@   ensures \result ==> birthDate.length() == 10;
+ 	//@ spec_pure
  	private boolean birthDateIsValid(String birthDate) {
         try {
             LocalDate nascita = LocalDate.parse(birthDate);
@@ -332,6 +387,12 @@ public class UserControl extends HttpServlet {
         }
     }
 
+ 	// Lab 5, security checks: si salva solo l'hash SHA-256, 64 cifre esadecimali minuscole.
+ 	/*@ private normal_behavior
+ 	  @   requires password != null;
+ 	  @   ensures \result != null ==> \result.length() == 64 && (\forall int i; 0 <= i && i < 64;
+ 	  @       ('0' <= \result.charAt(i) && \result.charAt(i) <= '9') || ('a' <= \result.charAt(i) && \result.charAt(i) <= 'f'));
+ 	  @*/
  	private String hashPassword(String password) {
         String hashedPassword = null;
         try {

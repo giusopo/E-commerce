@@ -31,6 +31,7 @@ public class ProductBean implements Serializable {
     //@ public invariant 0 <= percentualeSconto && percentualeSconto <= 100;
     //@ public invariant QTAmagazzino >= 0 && QTAordinata >= 0;
 
+    //@ public normal_behavior
     //@ ensures isEmpty() && QTAordinata == 0 && DataInserimento == null;
     //@ ensures subCategoria.isEmpty() && prezzoAllAcquisto == 0.0 && Nrecensioni == 0 && votazione == 0.0;
     public ProductBean() {
@@ -50,6 +51,7 @@ public class ProductBean implements Serializable {
         this.prezzoAllAcquisto = 0;
     }
 
+    //@ public normal_behavior
     //@ requires nome != null && descrizione != null && unita != null && categoria != null && colorazione != null;
     //@ ensures \result == (ID == -1 && nome.isEmpty() && descrizione.isEmpty()
     //@     && prezzo == 0.0 && grammatura == 0.0 && unita.isEmpty() && categoria.isEmpty()

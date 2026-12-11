@@ -19,7 +19,7 @@ import Model.Bean.RecensioneBean;
 import Model.Interface.*;
 
 
-//@WebServlet(name = "Home", urlPatterns = "/")
+// @WebServlet(name = "Home", urlPatterns = "/")
 public class ProductControl extends HttpServlet {
 	
 	private static final long serialVersionUID = 1L;
@@ -35,6 +35,10 @@ public class ProductControl extends HttpServlet {
 		super();
 	}
 
+	// Lab 5, data validation: lo stesso intervallo dell'invariante di RecensioneBean.
+	//@ private normal_behavior
+	//@   ensures \result <==> (1 <= value && value <= 5);
+	//@ spec_pure
 	private boolean punteggioValido(int value) {
         return value >= 1 && value <= 5;
 	}
@@ -45,6 +49,9 @@ public class ProductControl extends HttpServlet {
 	}
 
 	/** Il parametro come intero positivo, oppure predefinito se manca, non è un numero o è minore di 1. */
+	//@ private normal_behavior
+	//@   ensures \result == predefinito || \result >= 1;
+	//@ spec_pure
 	private static int interoPositivo(String parametro, int predefinito) {
 		try {
 			int valore = Integer.parseInt(parametro);

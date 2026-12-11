@@ -16,7 +16,16 @@ risultato: per questo c'è anche il mutation testing ([mutation.md](mutation.md)
 
 **Pipeline** (`ci.yml`): `jacoco:report`, invio di `jacoco.xml` a Codecov, `jacoco:check@check`, poi
 SonarQube Cloud, che legge lo stesso report. Il **blocco** è la soglia di JaCoCo: sotto soglia la CI
-fallisce. Codecov dà solo un **segnale** ([CICD.md](CICD.md#segnale-e-blocco-sulla-copertura)). In locale:
+fallisce. Codecov dà solo un **segnale** ([codecov.yml](codecov.yml)): l'app GitHub di Codecov, installata sul
+repository, mette una ✗ su commit e pull request e commenta la PR con le differenze di copertura.
+
+| Controllo | ✗ quando |
+|---|---|
+| `codecov/project` | la copertura del progetto scende rispetto al commit di base (qualsiasi calo) |
+| `codecov/patch` | le righe nuove o modificate sono coperte meno dell'80% |
+
+I due controlli non sono obbligatori su `main`: avvisano, ma l'unione resta possibile. Il blocco è nella CI
+e vale anche se l'invio a Codecov non riesce (`fail_ci_if_error: false`). In locale:
 
 ```powershell
 ./mvnw clean verify    # test, report e soglie

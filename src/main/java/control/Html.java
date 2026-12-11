@@ -19,6 +19,14 @@ public final class Html {
 	 * casi la parte che precede il primo carattere speciale è copiata in blocco. Scelta e misure con JMH sono in
 	 * benchmarking.md (Lab 6).
 	 */
+	// Lab 5, data validation (trasformazione dei dati): nel risultato non restano < > " ' da interpretare.
+	/*@ public normal_behavior
+	  @   ensures \result != null;
+	  @   ensures testo == null ==> \result.isEmpty();
+	  @   ensures (\forall int i; 0 <= i && i < \result.length(); \result.charAt(i) != '<'
+	  @       && \result.charAt(i) != '>' && \result.charAt(i) != '"' && \result.charAt(i) != '\'');
+	  @ spec_pure
+	  @*/
 	public static String escape(String testo) {
 		if (testo == null) {
 			return "";
@@ -45,6 +53,14 @@ public final class Html {
 	}
 
 	/** Posizione del primo carattere speciale, -1 se non ce ne sono. indexOf usa istruzioni vettoriali della JVM. */
+	/*@ private normal_behavior
+	  @   requires testo != null;
+	  @   ensures -1 <= \result && \result < testo.length();
+	  @   ensures (\forall int i; 0 <= i && i < (\result < 0 ? testo.length() : \result);
+	  @       testo.charAt(i) != '&' && testo.charAt(i) != '<' && testo.charAt(i) != '>'
+	  @       && testo.charAt(i) != '"' && testo.charAt(i) != '\'');
+	  @ spec_pure
+	  @*/
 	private static int primoDaSostituire(String testo) {
 		int primo = -1;
 		for (char speciale : SPECIALI) {
