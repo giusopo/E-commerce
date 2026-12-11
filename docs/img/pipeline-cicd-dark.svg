@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 430" width="1000" height="430" role="img" aria-labelledby="titolo descrizione">
 <title id="titolo">Pipeline CI/CD di BeautyBlind</title>
-<desc id="descrizione">Un push o una pull request verso main avvia quattro job in parallelo: Build &amp; Test (test, copertura, SonarQube, WAR), Docker smoke test, GitGuardian e Snyk. Dopo Build &amp; Test girano CodeQL e Dependabot. Se tutti i job sono verdi, dopo un push su main l’immagine Docker per amd64 e arm64 viene pubblicata su Docker Hub con i tag latest e sha del commit.</desc>
+<desc id="descrizione">Una pull request verso main, a ogni push sul suo branch, e il suo merge avviano quattro job in parallelo: Build &amp; Test (test, copertura, SonarQube, WAR), Docker smoke test, GitGuardian e Snyk. Dopo Build &amp; Test girano CodeQL e Dependabot. Se tutti i job sono verdi, dopo il merge su main l’immagine Docker per amd64 e arm64 viene pubblicata su Docker Hub con i tag latest e sha del commit.</desc>
 <style>
 text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; }
 .label { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; fill: #9198a1; }
@@ -473,10 +473,9 @@ text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', 
 <path id="g_codeql" d="M692,73 H726 Q736,73 736,83 V211" class="flow anim" pathLength="1"/>
 <path id="g_docker" d="M752,227 H786" class="flow anim" pathLength="1"/>
 <rect id="trigger" class="anim" x="24" y="195" width="120" height="64" rx="10" fill="#0d1117" stroke="#3d444d" stroke-width="1.25"/>
-<path d="M33,227 H40 M52,227 H59" stroke="#f0f6fc" stroke-width="1.75" stroke-linecap="round"/>
-<circle cx="46" cy="227" r="6" fill="#0d1117" stroke="#f0f6fc" stroke-width="1.75"/>
-<text x="70" y="224" class="title">push · PR</text>
-<text x="70" y="241" class="sub">verso main</text>
+<circle cx="38" cy="220" r="3.5" fill="#4493f8"/>
+<text x="50" y="224" class="title">pull request</text>
+<text x="50" y="241" class="sub">e merge su main</text>
 <rect id="build" class="anim" x="180" y="48" width="290" height="110" rx="10" fill="#0d1117" stroke="#3fb950" stroke-width="1.25"/>
 <text x="196" y="74" class="title">Build &amp; Test</text>
 <text x="196" y="91" class="sub">Java 21 · Maven Wrapper</text>
@@ -527,7 +526,7 @@ text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', 
 <text x="826" y="252" class="mono" text-anchor="middle">latest</text>
 <rect x="856" y="238" width="92" height="20" rx="10" fill="#212830"/>
 <text x="902" y="252" class="mono" text-anchor="middle">sha-&lt;commit&gt;</text>
-<text x="786" y="294" class="note">solo dopo un push su main</text>
+<text x="786" y="294" class="note">solo dopo il merge su main</text>
 <text x="24" y="408" class="note">Se un job fallisce, la pipeline è rossa e l’immagine non viene pubblicata.</text>
 <circle cx="792" cy="404" r="6" fill="none" stroke="#4493f8" stroke-width="1.5" stroke-opacity="0.25"/><circle cx="792" cy="404" r="6" fill="none" stroke="#4493f8" stroke-width="1.5" stroke-linecap="round" pathLength="1" stroke-dasharray="0.3 0.7"/>
 <text x="804" y="408" class="note">in esecuzione</text>
@@ -546,7 +545,7 @@ text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', 
 <g opacity="0"><circle r="7" fill="#4493f8" opacity="0.22"/><circle r="3" fill="#4493f8"/><animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.4950;0.5500;1"><mpath xlink:href="#g_dep"/></animateMotion><animate attributeName="opacity" dur="10s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.4950;0.4990;0.5460;0.5500;1"/></g>
 <g opacity="0"><circle r="7" fill="#4493f8" opacity="0.22"/><circle r="3" fill="#4493f8"/><animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.5600;0.6100;1"><mpath xlink:href="#g_codeql"/></animateMotion><animate attributeName="opacity" dur="10s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5600;0.5640;0.6060;0.6100;1"/></g>
 <g opacity="0"><circle r="7" fill="#4493f8" opacity="0.22"/><circle r="3" fill="#4493f8"/><animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.6200;0.6600;1"><mpath xlink:href="#g_docker"/></animateMotion><animate attributeName="opacity" dur="10s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.6200;0.6240;0.6560;0.6600;1"/></g>
-<circle cx="46" cy="227" r="6" fill="none" stroke="#4493f8" stroke-width="1.5"><animate attributeName="r" dur="10s" repeatCount="indefinite" values="6;18;18" keyTimes="0;0.08;1"/><animate attributeName="opacity" dur="10s" repeatCount="indefinite" values="0.7;0;0" keyTimes="0;0.08;1"/></circle>
+<circle cx="38" cy="220" r="3.5" fill="none" stroke="#4493f8" stroke-width="1.5"><animate attributeName="r" dur="10s" repeatCount="indefinite" values="3.5;14;14" keyTimes="0;0.08;1"/><animate attributeName="opacity" dur="10s" repeatCount="indefinite" values="0.7;0;0" keyTimes="0;0.08;1"/></circle>
 <circle cx="736" cy="227" r="16" fill="none" stroke="#3fb950" stroke-width="1.5" opacity="0"><animate attributeName="r" dur="10s" repeatCount="indefinite" values="16;16;30;30" keyTimes="0;0.6100;0.6900;1"/><animate attributeName="opacity" dur="10s" repeatCount="indefinite" values="0;0.6;0;0" keyTimes="0;0.6100;0.6900;1"/></circle>
 </g>
 </svg>
