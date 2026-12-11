@@ -21,7 +21,7 @@ import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * Test 10-10d di pianoTest.md: contratto equals/hashCode e isEmpty di ProductBean.
+ * Test 10-10d e 10g di pianoTest.md: contratto equals/hashCode e isEmpty di ProductBean.
  *
  * equals e isEmpty confrontano gli stessi 10 campi. Per ciascuno c'è una classe non valida
  * ("solo questo campo è diverso"), provata in un caso a sé: così ogni condizione dei due metodi
@@ -93,6 +93,16 @@ class ProductBeanTest {
     @DisplayName("10c - equals: un prodotto è diverso da null e da un oggetto di un'altra classe")
     void equals_nullOAltraClasse_false(Object altro) {
         assertFalse(rossetto().equals(altro), "equals() dovrebbe restituire false con " + altro);
+    }
+
+    @Test
+    @DisplayName("10g - equals: un prodotto è uguale a sé stesso")
+    void equals_stessoOggetto_true() {
+        ProductBean prodotto = rossetto();
+        // Lo stesso oggetto, con un secondo riferimento: assertEquals chiama prodotto.equals(stesso).
+        ProductBean stesso = prodotto;
+
+        assertEquals(prodotto, stesso, "equals() dovrebbe essere riflessivo");
     }
 
     @ParameterizedTest(name = "[{index}] {0} valorizzato")

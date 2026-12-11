@@ -163,21 +163,13 @@
                             <goal>check</goal>
                         </goals>
                         <configuration>
-                            <!-- Le soglie valgono solo per il codice coperto dal piano dei test (docs/pianoTest.md):
-                                 servlet, bean con soli getter/setter e launcher locale restano nel report
-                                 ma non nel controllo. -->
-                            <excludes>
-                                <exclude>control/**</exclude>
-                                <exclude>GestioneIMG/**</exclude>
-                                <exclude>dev/**</exclude>
-                                <exclude>admin/AdminControl*</exclude>
-                                <exclude>Model/Bean/UserBean*</exclude>
-                                <exclude>Model/Bean/OrdineBean*</exclude>
-                                <exclude>Model/Bean/RecensioneBean*</exclude>
-                            </excludes>
+                            <!-- Soglie sull'intero progetto, senza classi escluse: il codice non testato resta nel
+                                 calcolo e abbassa la percentuale (motivi in coverage.md). Rispetto all'esempio del
+                                 Lab 4 non c'è la soglia del 100% delle classi: LocalServer, che avvia il sito in
+                                 locale, non ha test di proposito. -->
                             <rules>
                                 <rule>
-                                    <element>PACKAGE</element>
+                                    <element>BUNDLE</element>
                                     <limits>
                                         <limit>
                                             <counter>LINE</counter>
@@ -188,11 +180,6 @@
                                             <counter>BRANCH</counter>
                                             <value>COVEREDRATIO</value>
                                             <minimum>0.75</minimum>
-                                        </limit>
-                                        <limit>
-                                            <counter>CLASS</counter>
-                                            <value>COVEREDRATIO</value>
-                                            <minimum>1.0</minimum>
                                         </limit>
                                     </limits>
                                 </rule>

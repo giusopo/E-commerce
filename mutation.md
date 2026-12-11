@@ -10,7 +10,9 @@
 | Non mutate | stampe su `System.out` (`avoidCallsTo`) |
 | Report | HTML e XML in `target/pit-reports/` |
 
-Le classi mutate sono il perimetro delle soglie di JaCoCo, descritto in [coverage.md](coverage.md).
+Le classi mutate sono quelle che leggono e scrivono il database (i DAO di `Model` e `AzioniAdminModel`)
+e i bean con logica (`CartBean`, `ProductBean`). La copertura di JaCoCo, invece, misura tutte le classi,
+senza esclusioni ([coverage.md](coverage.md)).
 
 ```powershell
 ./mvnw test-compile org.pitest:pitest-maven:mutationCoverage
@@ -21,7 +23,7 @@ Su GitHub PIT non gira a ogni push, per non consumare la quota di Actions: si av
 [mutation.yml](.github/workflows/mutation.yml) (*Actions* → *Mutation Testing* → *Run workflow*).
 
 - **Form** (facoltativo): classi da mutare e test da eseguire, separati da virgola (es. `Model.CartModel`);
-  vuoto, vale il perimetro del `pom.xml`. Sono accettati solo caratteri da nome di classe.
+  vuoto, valgono le classi e i test indicati nel `pom.xml`. Sono accettati solo caratteri da nome di classe.
 - **Soglie**: le stesse del `pom.xml`; sotto soglia il job fallisce. La soglia vale per l'insieme delle
   classi analizzate, e ora ogni classe la supera anche da sola.
 - **Esito**, anche sotto soglia: mutanti uccisi sul totale nella pagina della run, report HTML nell'artefatto
@@ -31,13 +33,13 @@ Il risultato non blocca la CI né la pubblicazione dell'immagine Docker, che dip
 
 ## 2. Analisi
 
-Dei 408 casi, PIT esegue i 244 dei package `Model` e `admin`: **346 mutanti**, **331 uccisi**,
-**10 sopravvissuti**, **5 senza copertura**.
+Dei 463 casi, PIT esegue i 267 dei package `Model` e `admin`: **346 mutanti**, **332 uccisi**,
+**10 sopravvissuti**, **4 senza copertura**.
 
 | Metrica | Valore |
 |---|---|
-| **Mutation score** | **96%** (331/346): 54 mutanti uccisi di margine sulla soglia |
-| Test strength (uccisi tra i mutanti su codice eseguito) | 97% (331/341) |
+| **Mutation score** | **96%** (332/346): 55 mutanti uccisi di margine sulla soglia |
+| Test strength (uccisi tra i mutanti su codice eseguito) | 97% (332/342) |
 | Copertura delle righe delle classi mutate | 97% (680/701) |
 
 I mutanti sono scesi da 575 (80%) a 543 (84%) togliendo la variabile `rs` mai usata da `CartModel`, a 497
