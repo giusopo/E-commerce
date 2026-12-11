@@ -26,7 +26,7 @@ descrivono il sistema corretto; la sezione 10 elenca i limiti che restano.
   (flussi delle funzionalità, dalla pagina al database) [S2, Annex B.3].
 - **Data reverse engineering** dello schema e del codice che lo usa [S1, slide 64–70].
 - Analisi **statica** manuale di Java, JSP, JavaScript, configurazione e schema; analisi **dinamica** con
-  la suite di test (`./mvnw verify`: 383 casi, tutti superati) e con l'applicazione avviata su un database
+  la suite di test (`./mvnw verify`: 463 casi, tutti superati) e con l'applicazione avviata su un database
   MariaDB 11.4.13 di prova, inizializzato con `ecommerce.sql`.
 - Gli identificativi [Sx] sono le fonti del corso elencate in
   [reverse_engineering_fonti_ISTA.md](reverse_engineering_fonti_ISTA.md).
@@ -39,7 +39,7 @@ descrivono il sistema corretto; la sezione 10 elenca i limiti che restano.
 | Pagine e script: 14 JSP, 2 frammenti HTML, 5 script | `src/main/webapp` | come le pagine chiamano le servlet; controlli nel browser |
 | Configurazione | [web.xml](../src/main/webapp/WEB-INF/web.xml), [context.xml](../src/main/webapp/META-INF/context.xml) | URL, filtro, pagine di errore, pool di connessioni |
 | Schema e dati iniziali | [ecommerce.sql](../src/main/db/ecommerce.sql), [aggiornamento-schema.sql](../src/main/db/aggiornamento-schema.sql) | vincoli garantiti dal database |
-| Test: 383 casi | `src/test/java`, [pianoTest.md](pianoTest.md) | comportamento atteso e verificato |
+| Test: 463 casi | `src/test/java`, [pianoTest.md](pianoTest.md) | comportamento atteso e verificato |
 | Documenti | [README](../README.md), [testing](../testing.md), [coverage](../coverage.md), [mutation](../mutation.md), [metriche](metriche.md), [CICD](../CICD.md), [Docker](../Docker.md), [esecuzioneLocaleVS](esecuzioneLocaleVS.md) | ambiente, scelte di test, difetti corretti |
 
 - **Artefatti in disaccordo.** Il codice dice cosa il sistema fa, i test cosa è stato verificato come
@@ -299,7 +299,7 @@ Dipendono da I02 il login (`getUserTramiteCredenziali` cerca l'utente insieme al
 | R08 | Lo storico mostra solo gli ordini conclusi dell'utente loggato; un ordine non trovato dà 404 | `UserModel.getOrdineById`, `getAllOrdine`; `CartControl` passa l'utente della sessione | 33, 33f, 33g, 77, 77b, 77c; stato `'concluso'`: codice |
 | R09 | Nel carrello i prodotti si riconoscono per ID e non con `equals`: il prodotto ricaricato dal database può avere prezzo, sconto o giacenza diversi | `CartBean` | 2b, 7, 8, 9b |
 | R10 | Aggiungere un prodotto già presente ne aumenta la quantità di 1, ma la quantità nel carrello non supera la giacenza; decrementare un prodotto con quantità 1 lo toglie; `elimina` lo toglie qualunque sia la quantità; un prodotto inesistente non si aggiunge (404) | `CartBean`, `CartControl`, `CartModel` | 4, 5, 6, 20, 22, 73b-73e, 74b, 74d-74f, 75b |
-| R11 | Alla registrazione i prodotti del carrello dell'ospite vengono copiati nel nuovo carrello con le stesse quantità; l'utente non viene loggato | `UserControl` | 40, 40b; login: codice |
+| R11 | Alla registrazione i prodotti del carrello dell'ospite vengono copiati nel nuovo carrello con le stesse quantità; l'utente non viene loggato | `UserControl` | 40–40d; login: codice |
 | R12 | La registrazione è atomica (utente e carrello insieme) e il nuovo utente non è amministratore | `UserModel.AddUser` | 27, 28, 28b, 29 |
 | R13 | I dati della registrazione rispettano le regole della sezione 7.5 | `UserControl`, `FormValidation.js` | 41–47b |
 | R14 | Password: da 8 a 20 caratteri, almeno una maiuscola, una minuscola, una cifra e un carattere che non sia lettera, cifra o spazio; salvata come hash SHA-256 esadecimale dei byte UTF-8, senza sale | `UserControl` | 39, 41, 41b, 42 |
@@ -309,14 +309,14 @@ Dipendono da I02 il login (`getUserTramiteCredenziali` cerca l'utente insieme al
 | R18 | Catalogo: solo prodotti con l'immagine principale, ordinati per ID; con la categoria `all` non si filtra, nemmeno per sottocategoria | `ProductModel` | 15b, 18b, 18d |
 | R19 | Home paginata: offset = (pagina − 1) × limit; pagina e limit mancanti, non numerici o minori di 1 valgono 1 e 15. I link "Previous" e "Next" mantengono lo stesso limit; "Next" compare quando la pagina è piena | `ProductControl`, `Home.jsp` | 71e; link: prova |
 | R20 | Ricerca: i prodotti con l'immagine principale il cui nome contiene il testo cercato, al più 6, in un JSON con i nomi sottoposti a escape | `ProductModel.doRetrieveByInput` | 16, 16b; limite di 6: codice |
-| R21 | Valutazione di un prodotto = media e numero delle sue recensioni (0 se non ne ha); nella home ogni card mostra le stelle del proprio prodotto. Un prodotto inserito da non più di 30 giorni ha il banner NEW | `ProductModel`, `HomeAnimations.js` | 15, 18b, 18d; stelle e banner: prova |
+| R21 | Valutazione di un prodotto = media e numero delle sue recensioni (0 se non ne ha); nella home ogni card mostra le stelle del proprio prodotto. Un prodotto inserito da non più di 30 giorni ha il banner NEW | `ProductModel`, `HomeAnimations.js` | 15, 18b, 18d, 83d; stelle e banner: prova |
 | R22 | Area admin solo con `adminRoles` uguale a `Boolean.TRUE`, controllato due volte: da `AuthFilter` su `/admin/*` e `/Admin`, e da `AdminControl` | `AuthFilter`, `AdminControl` | 59–67, 68a, 68b |
 | R23 | Uno sconto non salvato (fuori da 0–100, non numerico, prodotto inesistente o errore del database) porta alla pagina di errore, non alla pagina dei prodotti | `AdminControl`, `AzioniAdminModel` | 35b, 69, 69b, 69c, 69e |
-| R24 | Nuovo prodotto: id generato dal database, data di inserimento di oggi, unità e sottocategoria (facoltativa) scelte nel form, due immagini (principale e secondaria) | `AdminControl`, `AzioniAdminModel` | 34a, 34c, 34d; prova |
+| R24 | Nuovo prodotto: id generato dal database, data di inserimento di oggi, unità e sottocategoria (facoltativa) scelte nel form, due immagini (principale e secondaria) | `AdminControl`, `AzioniAdminModel` | 34a, 34c, 34d, 69j, 69o; prova |
 | R25 | "Non trovato" si rappresenta con un oggetto vuoto, una lista vuota o −1, mai con `null`, nei DAO di `Model` | DAO | 12, 23b, 31, 32a, 32b, 33, 33c, 33e, 33g, 38b, 38d |
 | R26 | Alla conferma la giacenza di ogni prodotto diminuisce della quantità ordinata; se non basta l'ordine non viene confermato e l'utente va alla pagina di errore | `confermaOrdine`, `CartControl` | 24c, 26g, 76c; prova |
 | R27 | I campi di un nuovo prodotto sono controllati anche sul server: nome, descrizione, categoria e colorazione non vuoti; prezzo e grammatura numeri finiti maggiori di 0; giacenza intera non negativa; sconto intero da 0 a 100 (0 se manca); unità `g` o `ml`. Se un controllo fallisce, l'admin torna al form | `AdminControl.prodottoDalForm` | 69f, 69g |
-| R28 | Al login di un ospite i prodotti del suo carrello vengono uniti al carrello salvato: per un prodotto già presente le quantità si sommano | `UserControl` | 53b, 53d; prova |
+| R28 | Al login di un ospite i prodotti del suo carrello vengono uniti al carrello salvato: per un prodotto già presente le quantità si sommano | `UserControl` | 53b, 53d–53g; prova |
 
 ## 7. Componenti e contratti
 
@@ -327,12 +327,13 @@ il chiamante deve assicurare: nessun metodo le controlla, salvo dove è detto.
 
 | Gruppo | Classi | Casi delle loro classi di test |
 |---|---|---|
-| Nel perimetro di JaCoCo e PIT ([coverage.md](../coverage.md), [mutation.md](../mutation.md)) | `CartModel`, `ProductModel`, `UserModel`, `RecensioneModel`, `CartBean`, `ProductBean`, `AzioniAdminModel` | 204; mutation score 96% (PIT esegue i 238 casi dei package `Model` e `admin`) |
-| Testate, fuori dal perimetro | `UserControl`, `AuthFilter`, `CartControl`, `ProductControl`, `AdminControl`, `IMGmodel`, `Html`, `RecensioneBean` | 179 |
-| Non testate | `StarControl`, `GetPicturesControl`, `LocalServer`, le JSP e gli script; `UserBean` e `OrdineBean` solo attraverso i DAO e le servlet | — |
+| Testate, anche con la mutation analysis ([mutation.md](../mutation.md)) | `CartModel`, `ProductModel`, `UserModel`, `RecensioneModel`, `CartBean`, `ProductBean`, `AzioniAdminModel` | 208; mutation score 96% (PIT esegue i 267 casi dei package `Model` e `admin`) |
+| Testate, senza mutation analysis | `UserControl`, `AuthFilter`, `CartControl`, `ProductControl`, `AdminControl`, `StarControl`, `GetPicturesControl`, `ErroriServlet`, `IMGmodel`, `Html`, `RecensioneBean` | 255 |
+| Non testate | `LocalServer`, le JSP e gli script; `UserBean` e `OrdineBean` solo attraverso i DAO e le servlet | — |
 
-Servlet non testate, JSP e script sono stati provati con l'applicazione avviata (colonna "Verifica":
-*prova*).
+Tutte le classi sono nel calcolo della copertura di JaCoCo; il codice Java rimasto senza test è elencato,
+con il motivo, in [coverage.md](../coverage.md#2-analisi). Le JSP, gli script e i flussi completi sono stati
+provati con l'applicazione avviata (colonna "Verifica": *prova*).
 
 ### 7.2 Bean
 
@@ -387,9 +388,9 @@ restano al valore iniziale:
 | Metodo | Contratto | Verifica |
 |---|---|---|
 | `isEmpty()` | vero se e solo se i dieci campi confrontati da `equals` hanno il valore iniziale: `ID` −1; `nome`, `descrizione`, `unita`, `categoria`, `colorazione` vuoti; `prezzo`, `grammatura`, `QTAmagazzino`, `percentualeSconto` uguali a 0. Richiede che quelle stringhe non siano `null` | 10d, 12 |
-| `equals(o)` | falso con `null` o con un oggetto di un'altra classe; altrimenti vero se e solo se sono uguali `ID`, `nome`, `descrizione`, `prezzo`, `grammatura`, `unita`, `categoria`, `QTAmagazzino`, `percentualeSconto`, `colorazione`. Non conta `subCategoria`, `QTAordinata`, `votazione`, `Nrecensioni`, `DataInserimento`, `prezzoAllAcquisto` | 10b, 10c |
+| `equals(o)` | falso con `null` o con un oggetto di un'altra classe; altrimenti vero se e solo se sono uguali `ID`, `nome`, `descrizione`, `prezzo`, `grammatura`, `unita`, `categoria`, `QTAmagazzino`, `percentualeSconto`, `colorazione`. Non conta `subCategoria`, `QTAordinata`, `votazione`, `Nrecensioni`, `DataInserimento`, `prezzoAllAcquisto` | 10b, 10c, 10g |
 | `hashCode()` | calcolato sugli stessi dieci campi: oggetti uguali per `equals` hanno lo stesso valore | 10 |
-| `StartoJSON()` | richiede `DataInserimento` non `null`, quindi un bean letto da `doRetrieveAll` o dalle letture per categoria; restituisce `{"ID":…,"votazione":…,"Nrecensioni":…,"DataInserimento":"aaaa-mm-gg"}` | prova |
+| `StartoJSON()` | richiede `DataInserimento` non `null`, quindi un bean letto da `doRetrieveAll` o dalle letture per categoria; restituisce `{"ID":…,"votazione":…,"Nrecensioni":…,"DataInserimento":"aaaa-mm-gg"}` | 83d |
 | getter e setter | i getter non modificano niente; i setter non controllano i valori | — |
 
 **Vincoli di dominio**, candidati a diventare invarianti: `prezzo` > 0, `grammatura` > 0,
@@ -405,7 +406,7 @@ prodotti del dump li rispettano tutti.
 |---|---|---|---|
 | `UserBean` | `ID` 0, stringhe vuote, `DataNascita` 1/1/1970, `cartID` −1, `permessiAdmin` falso | il bean iniziale (`ID` 0) | `password` contiene l'hash; `cartID` è letto solo da `getUserTramiteCredenziali`. Solo getter e setter |
 | `OrdineBean` | `idOrdine` 0, totale e IVA 0, stringhe vuote, `prodotti` `null` | `idOrdine` 0 con lista di prodotti vuota: `getOrdineById` imposta sempre la lista | `dataInoltro` è una stringa aaaa-mm-gg. Solo getter e setter |
-| `RecensioneBean` | `ID`, `votazione`, `PRODOTTO_ID`, `userID` −1; `dataInserimento` 1/1/1970; `commento` vuoto | il bean iniziale | `isEmpty()` è vero se e solo se tutti i campi hanno il valore iniziale (un commento `null` conta come vuoto): test 38a, 38c, 38d. `equals` e `hashCode` usano `ID`, `votazione`, `PRODOTTO_ID`, `userID`, `dataInserimento` e `commento`: test 10e, 10f |
+| `RecensioneBean` | `ID`, `votazione`, `PRODOTTO_ID`, `userID` −1; `dataInserimento` 1/1/1970; `commento` vuoto | il bean iniziale | `isEmpty()` è vero se e solo se tutti i campi hanno il valore iniziale (un commento `null` conta come vuoto): test 10k, 10l, 38a, 38c, 38d. `equals` e `hashCode` usano `ID`, `votazione`, `PRODOTTO_ID`, `userID`, `dataInserimento` e `commento`: test 10e, 10f, 10h–10j |
 
 ### 7.3 DAO
 
@@ -513,14 +514,14 @@ se un controllo di R27 fallisce.
 
 | Azione | Effetto | Risposta | Verifica |
 |---|---|---|---|
-| `inserisciProdotto` | `prodottoDalForm`; se il prodotto è valido e viene inserito, salva le immagini dei campi `immagine1` (principale) e `immagine2` (secondaria) con l'id generato | redirect alla scheda del nuovo prodotto; se non valido o non inserito, al form | 69f, 69g; salvataggio: prova |
-| `readallEditPrice` | mette in sessione l'intero catalogo (`products`) | redirect a `/admin/modificaProdotto.jsp` | solo il ruolo (68a, 68b); prova |
-| `visualizzaUtenti` | mette in sessione gli utenti (`listaUtenti`) | redirect a `/admin/visualizzaUtenti.jsp` | solo il ruolo (68a, 68b) |
+| `inserisciProdotto` | `prodottoDalForm`; se il prodotto è valido e viene inserito, salva le immagini dei campi `immagine1` (principale) e `immagine2` (secondaria) con l'id generato | redirect alla scheda del nuovo prodotto; se non valido o non inserito, al form | 69f, 69g, 69j–69l, 69o |
+| `readallEditPrice` | mette in sessione l'intero catalogo (`products`) | redirect a `/admin/modificaProdotto.jsp` | 68a, 68b, 69i, 69m |
+| `visualizzaUtenti` | mette in sessione gli utenti (`listaUtenti`) | redirect a `/admin/visualizzaUtenti.jsp` | 68a, 68b, 69i, 69n |
 | `impostaSconto` | con `id` e `sconto` interi e lo sconto valido, `modificaSconto(id, sconto)` | se salvato, forward a `/admin/modificaProdotto.jsp`; altrimenti redirect a `/Error.jsp` (R23) | 69, 69b, 69c, 69e |
 | mancante, vuota o sconosciuta | nessuno | redirect a `/Error.jsp` | 69d |
 
-Se il salvataggio di un'immagine fallisce dopo l'inserimento del prodotto, l'eccezione porta alla pagina di
-errore di `web.xml`.
+Se il salvataggio di un'immagine fallisce dopo l'inserimento del prodotto, l'errore va nel log e la risposta
+è 500 (`Error500.jsp`), così l'admin sa che l'immagine manca (69k).
 
 #### `UserControl` (`/User`)
 
@@ -533,7 +534,7 @@ Le risposte JSON contengono il solo campo `val`: `"1"` se l'operazione è riusci
 | `DatiUtente` | `userID` in sessione | legge i dati dell'utente | forward ad `AreaUtente.jsp`; senza login, forward a `LoginRegistrazione.jsp`; errore del database: redirect a `/Error.jsp` | 55, 55b, 56 |
 | `logout` | — | invalida la sessione | forward a `LoginRegistrazione.jsp` | 57 |
 | altra azione | — | — | forward a `Home.jsp` | 58 |
-| nessuna azione | — | — | risposta vuota | codice |
+| nessuna azione | — | — | risposta vuota | 58c |
 
 #### `CartControl` (`/Cart`)
 
@@ -552,26 +553,27 @@ quantità di `p` nel carrello (0 se assente) è minore della giacenza di `p`.
 | `confermaOrdine` | — | con il carrello non vuoto, `confermaOrdine(indirizzo, cartID, userID, prodotti)`; poi carrello vuoto e `cartID` uguale all'id restituito | ospite: redirect al login; carrello vuoto: redirect al carrello; riuscita: redirect a `/Cart?action=getOrdineStorico&id=<ordine confermato>`; errore o giacenza insufficiente: redirect a `/Error.jsp`, carrello invariato | 76, 76b, 76c, 76d |
 | `getOrdineStorico&id` | — | `getOrdineById(userID, id)` | forward a `/ordineStorico.jsp`; ordine non trovato: 404; errore del database: redirect a `/Error.jsp`; ospite: redirect al login | 76d, 77, 77c, 77d |
 | `StoricoCompletoOrdini` | — | `getAllOrdine(userID)` | forward a `/StoricoOrdini.jsp`; errore del database: redirect a `/Error.jsp`; ospite: redirect al login | 76d, 77b, 77d |
-| `visualizza`, mancante o sconosciuta | — | — | forward a `/Cart.jsp` | 72, 72b, 74 |
+| `visualizza`, mancante o sconosciuta | — | — | forward a `/Cart.jsp` | 72, 72b, 72c, 74, 74g |
 
 Con un `id` mancante o non numerico (`aggiungi`, `aumentaQTA`, `decrementaQTA`, `elimina`,
 `getOrdineStorico`) la risposta è 400 e il carrello non cambia (test 75). Un errore del database nelle
-azioni sul carrello viene solo stampato e la risposta è quella di un'azione riuscita (L03).
+azioni sul carrello viene solo scritto nel log e la risposta è quella di un'azione riuscita (L03).
 
 #### `ProductControl` (`/`)
 
 | Metodo e azione | Parametri | Effetto | Risposta | Verifica |
 |---|---|---|---|---|
-| GET senza azione | `page`, `limit` | `doRetrieveAll("ID", offset, limit)` (R19) | forward a `Home.jsp` con `products`, `currentPage`, `limit`; errore del database: 500 | 71e |
-| GET `read` | `ProductID` | prodotto, recensione dell'utente (ID −1 per l'ospite) e recensioni del prodotto | forward a `productView.jsp`; `ProductID` mancante, non numerico o di un prodotto inesistente: 404 | 71c, 71d |
-| GET `readall` | — | `doRetrieveByCat("all", "ID")` | forward a `Home.jsp` | prova |
-| GET `readbycat` | `category` | `doRetrieveByCat(category, "ID")` | forward a `Home.jsp` | prova |
-| GET `readbysubcat` | `category`, `subcategory` | `doRetrieveBySubCat(category, subcategory, "ID")` | forward a `Home.jsp` | prova |
-| GET `dettagliBarraRicercaJSON` | `input` | `doRetrieveByInput(input)` | JSON della ricerca | prova |
-| GET con altra azione | — | — | risposta vuota | codice |
+| GET senza azione | `page`, `limit` | `doRetrieveAll("ID", offset, limit)` (R19) | forward a `Home.jsp` con `products`, `currentPage`, `limit`; errore del database: 500 | 71e, 71j |
+| GET `read` | `ProductID` | prodotto, recensione dell'utente (ID −1 per l'ospite) e recensioni del prodotto | forward a `productView.jsp`; `ProductID` mancante, non numerico o di un prodotto inesistente: 404 | 71c, 71d, 71k |
+| GET `readall` | — | `doRetrieveByCat("all", "ID")` | forward a `Home.jsp`; errore del database: 500 | 71f, 71h |
+| GET `readbycat` | `category` | `doRetrieveByCat(category, "ID")` | forward a `Home.jsp` | 71h |
+| GET `readbysubcat` | `category`, `subcategory` | `doRetrieveBySubCat(category, subcategory, "ID")` | forward a `Home.jsp` | 71h |
+| GET `dettagliBarraRicercaJSON` | `input` | `doRetrieveByInput(input)` | JSON della ricerca | 71i |
+| GET con altra azione | — | — | risposta vuota | 71l |
 | POST `recensione`, `modificaRecensione` | `productID`, `punteggio`, `commento`, `recensioneID` | `salvaRecensione` (R16, R17) | `{"val":"1"}` solo se la recensione è stata salvata, altrimenti `{"val":"0"}` | 70–71b |
+| POST con altra azione o senza azione | — | — | risposta vuota | 71m |
 
-Nelle azioni GET un errore del database produce un'eccezione e la pagina di errore di `web.xml`.
+Nelle azioni GET un errore del database va nel log e la risposta è 500 (`Error500.jsp`): l'eccezione non arriva a Tomcat (71f, 71j).
 
 `salvaRecensione` restituisce falso senza usare il database se in sessione non c'è `userID`, se
 `productID` o `punteggio` non sono numeri o se il punteggio è fuori da 1–5. Per una modifica restituisce
@@ -591,11 +593,11 @@ JSP per tutto il resto del testo mostrato.
 
 - `StarControl` (`/StarControl`) restituisce un array JSON con ID, votazione, numero di recensioni e data
   di inserimento di tutti i prodotti del catalogo, letti con `doRetrieveAll("ID", 0, 9999)`; `[]` con il
-  catalogo vuoto, 500 con un errore del database. Lo usa `HomeAnimations.js` (R21).
+  catalogo vuoto, 500 con un errore del database (test 83–83d). Lo usa `HomeAnimations.js` (R21).
 - `GetPicturesControl` (`/getPicture`) restituisce i byte dell'immagine indicata da `IDpic` e `ruolo`
   (`principale` se manca), con tipo `image/png` per i file con la firma PNG e `image/jpeg` per gli altri,
   dichiarato prima dei byte (`tipoImmagine`). `IDpic` mancante o non numerico: 400; nessuna immagine: 404,
-  e le pagine mostrano un'immagine di riserva; errore del database: 500.
+  e le pagine mostrano un'immagine di riserva; errore del database: 500 (test 82–82f).
 
 ### 7.5 Validazione degli input
 
@@ -611,7 +613,7 @@ contiene solo spazi conta come vuoto. Login e registrazione inviano i parametri 
 | data di nascita | una data esistente nel formato aaaa-mm-gg, senza altro testo (`LocalDate.parse`), non futura e successiva a "oggi meno 100 anni": oggi è accettata, domani ed esattamente 100 anni fa no | stesso intervallo | 45, 45b, 46, 46b |
 | email | `^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$` | stessa espressione | 43 |
 | indirizzo | obbligatorio | obbligatorio, composto da regione, provincia, comune e CAP coerenti tra loro secondo i file JSON | 47 |
-| password | da 8 a 20 caratteri; almeno una maiuscola, una minuscola, una cifra e un carattere che non sia lettera, cifra o spazio | stessa regola | 41, 41b, 42 |
+| password | da 8 a 20 caratteri, senza fine riga; almeno una maiuscola, una minuscola, una cifra e un carattere che non sia lettera, cifra o spazio | stessa regola | 41, 41b, 41c, 42 |
 | password al login | stessa regola, con username alfanumerico | stessa regola | 51, 52 |
 | punteggio della recensione | intero da 1 a 5 | da 1 a 5 stelle | 70, 70b |
 | commento della recensione | nessun vincolo; escape HTML | nessuno | 70, 79 |
@@ -719,9 +721,8 @@ magazzino. `CartBean` non è protetto da richieste contemporanee della stessa se
 | redirect a `Error.jsp` | errore del database al login, nei dati utente e nello storico; conferma dell'ordine fallita o con giacenza insufficiente; sconto non salvato; azione admin mancante o sconosciuta |
 | risposta 400 | `id` mancante o non numerico nelle azioni del carrello; `IDpic` non valido |
 | risposta 404 | prodotto inesistente nel carrello o nella scheda; ordine non trovato; immagine mancante |
-| risposta 500 (`Error500.jsp`) | errore del database nella home paginata, in `StarControl` e nelle immagini |
-| eccezione al container (pagina di errore di `web.xml`) | errori del database nelle altre pagine del catalogo; immagine del nuovo prodotto non salvata |
-| errore solo stampato | azioni sul carrello, copia e unione del carrello dell'ospite, caricamento di prodotti e utenti nell'area admin (L03) |
+| risposta 500 (`Error500.jsp`) | errore del database nelle pagine del catalogo, in `StarControl` e nelle immagini; immagine del nuovo prodotto non salvata; `IOException` e `ServletException` che uscirebbero da una servlet (`ErroriServlet`) |
+| errore solo nel log | azioni sul carrello, copia e unione del carrello dell'ospite, caricamento di prodotti e utenti nell'area admin (L03) |
 
 **Sicurezza.**
 - Accesso all'area admin controllato due volte (R22).
@@ -742,10 +743,9 @@ Scelte che restano nel sistema e che le specifiche devono tenere presenti.
 |---|---|---|
 | L01 | `ProductModel.doDelete` è verificato dal test 19 ma nessuna servlet lo usa; se venisse usato cancellerebbe a cascata anche le righe degli ordini conclusi | va specificato come metodo del DAO, sapendo che non fa parte di nessun flusso |
 | L02 | Password con SHA-256 senza sale e senza limite ai tentativi di login; il logout è una richiesta GET, come prevede il test 57 | — |
-| L03 | Nelle azioni sul carrello, nella copia e nell'unione del carrello dell'ospite e nel caricamento delle liste dell'area admin un errore del database viene solo stampato e la risposta è quella di un'azione riuscita | le postcondizioni di queste azioni valgono solo se il database risponde |
+| L03 | Nelle azioni sul carrello, nella copia e nell'unione del carrello dell'ospite e nel caricamento delle liste dell'area admin un errore del database viene solo scritto nel log e la risposta è quella di un'azione riuscita | le postcondizioni di queste azioni valgono solo se il database risponde |
 | L04 | Nei DAO di `Model` alcune condizioni scelgono solo quale messaggio stampare (7 mutanti equivalenti, [mutation.md](../mutation.md)) | non hanno effetti da specificare |
 | L05 | Il vincolo `CHECK` di `ordine` è applicato da MariaDB e da MySQL 8.0.16 in poi; le versioni precedenti di MySQL lo accettano ma lo ignorano. L'unicità del carrello (UNIQUE) vale con qualsiasi versione. L'applicazione è stata provata solo su MariaDB | — |
-| L06 | `StarControl` e `GetPicturesControl` non hanno test di unità: sono verificate solo con l'applicazione avviata | i loro contratti (7.4) sono "prova", non "test" |
 
 ## 11. Indicazioni per il Lab 5
 

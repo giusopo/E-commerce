@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.description;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
@@ -36,6 +37,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -48,8 +50,8 @@ import testutil.ServletMocks.RichiestaFinta;
 import testutil.ServletMocks.RispostaFinta;
 
 /**
- * Test 70-71g di pianoTest.md: inserimento e modifica delle recensioni (doPost di ProductControl), scheda
- * del prodotto e parametri della home (doGet).
+ * Test 70-71m di pianoTest.md: inserimento e modifica delle recensioni (doPost di ProductControl), scheda
+ * del prodotto, home, pagine per categoria e barra di ricerca (doGet), azioni sconosciute.
  *
  * La risposta JSON {"val":"1"} dice al client che la recensione è stata salvata, {"val":"0"} che non lo
  * è stata. Classi di equivalenza del punteggio: valido (valori limite 1 e 5), sotto l'intervallo (0),
@@ -62,7 +64,7 @@ import testutil.ServletMocks.RispostaFinta;
  * sono oggetti finti.
  */
 @ExtendWith(MockitoExtension.class)
-@DisplayName("ProductControl - recensioni dei prodotti")
+@DisplayName("ProductControl - recensioni, scheda, catalogo e ricerca")
 class ProductControlTest {
 
     private static final int ID_UTENTE = 42;
@@ -206,6 +208,20 @@ class ProductControlTest {
                 () -> assertEquals("0", risposta.val(), "Senza login la recensione non può essere salvata"));
     }
 
+    // recensioniProdotto.js manda sempre il commento, anche vuoto; una richiesta scritta a mano può ometterlo.
+    @Test
+    @DisplayName("70e - recensione senza il campo commento: salvata con un commento vuoto e risposta val 1")
+    void recensione_commentoAssente_salvataConCommentoVuoto() throws Exception {
+        RichiestaFinta richiesta = daUtenteLoggato(recensione("recensione", "4").parametro("commento", null));
+
+        servlet.doPost(richiesta.get(), risposta.get());
+
+        assertAll(
+                () -> verify(recensioni, description("La recensione va salvata con un commento vuoto, non null"))
+                        .addRecensione(ID_UTENTE, ID_PRODOTTO, 4, ""),
+                () -> assertEquals("1", risposta.val(), "Una recensione salvata deve dare val 1"));
+    }
+
     @Test
     @DisplayName("71 - modifica della propria recensione: modificata e risposta val 1")
     void modificaRecensione_recensioneDellUtente_modificataERispostaPositiva() throws Exception {
@@ -323,5 +339,110 @@ class ProductControlTest {
                 "L'errore non deve uscire dalla servlet (regola S1989 di SonarQube)");
 
         verify(risposta.get()).sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+    }
+
+    // Le tre pagine del catalogo raggiungibili dal menu: tutti i prodotti, una categoria, una
+    // categoria con la sottocategoria. Ognuna chiede al DAO i prodotti giusti e li passa alla home.
+    @ParameterizedTest(name = "[{index}] action={0}, category={1}, subcategory={2}")
+    @CsvSource(value = {"readall, NULL, NULL", "readbycat, Viso, NULL", "readbysubcat, Viso, Fondotinta"},
+            nullValues = "NULL")
+    @DisplayName("71h - pagine del catalogo: prodotti della categoria richiesta passati alla home")
+    void catalogo_categoriaRichiesta_prodottiPassatiAllaHome(String azione, String categoria, String sottocategoria)
+            throws Exception {
+        ProductBean prodotto = new ProductBean();
+        prodotto.setID(ID_PRODOTTO);
+        List<ProductBean> catalogo = new ArrayList<>(List.of(prodotto));
+        if (sottocategoria != null) {
+            when(productModel.doRetrieveBySubCat(categoria, sottocategoria, "ID")).thenReturn(catalogo);
+        } else {
+            // readall non ha parametri: chiede tutte le categorie
+            when(productModel.doRetrieveByCat(categoria == null ? "all" : categoria, "ID")).thenReturn(catalogo);
+        }
+        RichiestaFinta richiesta = new RichiestaFinta("", "/").parametro("action", azione)
+                .parametro("category", categoria).parametro("subcategory", sottocategoria);
+
+        servlet.doGet(richiesta.get(), risposta.get());
+
+        assertAll(
+                () -> verify(richiesta.get()).setAttribute("products", catalogo),
+                () -> verify(contesto, description("Si va alla home")).getRequestDispatcher("/Home.jsp"),
+                () -> verify(dispatcher).forward(richiesta.get(), risposta.get()));
+    }
+
+    @Test
+    @DisplayName("71i - barra di ricerca: il JSON dei prodotti trovati è la risposta, in UTF-8")
+    void ricerca_testoInserito_rispostaJson() throws Exception {
+        String trovati = "[{\"ID\":12,\"nome\":\"Rossetto\"}]";
+        when(productModel.doRetrieveByInput("ross")).thenReturn(new StringBuilder(trovati));
+        RichiestaFinta richiesta = new RichiestaFinta("", "/").parametro("action", "dettagliBarraRicercaJSON")
+                .parametro("input", "ross");
+
+        servlet.doGet(richiesta.get(), risposta.get());
+
+        assertAll(
+                () -> verify(risposta.get()).setContentType("application/json"),
+                () -> verify(risposta.get()).setCharacterEncoding("UTF-8"),
+                () -> assertEquals(trovati, risposta.testo()),
+                () -> verify(dispatcher, never().description("La ricerca non cambia pagina")).forward(any(), any()));
+    }
+
+    @Test
+    @DisplayName("71j - errore del database nella home: risposta 500 e nessuna pagina")
+    void home_erroreDatabase_risposta500() throws Exception {
+        when(productModel.doRetrieveAll("ID", 0, 15)).thenThrow(new SQLException("database non raggiungibile"));
+
+        servlet.doGet(new RichiestaFinta("", "/").get(), risposta.get());
+
+        assertAll(
+                () -> verify(risposta.get()).sendError(eq(HttpServletResponse.SC_INTERNAL_SERVER_ERROR), anyString()),
+                () -> verify(dispatcher, never()).forward(any(), any()));
+    }
+
+    @Test
+    @DisplayName("71k - scheda vista da un utente loggato: la pagina riceve la sua recensione del prodotto")
+    void read_utenteLoggato_recensioneDellUtente() throws Exception {
+        ProductBean prodotto = new ProductBean();
+        prodotto.setID(ID_PRODOTTO);
+        prodotto.setNome("Rossetto");
+        RecensioneBean propria = recensioneSalvata(ID_RECENSIONE_PROPRIA, ID_UTENTE);
+        when(productModel.doRetrieveByKey(ID_PRODOTTO)).thenReturn(prodotto);
+        when(recensioni.getRecensione(ID_UTENTE, ID_PRODOTTO)).thenReturn(propria);
+        RichiestaFinta richiesta = daUtenteLoggato(new RichiestaFinta("", "/").parametro("action", "read")
+                .parametro("ProductID", String.valueOf(ID_PRODOTTO)));
+
+        servlet.doGet(richiesta.get(), risposta.get());
+
+        assertAll(
+                () -> verify(richiesta.get()).setAttribute("recensione", propria),
+                () -> verify(dispatcher).forward(richiesta.get(), risposta.get()));
+    }
+
+    // --- Azioni che le pagine non inviano ---
+
+    @Test
+    @DisplayName("71l - azione sconosciuta nella GET: nessun accesso al database, nessuna pagina e risposta vuota")
+    void doGet_azioneSconosciuta_nessunaPagina() throws Exception {
+        RichiestaFinta richiesta = new RichiestaFinta("", "/").parametro("action", "sconosciuta");
+
+        servlet.doGet(richiesta.get(), risposta.get());
+
+        assertAll(
+                () -> verifyNoInteractions(productModel, recensioni, dispatcher),
+                () -> verify(risposta.get(), never()).sendError(anyInt()),
+                () -> assertEquals("", risposta.testo(), "Per un'azione sconosciuta non c'è niente da rispondere"));
+    }
+
+    @ParameterizedTest(name = "[{index}] action = {0}")
+    @NullSource
+    @ValueSource(strings = "sconosciuta")
+    @DisplayName("71m - azione mancante o sconosciuta nella POST: nessun accesso al database e risposta vuota")
+    void doPost_azioneMancanteOSconosciuta_nessunaRisposta(String azione) throws Exception {
+        RichiestaFinta richiesta = daUtenteLoggato(new RichiestaFinta("", "/").parametro("action", azione));
+
+        servlet.doPost(richiesta.get(), risposta.get());
+
+        assertAll(
+                () -> verifyNoInteractions(productModel, recensioni),
+                () -> assertEquals("", risposta.testo(), "Senza un'azione sulle recensioni non c'è niente da rispondere"));
     }
 }

@@ -7,7 +7,7 @@ fonte, sono raccolte in [design.md](design.md).
 
 Nei test dei DAO e di `IMGmodel` il database viene sostituito da mock di `DataSource`, `Connection`, `PreparedStatement` e `ResultSet`.
 
-Nei test di `UserControl`, `AuthFilter`, `AdminControl`, `ProductControl` e `CartControl` la richiesta, la risposta e la sessione HTTP sono oggetti finti creati con Mockito, e i DAO sono mock.
+Nei test delle servlet e di `AuthFilter` la richiesta, la risposta e la sessione HTTP sono oggetti finti creati con Mockito, e i DAO sono mock (o, per le servlet che li creano da sé, il loro DataSource).
 
 ## 1. `CartBeanTest` (carrello ospite), `ProductBeanTest` e `RecensioneBeanTest`
 
@@ -32,6 +32,12 @@ Nei test di `UserControl`, `AuthFilter`, `AdminControl`, `ProductControl` e `Car
 | 10d | `isEmpty_unSoloCampoValorizzato_false` | Test parametrizzato sui 10 campi: un bean appena creato è vuoto, ma basta valorizzare un solo campo perché `isEmpty()` restituisca `false`. |
 | 10e | `recensioniUguali_stessoHashCode` | Due `RecensioneBean` uguali secondo `equals()` hanno lo stesso `hashCode()`. |
 | 10f | `autoreDiverso_recensioniDiverse` | Due recensioni che differiscono solo per l'autore (`userID`) non sono uguali. |
+| 10g | `equals_stessoOggetto_true` | Un `ProductBean` è uguale a sé stesso: `equals()` è riflessivo. |
+| 10h | `equals_unSoloCampoDiverso_recensioniDiverse` | Test parametrizzato sugli altri cinque campi confrontati da `equals()` (ID, data, votazione, commento, prodotto): due recensioni che differiscono in un solo campo non sono uguali. |
+| 10i | `equals_nullOAltraClasse_false` | `equals()` di `RecensioneBean` restituisce `false` se l'altro oggetto è `null` o appartiene a un'altra classe. |
+| 10j | `equals_stessoOggetto_true` | Una `RecensioneBean` è uguale a sé stessa. |
+| 10k | `isEmpty_unSoloCampoValorizzato_false` | Test parametrizzato sui sei campi: una recensione appena creata è vuota, ma basta valorizzare un solo campo perché `isEmpty()` restituisca `false`. |
+| 10l | `isEmpty_commentoNull_true` | Un commento `null` conta come vuoto, come il commento `""` del costruttore: con gli altri campi di default `isEmpty()` restituisce `true`. |
 
 ## 2. `ProductModelTest`
 
@@ -149,8 +155,11 @@ Nei test di `UserControl`, `AuthFilter`, `AdminControl`, `ProductControl` e `Car
 | 39 | `register_datiValidi_utenteSalvatoConPasswordCifrata` | Con dati validi l'utente viene salvato una sola volta, con la password cifrata in SHA-256 e mai in chiaro. La risposta è `val 1`. |
 | 40 | `register_carrelloOspitePieno_prodottiCopiatiNelNuovoCarrello` | I prodotti del carrello dell'ospite vengono copiati nel carrello del nuovo utente, con le stesse quantità. |
 | 40b | `register_carrelloNonCopiabile_nessunProdottoCopiato` | Test parametrizzato: se il carrello dell'ospite è vuoto, o se il carrello del nuovo utente non viene trovato, nessun prodotto viene copiato, ma la registrazione riesce comunque. |
+| 40c | `register_carrelloNuovoUtenteNonLetto_registrazioneRiuscita` | Se il carrello del nuovo utente non si può leggere (errore del database), i prodotti dell'ospite non vengono copiati, ma la registrazione riesce: l'errore va nel log. |
+| 40d | `register_prodottoNonCopiato_altriCopiatiERegistrazioneRiuscita` | Se un prodotto dell'ospite non si può copiare, gli altri vengono copiati comunque e la registrazione riesce. |
 | 41 | `register_passwordDebole_registrazioneRifiutata` | Test parametrizzato: vengono rifiutate le password troppo corte (7 caratteri), troppo lunghe (21) o prive di maiuscola, minuscola, cifra o carattere speciale. La risposta è `val 0` e l'utente non viene salvato. |
 | 41b | `register_passwordAiLimitiDiLunghezza_registrazioneAccettata` | Test parametrizzato con i valori limite validi: le password di 8 e di 20 caratteri vengono accettate. |
+| 41c | `register_passwordConFineRiga_registrazioneRifiutata` | Test parametrizzato: una password con un fine riga (CR LF o U+2028) viene rifiutata anche se ha tutti i caratteri richiesti. Le vecchie regex usavano `.`, che non riconosce i fine riga. |
 | 42 | `register_passwordVuota_registrazioneRifiutata` | Una password vuota viene rifiutata, anche se il suo hash non è vuoto. |
 | 43 | `register_emailNonValida_registrazioneRifiutata` | Un'email in formato non valido viene rifiutata. |
 | 44 | `register_telefonoNonValido_registrazioneRifiutata` | Test parametrizzato: viene rifiutato un telefono con lettere, con 9 cifre o con 11 cifre (i valori limite attorno alle 10 richieste). |
@@ -169,11 +178,14 @@ Nei test di `UserControl`, `AuthFilter`, `AdminControl`, `ProductControl` e `Car
 | 49 | `login_credenzialiCorrette_sessioneImpostata` | Test parametrizzato per un utente normale e per un admin: dopo il login la sessione contiene username, id, carrello, indirizzo e ruolo admin. La risposta è `val 1`. |
 | 50 | `login_passwordErrata_accessoNegato` | Con credenziali errate la risposta è `val 0` e la sessione non contiene alcun utente. |
 | 51 | `login_formatoNonValido_nessunAccessoAlDatabase` | Test parametrizzato: con uno username non alfanumerico o una password non conforme il DB non viene interrogato e l'utente torna alla pagina di login. |
-| 52 | `login_parametriMancanti_nessunaEccezione` | Senza username e password la richiesta non fallisce con un'eccezione e il DB non viene interrogato. |
+| 52 | `login_parametriMancanti_nessunaEccezione` | Test parametrizzato: senza username, senza password o senza entrambi la richiesta non fallisce con un'eccezione, il DB non viene interrogato e l'utente torna alla pagina di login. |
 | 53 | `login_sessioneGiaAttiva_datiNellaNuovaSessione` | Se un utente era già loggato, la vecchia sessione viene invalidata e i dati del nuovo login vengono salvati nella nuova sessione. |
 | 53b | `login_ospiteConCarrello_prodottiUnitiAlCarrelloSalvato` | Al login di un ospite i prodotti del suo carrello vengono uniti al carrello salvato: per un prodotto già presente la quantità si somma, uno nuovo viene inserito. Il carrello dell'ospite non resta in sessione. |
 | 53c | `login_ospite_idSessioneRinnovato` | Dopo il login di un ospite l'identificativo di sessione viene rinnovato (`changeSessionId`). |
 | 53d | `login_credenzialiErrate_sessioneECarrelloInvariati` | Con credenziali errate l'identificativo di sessione non cambia, il carrello salvato non viene toccato e quello dell'ospite resta in sessione. |
+| 53e | `login_ospiteConCarrelloVuoto_carrelloSalvatoNonToccato` | Al login di un ospite con il carrello vuoto il carrello salvato non viene né letto né modificato, e il login riesce. |
+| 53f | `login_carrelloSalvatoNonLetto_loginRiuscito` | Se il carrello salvato non si può leggere, i prodotti dell'ospite non vengono uniti, ma il login riesce: l'errore va nel log. |
+| 53g | `login_prodottoNonUnito_altriUnitiELoginRiuscito` | Se un prodotto dell'ospite non si può unire al carrello salvato, gli altri vengono uniti comunque e il login riesce. |
 | 54 | `login_erroreDatabase_redirectPaginaErrore` | Se il DB lancia un'eccezione, l'utente viene reindirizzato a `Error.jsp`. |
 | 55 | `datiUtente_utenteLoggato_forwardAreaUtente` | I dati dell'utente loggato vengono letti dal DB e passati ad `AreaUtente.jsp`. |
 | 55b | `datiUtente_erroreDatabase_redirectPaginaErrore` | Se la lettura dei dati dell'utente fallisce, l'utente va a `Error.jsp` e l'area utente non viene mostrata. |
@@ -181,6 +193,7 @@ Nei test di `UserControl`, `AuthFilter`, `AdminControl`, `ProductControl` e `Car
 | 57 | `logout_sessioneAttiva_sessioneInvalidataEForwardLogin` | Il logout, anche via GET, invalida la sessione e riporta l'utente alla pagina di login. |
 | 58 | `azioneSconosciuta_forwardHome` | Con un'azione sconosciuta l'utente viene riportato alla home. |
 | 58b | `logout_forwardFallito_risposta500` | Se la pagina dopo il logout non si può mostrare (`ServletException` dal forward), l'eccezione non esce dalla servlet e la risposta è 500 (regola S1989 di SonarQube). |
+| 58c | `azioneMancante_nessunEffetto` | Senza il parametro `action` la servlet non usa il database, non mostra pagine e non scrive nulla nella risposta. Con un'azione sconosciuta, invece, si va alla home (test 58). |
 
 ## 8. `AuthFilterTest`
 
@@ -208,14 +221,20 @@ Nei test di `UserControl`, `AuthFilter`, `AdminControl`, `ProductControl` e `Car
 | 69c | `impostaSconto_erroreDatabase_paginaDiErrore` | Come il test 69b, ma quando il database fallisce. |
 | 69d | `azioneMancanteOSconosciuta_utenteAdmin_paginaDiErrore` | Test parametrizzato: con un'azione mancante, vuota o sconosciuta l'admin viene reindirizzato a `Error.jsp`, senza usare i DAO. |
 | 69e | `impostaSconto_valoreNonValido_paginaDiErroreSenzaDao` | Test parametrizzato con i valori limite -1 e 101, uno sconto non numerico e un id non numerico: lo sconto non viene salvato e l'admin va a `Error.jsp`. |
-| 69f | `inserisciProdotto_campoNonValido_ritornoAlFormSenzaDao` | Test parametrizzato, una classe non valida per caso: nome, descrizione, categoria o colorazione vuoti o assenti, prezzo o grammatura 0, non numerici o infiniti, giacenza negativa o non intera, sconto 101, unità diversa da `g` e `ml`. Il DAO non viene chiamato e l'admin torna al form. |
+| 69f | `inserisciProdotto_campoNonValido_ritornoAlFormSenzaDao` | Test parametrizzato, una classe non valida per caso: nome, descrizione, categoria o colorazione vuoti o assenti, prezzo o grammatura 0, prezzo non numerico, prezzo o grammatura infiniti, giacenza negativa o non intera, sconto 101, unità diversa da `g` e `ml`. Il DAO non viene chiamato e l'admin torna al form. |
 | 69g | `inserisciProdotto_valoriAlLimite_prodottoPassatoAlDao` | Test parametrizzato con i valori limite validi: sconto 0 e 100, sconto lasciato vuoto (vale 0) e giacenza 0. Il prodotto viene passato al DAO. |
 | 69h | `azioneAdmin_redirectFallito_risposta500` | Se il redirect al login fallisce con una `IOException`, l'eccezione non esce dalla servlet e la risposta è 500 (regola S1989 di SonarQube). |
 | 69i | `elenchiAdmin_erroreDatabase_nessunElenco` | Test parametrizzato su `readallEditPrice` e `visualizzaUtenti`: se il database fallisce non esce nessuna eccezione, l'elenco non viene messo in sessione e l'admin torna alla pagina; l'errore va nel log (regola S4507 di SonarQube). |
+| 69j | `inserisciProdotto_riuscito_immaginiSalvateERedirectAllaScheda` | Prodotto inserito: l'immagine scelta nel form viene salvata con l'id generato dal database e il ruolo `principale`, quella lasciata vuota viene ignorata, e l'admin va alla scheda del nuovo prodotto. |
+| 69k | `inserisciProdotto_immagineNonSalvata_risposta500` | Prodotto inserito ma immagine non salvata per un errore del database: la risposta è 500, così l'admin sa che l'immagine manca, e non si va alla scheda. |
+| 69l | `inserisciProdotto_erroreDatabase_ritornoAlForm` | Se il database fallisce nell'inserimento l'admin torna al form e nessuna immagine viene salvata. |
+| 69m | `readallEditPrice_prodottiLetti_inSessione` | I prodotti letti dal DAO vanno in sessione e l'admin va alla pagina della modifica dei prezzi. |
+| 69n | `visualizzaUtenti_utentiLetti_inSessione` | Gli utenti letti dal DAO vanno in sessione e l'admin va alla pagina degli utenti. |
+| 69o | `inserisciProdotto_immaginiAssenti_prodottoInseritoSenzaImmagini` | Se la richiesta non contiene le parti delle immagini (`getPart` restituisce `null`), il prodotto viene inserito senza immagini e l'admin va alla scheda del nuovo prodotto. |
 
 ## 10. `ProductControlTest`
 
-Si testano l'inserimento e la modifica delle recensioni (`doPost`), la scheda del prodotto e i parametri della home (`doGet`). Le altre pagine del catalogo passano solo i dati dei DAO alle JSP e non sono testate.
+Si testano l'inserimento e la modifica delle recensioni (`doPost`), la scheda del prodotto, la home, le pagine per categoria e la barra di ricerca (`doGet`).
 
 | # | Test | Descrizione |
 |---|------|-------------|
@@ -223,6 +242,7 @@ Si testano l'inserimento e la modifica delle recensioni (`doPost`), la scheda de
 | 70b | `azioniRecensione_punteggioNonValido_nienteSalvatoERispostaNegativa` | Test parametrizzato su inserimento e modifica: con punteggio 0, 6 o non numerico la recensione non viene salvata e la risposta è `val 0`. |
 | 70c | `azioniRecensione_erroreDatabase_rispostaNegativa` | Test parametrizzato su inserimento e modifica: se il database fallisce la risposta è `val 0`. |
 | 70d | `azioniRecensione_utenteNonLoggato_nienteSalvatoERispostaNegativa` | Test parametrizzato su inserimento e modifica: senza login il database non viene usato e la risposta è `val 0`. |
+| 70e | `recensione_commentoAssente_salvataConCommentoVuoto` | Una recensione senza il parametro `commento` viene salvata con un commento vuoto, non `null`, e la risposta è `val 1`. |
 | 71 | `modificaRecensione_recensioneDellUtente_modificataERispostaPositiva` | L'utente modifica la propria recensione: viene salvata e la risposta è `val 1`. |
 | 71b | `modificaRecensione_recensioneDiUnAltroUtente_nonModificataERispostaNegativa` | Test parametrizzato: con l'id della recensione di un altro utente nessuna recensione viene modificata, sia se l'utente non ha recensito il prodotto sia se ne ha una propria. La risposta è `val 0`. |
 | 71c | `read_prodottoMancanteOInesistente_rispostaNotFound` | Test parametrizzato: con `ProductID` assente, non numerico o di un prodotto inesistente la risposta è 404, la scheda non viene mostrata e le recensioni non vengono lette. |
@@ -230,6 +250,12 @@ Si testano l'inserimento e la modifica delle recensioni (`doPost`), la scheda de
 | 71e | `home_paginaELimite_offsetCalcolato` | Test parametrizzato: la home legge i prodotti da `(page - 1) × limit`; pagina e limite mancanti, non numerici o minori di 1 valgono come la prima pagina da 15 prodotti. |
 | 71f | `readall_erroreDatabase_risposta500` | Se il database fallisce nella home per categoria la risposta è 500 e la pagina non viene mostrata: prima la `SQLException` diventava una `RuntimeException` lasciata a Tomcat (regola S1989 di SonarQube). |
 | 71g | `recensione_scritturaFallita_risposta500` | Se la risposta alla recensione non si può scrivere (`IOException`), l'eccezione non esce dalla servlet e la risposta è 500. |
+| 71h | `catalogo_categoriaRichiesta_prodottiPassatiAllaHome` | Test parametrizzato sulle pagine del menu (`readall`, `readbycat`, `readbysubcat`): il DAO viene chiamato con la categoria e la sottocategoria richieste e i prodotti passano alla home. |
+| 71i | `ricerca_testoInserito_rispostaJson` | Barra di ricerca: il JSON dei prodotti trovati per il testo inserito è la risposta, in UTF-8, senza cambiare pagina. |
+| 71j | `home_erroreDatabase_risposta500` | Se il database fallisce nella home la risposta è 500 e la pagina non viene mostrata. |
+| 71k | `read_utenteLoggato_recensioneDellUtente` | Per un utente loggato la scheda riceve la recensione che l'utente ha scritto sul prodotto. |
+| 71l | `doGet_azioneSconosciuta_nessunaPagina` | Con un'azione sconosciuta nella GET il database non viene usato, nessuna pagina viene mostrata e la risposta è vuota. |
+| 71m | `doPost_azioneMancanteOSconosciuta_nessunaRisposta` | Test parametrizzato: con un'azione mancante o sconosciuta nella POST le recensioni non vengono toccate e la risposta è vuota. |
 
 ## 11. `CartControlTest`
 
@@ -237,6 +263,7 @@ Si testano l'inserimento e la modifica delle recensioni (`doPost`), la scheda de
 |---|------|-------------|
 | 72 | `visualizza_ospiteSenzaCarrello_carrelloVuotoCreatoEMostrato` | Senza carrello in sessione ne viene creato uno vuoto e viene mostrato `Cart.jsp`, senza usare il database. |
 | 72b | `azioneMancanteOSconosciuta_carrelloMostrato` | Test parametrizzato: con azione mancante, vuota o sconosciuta la richiesta non fallisce e viene mostrato il carrello. |
+| 72c | `doPost_comeDoGet_carrelloMostrato` | Una richiesta POST viene gestita come la GET: senza carrello in sessione ne viene creato uno vuoto e viene mostrato `Cart.jsp`. |
 | 73 | `aggiungi_ospiteProdottoNuovo_aggiuntoConQuantitaUno` | L'ospite aggiunge un prodotto nuovo: entra nel carrello in sessione con quantità 1. |
 | 73b | `aggiungiEAumenta_ospiteProdottoPresente_quantitaIncrementata` | Test parametrizzato su `aggiungi` e `aumentaQTA`: un prodotto già nel carrello aumenta di 1 e non viene duplicato. |
 | 73c | `decrementaQTA_ospite_quantitaDiminuitaOProdottoTolto` | Test parametrizzato con il valore limite 1: da quantità 2 si passa a 1, da quantità 1 il prodotto viene tolto. |
@@ -248,6 +275,7 @@ Si testano l'inserimento e la modifica delle recensioni (`doPost`), la scheda de
 | 74d | `decrementaQTA_utenteLoggato_quantitaDiminuitaOProdottoTolto` | Test parametrizzato con il valore limite 1: con quantità 2 la quantità nel database diminuisce, con quantità 1 il prodotto viene tolto. |
 | 74e | `elimina_utenteLoggato_prodottoToltoDalDatabase` | `elimina` toglie il prodotto dal carrello del database, qualunque sia la quantità. |
 | 74f | `aggiungiEAumenta_utenteLoggatoAlLimiteDellaGiacenza_databaseNonModificato` | Come il test 73e, ma per l'utente loggato: il carrello del database non viene modificato. |
+| 74g | `visualizza_carrelloSalvatoNonLetto_carrelloInvariatoEMostrato` | Se il carrello salvato non si può leggere, l'errore va nel log: il carrello in sessione resta com'era e viene mostrato, senza una risposta di errore. |
 | 75 | `azioniConId_idNonValido_rispostaBadRequest` | Test parametrizzato sulle cinque azioni che leggono un id: con id non numerico o mancante la risposta è 400 e il carrello non viene modificato. |
 | 75b | `aggiungiEAumenta_prodottoInesistente_rispostaNotFound` | Test parametrizzato su `aggiungi` e `aumentaQTA`, per ospite e utente loggato: con l'id di un prodotto inesistente la risposta è 404 e il carrello non viene modificato. |
 | 76 | `confermaOrdine_utenteLoggato_ordineConfermatoENuovoCarrello` | La conferma passa al DAO indirizzo, carrello, utente e prodotti; in sessione restano un carrello vuoto e l'id del nuovo carrello restituito dalla conferma, poi viene mostrato l'ordine. |
@@ -302,13 +330,16 @@ Risposta comune agli errori che arrivano fino a `doGet` e `doPost` (regola S1989
 
 ## 16. `GetPicturesControlTest`
 
-Errori della servlet che invia le immagini dei prodotti. Il DataSource di `IMGmodel` si sostituisce come in `IMGmodelTest`.
+La servlet che invia le immagini dei prodotti. Il DataSource di `IMGmodel` si sostituisce come in `IMGmodelTest`.
 
 | # | Test | Descrizione |
 |---|------|-------------|
 | 82 | `immagine_idNonValido_rispostaBadRequest` | Test parametrizzato: con `IDpic` mancante o non numerico la risposta è 400 e il database non viene interrogato. |
 | 82b | `immagine_erroreDatabase_risposta500` | Se il database fallisce l'errore va nel log e la risposta è 500. |
 | 82c | `immagine_rispostaFallita_risposta500` | Se l'invio dell'errore 400 fallisce con una `IOException`, l'eccezione non esce dalla servlet e la risposta è 500 (anche via `doPost`). |
+| 82d | `immagine_presente_byteInviatiConIlTipoGiusto` | Test parametrizzato: con il ruolo assente si cerca l'immagine `principale`, altrimenti quella del ruolo indicato; la risposta ha il tipo giusto (PNG o JPEG), la lunghezza e i byte dell'immagine. |
+| 82e | `immagine_assente_rispostaNotFound` | Se il prodotto non ha l'immagine richiesta la risposta è 404 e non viene inviato nessun byte. |
+| 82f | `tipoImmagine_firmaDelFile_tipoMime` | Test parametrizzato sui primi byte del file: `image/png` solo con la firma PNG completa; con meno di 4 byte o un byte della firma diverso, `image/jpeg`. |
 
 ## 17. `StarControlTest`
 
@@ -319,6 +350,7 @@ Votazioni dei prodotti in JSON. La servlet crea da sé il suo `ProductModel`, qu
 | 83 | `votazioni_catalogoVuoto_arrayVuoto` | Con il catalogo vuoto la risposta è il JSON `[]`. |
 | 83b | `votazioni_erroreDatabase_risposta500` | Se il database fallisce l'errore va nel log e la risposta è 500. |
 | 83c | `votazioni_scritturaFallita_risposta500` | Se la risposta non si può scrivere, l'eccezione non esce dalla servlet e la risposta è 500 (anche via `doPost`). |
+| 83d | `votazioni_prodottiRecensitiENo_unOggettoPerProdotto` | Con due prodotti, uno recensito e uno no, la risposta ha un oggetto JSON per prodotto con id, media e numero dei voti (0 senza recensioni) e data di inserimento. |
 
 ---
 
@@ -327,13 +359,13 @@ Votazioni dei prodotti in JSON. La servlet crea da sé il suo `ProductModel`, qu
 | Criterio | Come si verifica |
 |----------|------------------|
 | Ogni classe di equivalenza, valida o non valida, ha almeno un caso di test; per gli intervalli si provano i valori limite, sia dentro sia fuori. | Con le tabelle di questo piano. |
-| Copertura strutturale: per ogni package almeno l'80% delle righe, il 75% dei branch e il 100% delle classi. | Con JaCoCo: `./mvnw verify` fallisce se una soglia non è raggiunta. Dal controllo sono esclusi i package `control` e `GestioneIMG`, che contengono servlet non testate, `AdminControl`, `UserBean`, `OrdineBean` e `RecensioneBean`. Codecov misura lo stesso perimetro (`codecov.yml`); dettagli in [coverage.md](../coverage.md). |
+| Copertura strutturale: sull'intero progetto almeno l'80% delle righe e il 75% dei branch. | Con JaCoCo: `./mvnw verify` fallisce se una soglia non è raggiunta. Nessuna classe Java è esclusa dal calcolo; Codecov e SonarQube usano lo stesso report, e SonarQube esclude dalla copertura solo JavaScript e Python, che nessuno strumento del progetto misura. Il codice non testato, con il motivo, è in [coverage.md](../coverage.md). |
 | Mutation testing: almeno l'80% dei mutanti uccisi. | Con PIT, avviato a mano: su GitHub dal workflow *Mutation Testing* (`mutation.yml`, non a ogni push) e in locale con `./mvnw test-compile org.pitest:pitest-maven:mutationCoverage`. Le classi analizzate sono `Model.*` e `AzioniAdminModel`; l'analisi dei mutanti è in [mutation.md](../mutation.md). L'andamento delle metriche, dalla suite di 100 casi a quella attuale, è in [metriche.md](metriche.md). |
 
 ## Strategia di regressione
 
 A ogni modifica si riesegue l'intera suite (*retest-all*): `ci.yml` la lancia a ogni push e pull request
-verso `main`. I 383 casi richiedono pochi secondi, quindi non serve selezionarne un sottoinsieme. Se un
+verso `main`. I 463 casi richiedono pochi secondi, quindi non serve selezionarne un sottoinsieme. Se un
 test fallisce, la pipeline non produce né il WAR né l'immagine Docker.
 
 ## Risultati
@@ -346,17 +378,15 @@ test fallisce, la pipeline non produce né il WAR né l'immagine Docker.
 | `Model.Bean` (`CartBean`, `ProductBean`) | 89% → 98% | 65% → 100% |
 | `admin` (`AzioniAdminModel`) | 90% → 92% | 75% → 100% |
 
-"Prima" indica la suite di 100 casi, "dopo" quella attuale di 383 casi descritta in questo piano, con
+"Prima" indica la suite di 100 casi, "dopo" quella di 383 casi della tappa 8 di [metriche.md](metriche.md), con
 la variabile `rs` mai usata tolta da `CartModel`, le chiusure di tutti i DAO con try-with-resources e le
 correzioni emerse ricostruendo le specifiche e il design dal codice ([design.md](design.md)).
 Prima le soglie non erano raggiunte nei package `Model` e `Model.Bean`; ora `./mvnw verify` le rispetta
 tutte. I valori intermedi sono in [metriche.md](metriche.md).
 
-Alcune classi sono testate ma restano fuori dal controllo delle soglie: `UserControl` (righe 93%,
-branch 96%), `AuthFilter` (righe 82%, branch 100%), `CartControl` (righe 92%, branch 98%), `ProductControl`,
-di cui si testano recensioni, scheda del prodotto e parametri della home (righe 66%), `AdminControl`, di cui
-si testano il controllo del ruolo, lo sconto, i controlli del form di inserimento e la pagina di errore
-(righe 70%), `IMGmodel` (righe 89%, branch 100%) e `Html` (righe e branch 100%).
+Dal Lab 8 le soglie valgono per l'intero progetto, senza classi escluse: con 463 casi le righe coperte
+sono il 94,3% e i branch il 95,1%. I valori per package e il codice non testato, con il motivo, sono in
+[coverage.md](../coverage.md).
 
 ### Verifica dei test con difetti inseriti
 
@@ -446,12 +476,15 @@ controllata solo la sintassi degli script, non il loro comportamento in un brows
 
 ## Rami non coperti
 
-Con questi test tutti i package controllati da JaCoCo superano le soglie (righe 80%, branch 75%).
-I rami che restano scoperti non sono raggiungibili, oppure non producono un effetto da verificare:
+Con questi test le soglie di JaCoCo sono rispettate (righe 80%, branch 75%, sull'intero progetto).
+Un ramo resta scoperto solo se non è raggiungibile, se stampa soltanto un messaggio, oppure se è uno dei
+due casi ancora da testare del piano di miglioramento (elenco completo in [coverage.md](../coverage.md#2-analisi)).
+Che un caso simile sia testato non basta: quel test non verifica la condizione mancante.
 
 | Classe | Rami | Motivo |
 |--------|------|--------|
-| `UserControl` | errori del database nella copia e nell'unione del carrello dell'ospite; `NoSuchAlgorithmException` di `hashPassword` | Gli errori della copia sono solo stampati, come prima; SHA-256 è sempre disponibile nella JVM. Il codice morto (`emptyUser`, `Validate`, `addressIsValid`) è stato tolto, come la variabile `rs` mai usata di `CartModel`. |
-| `RecensioneModel` | il caso con 0 righe modificate | Il metodo stampa solo un messaggio, quindi non c'è un risultato da verificare. I controlli `connection == null`, sempre falsi, sono stati tolti con il passaggio a try-with-resources. |
+| `UserControl`, `ProductControl`, `CartControl` | `NoSuchAlgorithmException` di `hashPassword`; tre controlli di `null` (utente al login, recensione propria, `username` in sessione senza `userID`) | Irraggiungibili: SHA-256 è sempre disponibile nella JVM, i DAO restituiscono un oggetto vuoto e mai `null`, il login salva `username` e `userID` insieme. Il codice morto (`emptyUser`, `Validate`, `addressIsValid`) è stato tolto, come la variabile `rs` mai usata di `CartModel`. |
+| `CartModel`, `UserModel` | rollback fallito; utente inserito ma non ritrovato in `AddUser` | Non ancora testati: sono i punti 1 e 2 del piano di miglioramento di [coverage.md](../coverage.md). |
+| `RecensioneModel` | il caso con almeno una riga salvata, in `addRecensione` e `modificaRecensione` | Entrambi i rami stampano solo un messaggio, quindi non c'è un risultato da verificare. I controlli `connection == null`, sempre falsi, sono stati tolti con il passaggio a try-with-resources. |
 
 ---
