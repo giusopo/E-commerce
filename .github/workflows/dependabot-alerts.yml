@@ -1,0 +1,56 @@
+name: Dependabot Alerts
+
+# Lab 7, step 5.7 e checklist: controllo degli avvisi di Dependabot. Avvisi aperti di gravita' high o
+# critical fanno fallire il job: stessa soglia del quality gate di CodeQL. Le gravita' minori non bloccano
+# la pipeline: hanno i tempi di correzione della policy (security.md).
+on:
+  # A ogni push e pull request verso main lo avvia la pipeline CI (job "Security Checks (Dependabot)" di
+  # ci.yml), dopo i test; per questo non ha i trigger push e pull_request, che lo farebbero girare due volte.
+  workflow_call:
+  # Ogni giorno (05:00 UTC): un avviso nuovo puo' arrivare anche senza modifiche al codice, quando viene
+  # pubblicata una vulnerabilita' di una dipendenza gia' usata.
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+
+# Privilegio minimo: il GITHUB_TOKEN puo' solo leggere il codice; il job aggiunge cio' che serve.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check Dependabot alerts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Per leggere gli avvisi di Dependabot il GITHUB_TOKEN ha bisogno di vulnerability-alerts: read;
+    # security-events (usato nell'esempio del tutorial) vale solo per gli avvisi di code scanning.
+    permissions:
+      vulnerability-alerts: read
+
+    steps:
+      - name: Check for Dependabot alerts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Se gli avvisi non si possono leggere il controllo fallisce: non deve passare senza verificare.
+          if ! avvisi=$(gh api --paginate \
+            "repos/${{ github.repository }}/dependabot/alerts?state=open&severity=high,critical&per_page=100" \
+            --jq '.[] | "\(.security_advisory.severity)\t\(.dependency.package.name)\t\(.security_advisory.ghsa_id)\t\(.security_vulnerability.first_patched_version.identifier // "nessuna")"'); then
+            echo "::error::Impossibile leggere gli avvisi di Dependabot"
+            exit 1
+          fi
+          {
+            echo "## Avvisi di Dependabot"
+            echo ""
+            if [[ -z "$avvisi" ]]; then
+              echo "Nessun avviso aperto di gravita' high o critical."
+            else
+              echo "| Gravita' | Dipendenza | Advisory | Versione corretta |"
+              echo "|---|---|---|---|"
+              echo "$avvisi" | awk -F'\t' '{print "| " $1 " | `" $2 "` | " $3 " | " $4 " |"}'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ -n "$avvisi" ]]; then
+            echo "::error::Avvisi di Dependabot high/critical aperti: vedere Security -> Dependabot"
+            exit 1
+          fi

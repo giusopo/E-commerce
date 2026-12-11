@@ -226,40 +226,11 @@ jobs:
     uses: ./.github/workflows/codeql-analysis.yml
 
   # Avvisi di Dependabot aperti di gravita' high o critical: stessa soglia del quality gate di CodeQL.
-  # Le gravita' minori non bloccano la pipeline: hanno i tempi di correzione della policy (security.md).
+  # Si richiama dependabot-alerts.yml, come codeql-analysis.yml, cosi' il controllo resta in un solo file.
   dependabot-alerts:
     name: Security Checks (Dependabot)
     needs: build-and-test
-    runs-on: ubuntu-latest
-    # Per leggere gli avvisi di Dependabot il GITHUB_TOKEN ha bisogno di vulnerability-alerts: read;
-    # security-events (usato nell'esempio del tutorial) vale solo per gli avvisi di code scanning.
     permissions:
+      contents: read
       vulnerability-alerts: read
-
-    steps:
-      - name: Check for Dependabot alerts
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          # Se gli avvisi non si possono leggere il controllo fallisce: non deve passare senza verificare.
-          if ! avvisi=$(gh api --paginate \
-            "repos/${{ github.repository }}/dependabot/alerts?state=open&severity=high,critical&per_page=100" \
-            --jq '.[] | "\(.security_advisory.severity)\t\(.dependency.package.name)\t\(.security_advisory.ghsa_id)\t\(.security_vulnerability.first_patched_version.identifier // "nessuna")"'); then
-            echo "::error::Impossibile leggere gli avvisi di Dependabot"
-            exit 1
-          fi
-          {
-            echo "## Avvisi di Dependabot"
-            echo ""
-            if [[ -z "$avvisi" ]]; then
-              echo "Nessun avviso aperto di gravita' high o critical."
-            else
-              echo "| Gravita' | Dipendenza | Advisory | Versione corretta |"
-              echo "|---|---|---|---|"
-              echo "$avvisi" | awk -F'\t' '{print "| " $1 " | `" $2 "` | " $3 " | " $4 " |"}'
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
-          if [[ -n "$avvisi" ]]; then
-            echo "::error::Avvisi di Dependabot high/critical aperti: vedere Security -> Dependabot"
-            exit 1
-          fi
+    uses: ./.github/workflows/dependabot-alerts.yml

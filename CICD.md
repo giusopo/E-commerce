@@ -43,6 +43,7 @@ pubblica l'immagine.
 | [`benchmarks.yml`](.github/workflows/benchmarks.yml) | ogni domenica e a mano | [benchmarking.md](benchmarking.md) |
 | [`docker-build.yml`](.github/workflows/docker-build.yml) | dopo una pipeline riuscita su `main`, e a mano | [Docker.md](Docker.md) |
 | [`codeql-analysis.yml`](.github/workflows/codeql-analysis.yml) | da `ci.yml`, ogni lunedì e a mano | [security.md](security.md) |
+| [`dependabot-alerts.yml`](.github/workflows/dependabot-alerts.yml) | da `ci.yml`, ogni giorno e a mano | [security.md](security.md) |
 
 Quelli a mano si avviano da *Actions* siccome sono lenti e costosi da un punto di vista di tempi e quota GitHub.
 

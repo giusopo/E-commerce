@@ -34,8 +34,8 @@ gli aggiornamenti di versione con le opzioni del tutorial: controllo giornaliero
 [`ci.yml`](.github/workflows/ci.yml), dopo i test, esegue due job:
 
 - **Security Checks**: richiama `codeql-analysis.yml` (analisi e quality gate) invece di copiarne i passi.
-- **Security Checks (Dependabot)**: fallisce con avvisi di Dependabot aperti high o critical, o se non riesce a
-  leggerli. Il token usa `vulnerability-alerts: read`: `security-events` del tutorial vale solo per il code scanning.
+- **Security Checks (Dependabot)**: richiama [`dependabot-alerts.yml`](.github/workflows/dependabot-alerts.yml), che
+  fallisce con avvisi di Dependabot aperti high o critical, o se non riesce a leggerli; gira anche ogni giorno. Il token usa `vulnerability-alerts: read`: `security-events` del tutorial vale solo per il code scanning.
 
 Se un controllo fallisce, fallisce la pipeline e [`docker-build.yml`](.github/workflows/docker-build.yml) non
 pubblica l'immagine. Le gravità minori non bloccano: seguono i tempi della policy.
