@@ -50,6 +50,11 @@ scelto dall'utente. Ora un valore diverso è rifiutato.
 I casi di errore hanno nuovi test (15c, 58b, 69h-69i, 71f-71g, 77e-77f, 81-83c in
 [pianoTest.md](docs/pianoTest.md)).
 
+Dopo le correzioni l'analisi di `main` non ha più issue di sicurezza aperte (Security A, 0 issue) e il
+Quality Gate è superato:
+
+![Riepilogo di SonarQube Cloud su main](docs/img/lab8/sonarqube-riepilogo-main.png)
+
 ## 3. Metriche di qualità
 
 Analisi di SonarQube Cloud su `main`, eseguita dalla CI:
