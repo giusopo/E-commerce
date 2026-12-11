@@ -65,7 +65,7 @@ JaCoCo misura la copertura a ogni push: la pipeline la invia a Codecov e fallisc
 raggiunte. PIT misura il mutation score ed è lento, quindi non gira a ogni push: si avvia a mano dal
 workflow *Mutation Testing* nella scheda *Actions* (vedi [mutation.md](mutation.md)), oppure in locale.
 
-- [coverage.md](coverage.md) *(richiesto, Lab 4)*: configurazione di JaCoCo e Codecov, perimetro misurato, analisi e piano di miglioramento.
+- [coverage.md](coverage.md) *(richiesto, Lab 4)*: configurazione di JaCoCo e Codecov, analisi, codice non testato con il motivo e piano di miglioramento.
 - [mutation.md](mutation.md) *(richiesto, Lab 4)*: configurazione di PIT, analisi dei mutanti sopravvissuti e piano di miglioramento.
 - [metriche.md](docs/metriche.md): andamento di copertura e mutation score nelle varie fasi del lavoro.
 

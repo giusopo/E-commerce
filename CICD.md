@@ -48,7 +48,7 @@ Quelli a mano si avviano da *Actions* siccome sono lenti e costosi da un punto d
 
 ## Riproducibilità della build
 
-- **Maven Wrapper**: la pipeline usa `./mvnw`e scarica Maven 3.9.16 come indicato in
+- **Maven Wrapper**: la pipeline usa `./mvnw`e scarica Maven 3.10.3 come indicato in
   `.mvn/wrapper/maven-wrapper.properties`. La build non dipende dal Maven installato sul runner o sul PC.
 - **Versioni fissate**: nel `pom.xml` sono definite le versioni delle dipendenze (Tomcat 9.0.123,
   MySQL Connector/J 8.4.0) e dei plugin (compiler, war, exec). Il target di compilazione è Java 11

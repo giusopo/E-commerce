@@ -1,17 +1,13 @@
 # Lab 5 · Verifica JML
 Utilizziamo OpenJML 21.0.29 per Windows, con JDK 21 e prover Z3 5.1.0 inclusi, siccome sono le versioni utilizzate da noi in locale.
-[`scripts/Invoke-OpenJml.ps1`](scripts/Invoke-OpenJml.ps1) compila con Maven e lancia:
+[`scripts/Invoke-OpenJml.ps1`](scripts/Invoke-OpenJml.ps1) compila con Maven e lancia **ESC** sui 121 metodi
+con un contratto, elencati sotto, con un limite di 10 s per prova, e **RAC** sulle stesse classi tranne
+`ProductModel`, eseguendo i test di unità con il profilo Maven `openjml-rac`. Opzioni: `-encoding UTF-8` e
+`--nullable-by-default`, perché in alcuni casi il codice ammette `null`.
 
 **In CI** la verifica è nel workflow manuale [*OpenJML Verification*](.github/workflows/openjml.yml).
 OpenJML viene scaricato
 dalla release ufficiale e confrontato con il suo SHA-256, così non si usa un file alterato.
-
-- **ESC** (`--esc --timeout=10`) sui 121 metodi con un contratto: i 101 dei 5 bean e i 20 delle altre
-  classi, cioè i 19 elencati sotto e il costruttore privato di `Html` (scelti con `--method`);
-- **RAC** (`--rac`) sulle stesse classi, con i test di unità e il profilo Maven `openjml-rac`, tranne
-  `ProductModel` e i metodi `skiprac` (vedi [RAC Results](#rac-results)).
-
-Opzioni: `-encoding UTF-8` e `--nullable-by-default`; in alcuni casi il codice ammette l'uso di `null`.
 
 - **Fallisce** se le specifiche JML non compilano o se un test RAC fallisce.
 - **Non fallisce** per i metodi che ESC non riesce a dimostrare (dipendono da come OpenJML descrive le
@@ -32,90 +28,65 @@ Restano esclusi anche la gestione delle richieste nelle servlet (controller) e l
 
 ## Specifications Added
 
-Annotazioni JML nel codice; i contratti dei bean sono spiegati in dettaglio in [design.md §7.2](docs/design.md#72-bean).
-I costruttori creano l'oggetto vuoto; getter e setter non hanno precondizioni, salvo quelle indicate. Getter,
-ricerche e funzioni di controllo non modificano nulla (`spec_pure`); tutti i metodi sono `normal_behavior`
-(niente eccezioni), tranne `ordinaPerId`, che ha anche un caso `exceptional_behavior`.
+Pre e postcondizioni sono nel codice, come annotazioni JML; i contratti dei bean sono spiegati in
+[design.md §7.2](docs/design.md#72-bean). Classi e metodi annotati:
 
-### State management: `CartBean`
+| Classe | Metodi |
+|---|---|
+| [`CartBean`](src/main/java/Model/Bean/CartBean.java), [`ProductBean`](src/main/java/Model/Bean/ProductBean.java), [`RecensioneBean`](src/main/java/Model/Bean/RecensioneBean.java), [`OrdineBean`](src/main/java/Model/Bean/OrdineBean.java), [`UserBean`](src/main/java/Model/Bean/UserBean.java) | tutti (101) |
+| [`AdminControl`](src/main/java/admin/AdminControl.java) | `scontoValido`, `prodottoDalForm` |
+| [`ProductControl`](src/main/java/control/ProductControl.java) | `punteggioValido`, `interoPositivo` |
+| [`CartControl`](src/main/java/control/CartControl.java) | `sottoGiacenza` |
+| [`UserControl`](src/main/java/control/UserControl.java) | `datiRegistrazioneValidi`, `vuoto`, `passwordIsValid`, `isAllLetter`, `isAlphanumeric`, `emailIsValid`, `phoneNumberIsValid`, `birthDateIsValid`, `hashPassword` |
+| [`GetPicturesControl`](src/main/java/GestioneIMG/GetPicturesControl.java) | `tipoImmagine` |
+| [`Html`](src/main/java/control/Html.java) | `escape`, `primoDaSostituire`, costruttore privato |
+| [`AuthFilter`](src/main/java/control/AuthFilter.java) | `isAreaAdmin` |
+| [`ProductModel`](src/main/java/Model/ProductModel.java) | `ordinaPerId` |
 
-Invariante: lista dei prodotti non null, dimensione ≥ 0.
-
-| Metodo | Precondizione | Postcondizione |
-|---|---|---|
-| `addProduct(p)` | `p` non null; meno di `Integer.MAX_VALUE` prodotti presenti | `p` in fondo, gli altri invariati |
-| `setProducts(l)` | `l` non null | la lista diventa `l` |
-| `indicePerId`, `contiene`, `getQuantitàOrdinata` | nessun null nel carrello; `p` non null | posizione, presenza o quantità; −1 se manca |
-| `incrementaQuantitàOrdinata(p)` | come sopra; quantità < `Integer.MAX_VALUE` | quantità +1 |
-| `rimuoviSingolaQuantitàOrdinata(p)`, `deleteProduct(p)` | come sopra | quantità −1 o prodotto tolto (sempre con `deleteProduct`); gli altri in ordine |
-
-Con un ID assente nessun metodo modifica il carrello.
-
-### Data validation: vincoli dei bean
-
-`ProductBean`, invarianti: sconto da 0 a 100; giacenza e quantità ordinata ≥ 0.
-`RecensioneBean`, invarianti: data non null; voto −1 (recensione vuota) oppure da 1 a 5.
-
-| Metodo | Precondizione | Postcondizione |
-|---|---|---|
-| setter di sconto, giacenza, quantità, data, voto | valore ammesso dall'invariante | il campo vale quel valore |
-| `isEmpty()` | per `ProductBean`: testi non null | vero solo per l'oggetto vuoto |
-| `equals`, `hashCode` | — | stessi campi (10 e 6); uguali ⇒ stesso `hashCode` (solo RAC) |
-| `toString`, `StartoJSON` | per `StartoJSON`: data non null | testo non null |
-
-`OrdineBean` e `UserBean` hanno solo costruttore (oggetto vuoto, ID 0), getter e setter.
-
-### Data validation: controlli dei form e dei dati
-
-| Metodo | Precondizione | Postcondizione |
-|---|---|---|
-| `AdminControl.scontoValido(s)` | — | vero sse 0 ≤ `s` ≤ 100 |
-| `AdminControl.prodottoDalForm(r)` | `r` non null | null, oppure un prodotto con testi non vuoti, unità `g` o `ml`, prezzo e grammatura > 0, giacenza ≥ 0, sconto da 0 a 100 |
-| `ProductControl.punteggioValido(v)` | — | vero sse 1 ≤ `v` ≤ 5 |
-| `ProductControl.interoPositivo(s, d)` | — | `d`, oppure un intero ≥ 1 |
-| `CartControl.sottoGiacenza(c, p)` | `c`, `p` non null; nessun null nel carrello | vero sse la quantità nel carrello (0 se manca) è sotto la giacenza |
-| `UserControl.datiRegistrazioneValidi` | — | vero sse nessun campo è vuoto e tutti i controlli sotto sono veri |
-| `vuoto(t)` | — | vero sse `t` è null o di soli spazi |
-| `passwordIsValid(p)` | `p` non null | vero sse 8-20 caratteri, senza fine riga, con maiuscola, minuscola, cifra e carattere speciale |
-| `isAllLetter`, `isAlphanumeric` | testo non null | vero sse solo lettere ASCII (o lettere e cifre) |
-| `emailIsValid`, `phoneNumberIsValid`, `birthDateIsValid` | testo non null | se vero: una sola `@`, non iniziale; 10-14 caratteri; 10 caratteri (`aaaa-mm-gg`) |
-| `GetPicturesControl.tipoImmagine(b)` | `b` non null | `image/png` sse `b` inizia con la firma PNG, altrimenti `image/jpeg` |
-| `Html.escape(t)` (e `primoDaSostituire`) | — | non null; vuoto se `t` è null; senza `<`, `>`, `"`, `'` |
-
-### Security checks
-
-| Metodo | Precondizione | Postcondizione |
-|---|---|---|
-| `AuthFilter.isAreaAdmin(r)` | `r` e il suo `servletPath` non null | vero sse il percorso, in minuscolo, inizia con `/admin` |
-| `UserControl.hashPassword(p)` | `p` non null | se non null: 64 cifre esadecimali minuscole (SHA-256) |
-| `ProductModel.ordinaPerId(o)` | — | vero sse `o` è `"ID"`, falso se null o vuoto; ogni altro valore: `IllegalArgumentException` |
+Invarianti: `CartBean` (lista non null, dimensione ≥ 0), `ProductBean` (sconto 0–100, giacenza e quantità
+≥ 0), `RecensioneBean` (data non null, voto −1 o 1–5). Getter, ricerche e controlli sono `spec_pure`; tutti
+i metodi sono `normal_behavior`, tranne `ordinaPerId`, che ha anche un caso `exceptional_behavior`.
 
 ## ESC Results
 
-ESC dimostra **97 metodi su 121**: 90 dei bean, compresa tutta `OrdineBean`, e 7 delle altre classi. Gli
-altri 24 non indicano errori nel codice: dipendono da come OpenJML descrive le librerie Java o dal limite di 10 s.
+ESC dimostra **97 metodi su 121**. Gli altri 24 non indicano errori nel codice: ESC non analizza il JDK ma
+ne usa i modelli JML, e la prova resta aperta quando un modello dice troppo poco o si superano i 10 s.
 
-| Problema trovato | Soluzione adottata |
-|---|---|
-| Il ciclo di `indicePerId` non si dimostrava: il modello di `ArrayList` non garantisce `size() ≥ 0`. | `size() ≥ 0` dichiarato nell'invariante di `CartBean`. |
-| L'invariante "nessun elemento null nella lista" faceva fallire 5 prove di `CartBean`. | Lasciato come precondizione dei metodi che lo usano. |
-| Modelli delle librerie nei bean: `List.remove` può lanciare eccezioni (rimozioni dal carrello); `List.get` può restituire `null` con `--nullable-by-default` (`indicePerId`); `Date` (costruttori di `RecensioneBean` e `UserBean`, `isEmpty` di `RecensioneBean`); `Objects.hash` (`hashCode`); `Object.toString` (`toString`, `StartoJSON`). | Nessuna modifica. RAC controlla questi metodi durante i test, tranne `toString` e `StartoJSON`, che nessun test esegue. |
-| Modelli delle librerie nei controlli: espressioni regolari (`Pattern`) nei controlli di `UserControl`; `LocalDate` (`birthDateIsValid`); `String.trim` (`vuoto`); `indexOf` (`primoDaSostituire`); `MessageDigest` e `String.format` (`hashPassword`); `toLowerCase(Locale)` (`isAreaAdmin`); `Integer.parseInt`, il cui modello vieta `null` (`interoPositivo`, che gestisce l'errore). | Nessuna modifica: RAC controlla tutti questi metodi durante i test. |
-| `Html.escape` e `prodottoDalForm` superano i 10 s. | Lasciati a RAC (test 79, 69f e 69g). |
+Problemi trovati → soluzione adottata:
+- Il ciclo di `indicePerId` non si dimostrava: il modello di `ArrayList` non garantisce `size() ≥ 0` →
+  aggiunto all'invariante di `CartBean`.
+- L'invariante "nessun null nella lista" faceva fallire 5 prove di `CartBean` → diventato precondizione dei
+  metodi che lo usano.
+- Modelli delle librerie nei bean (11 metodi): `List.remove` può lanciare eccezioni (rimozioni dal
+  carrello) e `List.get` restituire `null` con `--nullable-by-default` (`indicePerId`); `Date` (costruttori
+  di `RecensioneBean` e `UserBean`, `isEmpty` di `RecensioneBean`); `Objects.hash` (`hashCode`);
+  `Object.toString` (`toString`, `StartoJSON`) → nessuna modifica: li controlla RAC, tranne `toString` e
+  `StartoJSON`, che nessun test esegue.
+- Modelli delle librerie nei controlli (11 metodi): espressioni regolari (`Pattern`) dei controlli di
+  `UserControl`; `LocalDate` (`birthDateIsValid`); `trim` (`vuoto`); `indexOf` (`primoDaSostituire`);
+  `MessageDigest` e `String.format` (`hashPassword`); `toLowerCase(Locale)` (`isAreaAdmin`);
+  `Integer.parseInt`, che nel modello vieta `null` (`interoPositivo`, che gestisce l'errore) → nessuna
+  modifica: li controlla tutti RAC.
+- `Html.escape` e `prodottoDalForm` superano i 10 s → lasciati a RAC (test 79, 69f, 69g).
 
 ## RAC Results
 
-RAC gira sui test di unità del progetto (JUnit e Mockito), con le classi elencate sopra compilate da
-OpenJML: **414 test superati**, cioè i 408 della suite e i 6 di `verifica.RacTest`. Controlla solo i casi
-che i test eseguono; nei test di DAO, servlet e filtro i dati vengono da Mockito.
+RAC esegue i test di unità (JUnit e Mockito) sulle classi elencate sopra, compilate da OpenJML con i
+controlli: **414 test superati**, i 408 della suite e i 6 di `verifica.RacTest`. Controlla solo i casi che
+i test eseguono; nei test di DAO, servlet e filtro i dati vengono da Mockito.
 
-| Problema trovato | Soluzione adottata |
-|---|---|
-| Superare i test non provava che i controlli fossero attivi. | `verifica.RacTest` si aspetta le violazioni: precondizioni (`setProducts(null)`, sconto 101, `tipoImmagine(null)`, `isAreaAdmin` senza percorso) e invariante (sconto 150 scritto con la riflessione). |
-| `\old` leggeva la quantità di un prodotto assente. | La quantità si legge solo se il prodotto esiste. |
-| `prodottoDalForm` di `AdminControl` creava un prodotto con sconto 101 prima di scartarlo, violando l'invariante. | Ora controlla i valori prima di creare il prodotto. |
-| Con i controlli, `eseguiAzione` di `UserControl` e `CartControl` e `gestisciCarrello` superavano il limite di 64 KB di bytecode per metodo. | `//@ skiprac` su questi tre metodi; i metodi che chiamano restano controllati. |
-| RAC riscrive i try-with-resources di `ProductModel` e perde le eccezioni soppresse: fallivano i test con query e chiusura entrambe fallite (17f, 17h). | `ProductModel` resta fuori da RAC; il suo contratto, `ordinaPerId`, è dimostrato da ESC. |
+Problemi trovati → soluzione adottata:
+- Superare i test non provava che i controlli fossero attivi → `verifica.RacTest` si aspetta le violazioni
+  di precondizioni (`setProducts(null)`, sconto 101, `tipoImmagine(null)`, `isAreaAdmin` senza percorso) e
+  dell'invariante (sconto 150 scritto con la riflessione).
+- `\old` leggeva la quantità di un prodotto assente → ora la legge solo se il prodotto esiste.
+- `prodottoDalForm` creava un prodotto con sconto 101 prima di scartarlo, violando l'invariante → ora
+  controlla i valori prima di creare il prodotto.
+- Con i controlli, `eseguiAzione` di `UserControl` e `CartControl` e `gestisciCarrello` superavano i 64 KB
+  di bytecode per metodo → `//@ skiprac` su questi tre; i metodi che li chiamano restano controllati.
+- RAC riscrive i try-with-resources e perde le eccezioni soppresse: fallivano i test con query e chiusura
+  entrambe fallite (17f, 17h) → `ProductModel` resta fuori da RAC; il suo contratto, `ordinaPerId`, è
+  dimostrato da ESC.
 
 ## Verification Success
 
