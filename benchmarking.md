@@ -7,21 +7,24 @@ lavora in `target/jmh`. Come `jmh-core` si usa AMBER: non è su Maven Central, q
 va installato nel repository Maven locale come `jmh-core:1.37-extended`. Output e JSON di ogni esecuzione sono
 in [risultati-jmh/](risultati-jmh/).
 
-## 2. Metodi misurati 
+## 2. Metodi misurati
 
-- `Html.escape`: lavora su ogni, e ne abbiamo molti (nomi, descrizioni, recensioni);
+I componenti più sollecitati tra quelli che non dipendono dal database: sono chiamati di continuo durante la
+navigazione e il loro costo cresce con i testi da mostrare, i prodotti nel carrello e le recensioni.
+
+- `Html.escape`: lavora su ogni testo mostrato nelle pagine, e ne abbiamo molti (nomi, descrizioni, recensioni);
 - `CartBean`: ogni azione sul carrello cerca i prodotti per ID in una lista;
 - `ProductControl.doGet`: la scheda prodotto, con 0, 10 e 50 recensioni, senza database né JSP;
 - test di `CartBeanTest` e `ProductControlTest` convertiti con JU2JMH.
 
-Esclusi i DAO: dipendono dal database.
+Esclusi i DAO: il loro tempo dipende dal database, non dal codice Java.
 
 ## 3. Warm-up e misura
 
 5 iterazioni di warm-up e 5 di misura da 1 s, 2 fork, tempo medio per operazione. Nei log i tempi di `escape` e
-`CartBean` sono stabili gia con 5 s di warm-up. Ogni benchmark restituisce il
+`CartBean` sono stabili già con 5 s di warm-up. Ogni benchmark restituisce il
 risultato (niente dead code elimination), legge l'input da un campo dello stato (niente constant folding) e
-lascia lo stato com'era. Si confrontano i numeri si una stessa esecuzione di JMH.
+lascia lo stato com'era. Si confrontano i numeri di una stessa esecuzione di JMH.
 
 ## 4. Risultati e miglioramenti
 
