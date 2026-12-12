@@ -1,19 +1,18 @@
 # Lab 5 · Verifica JML
 Utilizziamo OpenJML 21.0.29 per Windows, con JDK 21 e prover Z3 5.1.0 inclusi, siccome sono le versioni utilizzate da noi in locale.
 [`scripts/Invoke-OpenJml.ps1`](scripts/Invoke-OpenJml.ps1) compila con Maven e lancia **ESC** sui 121 metodi
-con un contratto, elencati sotto, con un limite di 10 s per prova, e **RAC** sulle stesse classi tranne
+(elencati sotto), con timeout di 10 s, e **RAC** sulle stesse classi tranne
 `ProductModel`, eseguendo i test di unità con il profilo Maven `openjml-rac`. Opzioni: `-encoding UTF-8` e
 `--nullable-by-default`, perché in alcuni casi il codice ammette `null`.
 
 **In CI** la verifica è nel workflow manuale [*OpenJML Verification*](.github/workflows/openjml.yml).
 OpenJML viene scaricato
-dalla release ufficiale e confrontato con il suo SHA-256, così non si usa un file alterato.
+dalla release ufficiale e confrontato con il suo SHA-256.
 
 - **Fallisce** se le specifiche JML non compilano o se un test RAC fallisce.
-- **Non fallisce** per i metodi che ESC non riesce a dimostrare (dipendono da come OpenJML descrive le
-  librerie Java, non da errori nel codice ([ESC Results](#esc-results)). Sul runner, più lento, qualche
-  metodo in più può superare il limite di 10 s).
-- **Risultati**: riepilogo nella pagina della run, log e report nell'artefatto `openjml-results`.
+- **Non fallisce** per i metodi che ESC non riesce a dimostrare per motivi legati alle librerie utilizzate
+  ([ESC Results](#esc-results)). Sul runner, più lento, qualche metodo in più può superare il limite di 10 s.
+- **Risultati**: il report è nella pagina della run, log e report nell'artefatto `openjml-results`.
 
 **Componenti**, divisi secondo le categorie dello step 7.1:
 
@@ -29,7 +28,7 @@ Restano esclusi anche la gestione delle richieste nelle servlet (controller) e l
 ## Specifications Added
 
 Pre e postcondizioni sono nel codice, come annotazioni JML; i contratti dei bean sono spiegati in
-[design.md §7.2](docs/design.md#72-bean). Classi e metodi annotati:
+[design.md §7.2](docs/design.md#72-bean), che è un documento non richiesto ma costruito da noi siccome il sistema era completamente privo di documentazione. Classi e metodi annotati:
 
 | Classe | Metodi |
 |---|---|
@@ -72,7 +71,7 @@ Problemi trovati → soluzione adottata:
 ## RAC Results
 
 RAC esegue i test di unità (JUnit e Mockito) sulle classi elencate sopra, compilate da OpenJML con i
-controlli: **414 test superati**, i 408 della suite e i 6 di `verifica.RacTest`. Controlla solo i casi che
+controlli: **469 test superati**, i 463 della suite e i 6 di `verifica.RacTest`. Controlla solo i casi che
 i test eseguono; nei test di DAO, servlet e filtro i dati vengono da Mockito.
 
 Problemi trovati → soluzione adottata:
@@ -80,6 +79,8 @@ Problemi trovati → soluzione adottata:
   di precondizioni (`setProducts(null)`, sconto 101, `tipoImmagine(null)`, `isAreaAdmin` senza percorso) e
   dell'invariante (sconto 150 scritto con la riflessione).
 - `\old` leggeva la quantità di un prodotto assente → ora la legge solo se il prodotto esiste.
+- In `ProductControl`, `"recensione".equalsIgnoreCase(action)` con `action` null (test 71m): Java dà `false`,
+  ma il modello JML di `String` non accetta `null` → l'azione mancante si controlla prima del confronto.
 - `prodottoDalForm` creava un prodotto con sconto 101 prima di scartarlo, violando l'invariante → ora
   controlla i valori prima di creare il prodotto.
 - Con i controlli, `eseguiAzione` di `UserControl` e `CartControl` e `gestisciCarrello` superavano i 64 KB

@@ -197,6 +197,11 @@ public class ProductControl extends HttpServlet {
     private void rispondiRecensione(HttpServletRequest req, HttpServletResponse resp) throws IOException {
 
         String action = req.getParameter("action");
+        // Senza azione non c'è niente da rispondere. Il controllo esplicito serve a RAC: per Java
+        // equalsIgnoreCase(null) restituisce false, ma il modello JML di String usato da OpenJML non accetta null.
+        if (action == null) {
+            return;
+        }
 
         if ("recensione".equalsIgnoreCase(action) || "modificaRecensione".equalsIgnoreCase(action)) {
             // Inserisce o modifica la recensione e risponde {"val":"1"} solo se è stata salvata.
