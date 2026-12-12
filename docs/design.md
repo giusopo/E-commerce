@@ -141,10 +141,10 @@ dei mock e il `DataSource` dei DAO con la riflessione (`testutil.JdbcMocks`).
 
 | Aspetto | Valore | Fonte |
 |---|---|---|
-| Container | Tomcat 9 (`javax.servlet`): 9.0.123 embedded in sviluppo, 9.0.124 nell'immagine Docker | `pom.xml`, `Dockerfile` |
+| Container | Tomcat 9 (`javax.servlet`): 9.0.125, sia embedded in sviluppo sia nell'immagine Docker | `pom.xml`, `Dockerfile` |
 | Java | codice compilato per Java 11, test per Java 21 | `pom.xml` |
-| Database | MariaDB 11.4.13 in Docker e nello sviluppo locale; il README indica MySQL/MariaDB | `docker-compose.yml`, README |
-| Driver | MySQL Connector/J 8.4.0 | `pom.xml` |
+| Database | MariaDB 11.4.14 in Docker, MariaDB anche nello sviluppo locale; il README indica MySQL/MariaDB | `docker-compose.yml`, README |
+| Driver | MySQL Connector/J 26.10.0 | `pom.xml` |
 | Pool | risorsa JNDI `jdbc/ecommerce` (DBCP2): al più 20 connessioni, attesa massima 5 s, validazione con `SELECT 1` | `context.xml` |
 | Deploy | `ROOT.war` alla radice `/`, perché i collegamenti usano percorsi assoluti | `pom.xml`, `Dockerfile` |
 | Utente del database | `beautyblind_app`, con i soli privilegi `SELECT`, `INSERT`, `UPDATE`, `DELETE` | `docker/db/02-privileges.sql`, esecuzioneLocaleVS |

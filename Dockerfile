@@ -1,8 +1,9 @@
 # Immagine di BeautyBlind: Tomcat 9 (javax.servlet) con Java 21.
 # Prima della build generare il WAR con: ./mvnw package -DskipTests
 
-# Versione esplicita: Tomcat 9.0.124, JRE 21 Temurin, Ubuntu 24.04 (noble). Mai :latest.
-FROM tomcat:9.0.124-jre21-temurin-noble
+# Versione esplicita: Tomcat 9.0.125, JRE 21 Temurin, Ubuntu 24.04 (noble). Mai :latest.
+# Con la 9.0.124 Docker Scout trovava CVE-2026-136270 (alta) in glibc 2.39-0ubuntu8.12; la 9.0.125 ha la 8.13.
+FROM tomcat:9.0.125-jre21-temurin-noble
 
 # Utente di sistema senza privilegi né shell, con UID fisso.
 RUN groupadd --system --gid 10001 beautyblind \

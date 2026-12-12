@@ -3,6 +3,9 @@
 #   1. powershell -File scripts/New-DockerSecrets.ps1   (genera le password in secrets/)
 #   2. ./mvnw package -DskipTests                        (genera target/ROOT.war)
 #   3. docker compose up -d --build
+# Con l'immagine pubblicata su Docker Hub, senza compilare (serve solo il punto 1):
+#   APP_IMAGE=dependability/beautyblind:latest docker compose pull app
+#   APP_IMAGE=dependability/beautyblind:latest docker compose up -d --no-build
 # Applicazione su http://localhost:8080/
 
 name: beautyblind
@@ -39,8 +42,10 @@ services:
     # Nessuna porta pubblicata: il database e' raggiungibile solo dalla rete interna di Compose.
 
   app:
+    # Senza APP_IMAGE: immagine costruita dal Dockerfile con il WAR locale. Con APP_IMAGE: l'immagine indicata,
+    # per esempio dependability/beautyblind:latest, pubblicata su Docker Hub da docker-build.yml.
+    image: ${APP_IMAGE:-beautyblind:local}
     build: .
-    image: beautyblind:local
     ports:
       - "8080:8080"
     environment:

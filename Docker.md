@@ -18,9 +18,18 @@ powershell -ExecutionPolicy Bypass -File scripts/New-DockerSecrets.ps1
 docker compose up -d --build
 ```
 
+Con l'immagine pubblicata su Docker Hub bastano Docker e lo script dei segreti, senza JDK né build:
+
+```powershell
+$env:APP_IMAGE = 'dependability/beautyblind:latest'
+docker compose pull app
+docker compose up -d --no-build
+```
+
 ## Dockerfile
 
-Partiamo con `tomcat:9.0.124-jre21-temurin-noble` (Tomcat 9 per usare `javax.servlet`). Il WAR viene
+Partiamo con `tomcat:9.0.125-jre21-temurin-noble` (Tomcat 9 per usare `javax.servlet`): la 9.0.124 aveva una
+vulnerabilità alta in glibc, segnalata da Docker Scout. Il WAR viene
 copiato come `ROOT.war`, quindi l'app risponde su `/`. 
 Tomcat gestisce il datasource e non vede le librerie del WAR quindi ha bisogno del driver MySQL nella sua cartella dedicata alle librerie.
 Tomcat può scrivere solo nelle cartelle necessarie durante l'esecuzione,`conf/` resta in
@@ -38,6 +47,10 @@ All'avvio l'`ENTRYPOINT` sfrutta i secrets per accedere al db e successivamente 
 - `app` parte solo se `db` non da problemi.
 - In CI il job `docker-smoke-test` avvia i servizi con --wait, quindi se non diventano healthy la pipeline fallisce e l'immagine non viene pubblicata.
 - Al primo avvio MariaDB esegue `ecommerce.sql` e `02-privileges.sql`.
+- `mariadb:11.4.14` è l'ultima 11.4 ufficiale, ma Docker Scout (11/12/2026) vi trova 4 vulnerabilità critiche e
+  31 alte: 34 sono nella libreria standard di Go 1.24.6 con cui è compilato `gosu`, che l'entrypoint usa solo
+  all'avvio per passare all'utente `mysql`, una è in glibc. Sono dell'immagine ufficiale e non ancora corrette:
+  Dependabot propone la nuova versione appena esce. Intanto la porta del database non è pubblicata.
 
 ### Gestione dei segreti
 Le password del database non sono scritte in chiaro, ma vengono generate
