@@ -72,6 +72,7 @@ class ErroriServletTest {
         log.setUseParentHandlers(true);
     }
 
+    // Test 81
     @Test
     @DisplayName("81 - risposta non ancora inviata: errore nel log come SEVERE e risposta 500")
     void erroreInterno_rispostaNonInviata_logERisposta500() throws IOException {
@@ -86,6 +87,7 @@ class ErroriServletTest {
                 () -> assertSame(errore, registrati.get(0).getThrown(), "Nel log serve l'eccezione originale"));
     }
 
+    // Test 81b
     @Test
     @DisplayName("81b - risposta già inviata: errore nel log, lo stato non si cambia")
     void erroreInterno_rispostaGiaInviata_soloLog() throws IOException {
@@ -98,6 +100,7 @@ class ErroriServletTest {
                 () -> assertEquals(1, registrati.size(), "L'errore va comunque registrato"));
     }
 
+    // Test 81c
     @Test
     @DisplayName("81c - invio della pagina di errore fallito: nessuna eccezione, anche questo errore nel log")
     void erroreInterno_sendErrorFallisce_nessunaEccezione() throws IOException {

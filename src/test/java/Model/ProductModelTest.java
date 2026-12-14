@@ -177,6 +177,7 @@ class ProductModelTest {
 
     // ---------------------------------------------------------------- doRetrieveByKey
 
+    // Test 11
     @Test
     @DisplayName("11 - doRetrieveByKey con id esistente: bean popolato")
     void doRetrieveByKey_idEsistente_beanPopolato() throws SQLException {
@@ -196,6 +197,7 @@ class ProductModelTest {
                 () -> assertEquals("rosso", p.getColorazione(), "colorazione"));
     }
 
+    // Test 12
     @Test
     @DisplayName("12 - doRetrieveByKey con id inesistente: bean vuoto")
     void doRetrieveByKey_idInesistente_beanVuoto() throws SQLException {
@@ -206,6 +208,7 @@ class ProductModelTest {
         assertTrue(p.isEmpty(), "Senza righe dovrebbe restituire un bean vuoto");
     }
 
+    // Test 13
     @Test
     @DisplayName("13 - doRetrieveByKey non tronca prezzo e grammatura decimali")
     void doRetrieveByKey_prezzoDecimale_prezzoNonTroncato() throws SQLException {
@@ -218,6 +221,7 @@ class ProductModelTest {
                 () -> assertEquals(7.5, p.getGrammatura(), 0.001, "La grammatura 7,5 non dovrebbe perdere i decimali"));
     }
 
+    // Test 14
     @Test
     @DisplayName("14 - doRetrieveByKey chiude le risorse anche in caso di errore")
     void doRetrieveByKey_sqlException_risorseChiuse() throws SQLException {
@@ -244,6 +248,7 @@ class ProductModelTest {
                 chiamataConQuery("doRetrieveBySubCat", m -> m.doRetrieveBySubCat("labbra", "rossetti", "ID"), 2));
     }
 
+    // Test 14b
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("metodiConQuery")
     @DisplayName("14b - dopo una chiamata riuscita ogni metodo chiude lo statement e la connessione di ogni query")
@@ -259,6 +264,7 @@ class ProductModelTest {
 
     // ---------------------------------------------------------------- doRetrieveAll
 
+    // Test 15
     @Test
     @DisplayName("15 - doRetrieveAll usa limit e offset e restituisce tutti i prodotti con le votazioni e l'unità di misura")
     void doRetrieveAll_limitOffset_parametriImpostatiERisultati() throws SQLException {
@@ -283,6 +289,7 @@ class ProductModelTest {
                 Arguments.of("ID", "'principale' ORDER BY ID LIMIT ? OFFSET ?"));
     }
 
+    // Test 15b
     @ParameterizedTest(name = "[{index}] order = \"{0}\"")
     @MethodSource("ordinamenti")
     @DisplayName("15b - doRetrieveAll aggiunge ORDER BY solo se order è indicato, non se è null o vuoto")
@@ -307,6 +314,7 @@ class ProductModelTest {
                 chiamata("doRetrieveBySubCat", m -> m.doRetrieveBySubCat("labbra", "rossetti", ordinamento)));
     }
 
+    // Test 15c
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("metodiConOrdinamentoNonAmmesso")
     @DisplayName("15c - un ordinamento diverso da ID è rifiutato e non arriva mai nella query")
@@ -327,6 +335,7 @@ class ProductModelTest {
                         + "{\"Id\": 3, \"nome\": \"Prodotto 3\"}]"));
     }
 
+    // Test 16
     @ParameterizedTest(name = "[{index}] {0} risultati")
     @MethodSource("risultatiRicerca")
     @DisplayName("16 - doRetrieveByInput costruisce un JSON valido")
@@ -343,6 +352,7 @@ class ProductModelTest {
         assertEquals(jsonAtteso, json, "JSON non corretto con " + numeroRisultati + " risultati");
     }
 
+    // Test 16b
     // Un nome con virgolette, barra rovesciata o un carattere di controllo romperebbe il JSON se copiato così com'è.
     @Test
     @DisplayName("16b - doRetrieveByInput applica l'escape JSON ai nomi con virgolette, barre rovesciate e caratteri di controllo")
@@ -355,6 +365,7 @@ class ProductModelTest {
                 "Virgolette, barra rovesciata e tabulazione vanno scritte come sequenze di escape");
     }
 
+    // Test 17
     @Test
     @DisplayName("17 - doRetrieveByInput propaga la SQLException se la connessione fallisce")
     void doRetrieveByInput_connessioneFallita_lanciaSQLException() throws SQLException {
@@ -375,6 +386,7 @@ class ProductModelTest {
                 chiamata("doRetrieveBySubCat", m -> m.doRetrieveBySubCat("all", "rossetti", "ID")));
     }
 
+    // Test 17b
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("altriMetodi")
     @DisplayName("17b - anche doRetrieveByKey, doRetrieveAll, doRetrieveByCat e doRetrieveBySubCat propagano la SQLException se la connessione fallisce")
@@ -395,6 +407,7 @@ class ProductModelTest {
                 chiamata("doRetrieveBySubCat", m -> m.doRetrieveBySubCat("labbra", "rossetti", "ID")));
     }
 
+    // Test 17c
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("metodiConPrimaQuery")
     @DisplayName("17c - se la query dei prodotti fallisce, l'errore arriva al chiamante e statement e connessione vengono chiusi")
@@ -420,6 +433,7 @@ class ProductModelTest {
         return metodiConPrimaQuery().skip(1);
     }
 
+    // Test 17d
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("metodiConVotazioni")
     @DisplayName("17d - se la query delle votazioni fallisce, l'errore arriva al chiamante e le risorse di entrambe le query vengono chiuse")
@@ -450,6 +464,7 @@ class ProductModelTest {
         return metodiConQuery().map(argomenti -> Arguments.of(argomenti.get()[0]));
     }
 
+    // Test 17e
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("metodiConRisorse")
     @DisplayName("17e - se dopo una query riuscita fallisce la chiusura dello statement, l'errore arriva al chiamante e la connessione viene chiusa")
@@ -468,6 +483,7 @@ class ProductModelTest {
                         .close());
     }
 
+    // Test 17f
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("metodiConRisorse")
     @DisplayName("17f - se falliscono la query e poi la chiusura dello statement, arriva al chiamante l'errore della query e la connessione viene chiusa")
@@ -490,6 +506,7 @@ class ProductModelTest {
                 () -> verify(conn, description("La connessione va chiusa")).close());
     }
 
+    // Test 17g
     // Stessa categoria sulla seconda query dei metodi che leggono anche le votazioni: la query dei prodotti
     // riesce e chiude le sue risorse, poi fallisce la chiusura dello statement delle votazioni.
     @ParameterizedTest(name = "[{index}] {0}")
@@ -514,6 +531,7 @@ class ProductModelTest {
                 () -> verify(conn, times(2).description("Le connessioni di entrambe le query vanno chiuse")).close());
     }
 
+    // Test 17h
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("metodiConVotazioni")
     @DisplayName("17h - se falliscono la query delle votazioni e poi la chiusura del suo statement, arriva l'errore della query e le connessioni vengono chiuse")
@@ -540,6 +558,7 @@ class ProductModelTest {
 
     // ---------------------------------------------------------------- doRetrieveByCat
 
+    // Test 18
     @Test
     @DisplayName("18 - doRetrieveByCat non è vulnerabile a SQL injection")
     void doRetrieveByCat_categoriaMalevola_nessunaSqlInjection() throws SQLException {
@@ -555,6 +574,7 @@ class ProductModelTest {
         verify(ps).setString(1, categoriaMalevola); // il filtro resta, ma come parametro
     }
 
+    // Test 18b
     @Test
     @DisplayName("18b - doRetrieveByCat con categoria \"all\" restituisce tutti i prodotti con le votazioni, senza filtro")
     void doRetrieveByCat_categoriaAll_tuttiIProdottiConVotazioni() throws SQLException {
@@ -577,6 +597,7 @@ class ProductModelTest {
 
     // ---------------------------------------------------------------- doRetrieveBySubCat
 
+    // Test 18c
     @Test
     @DisplayName("18c - doRetrieveBySubCat non è vulnerabile a SQL injection")
     void doRetrieveBySubCat_categoriaESottocategoriaMalevole_nessunaSqlInjection() throws SQLException {
@@ -595,6 +616,7 @@ class ProductModelTest {
                 () -> verify(ps).setString(2, sottocategoriaMalevola));
     }
 
+    // Test 18d
     @Test
     @DisplayName("18d - doRetrieveBySubCat con categoria \"all\" restituisce tutti i prodotti con le votazioni, senza filtro")
     void doRetrieveBySubCat_categoriaAll_tuttiIProdottiConVotazioni() throws SQLException {
@@ -616,6 +638,7 @@ class ProductModelTest {
 
     // ---------------------------------------------------------------- doDelete
 
+    // Test 19
     // 0 e 1 sono i valori limite tra "nessuna riga cancellata" (false) e "almeno una" (true).
     @ParameterizedTest(quoteTextArguments = false, name = "[{index}] righe cancellate={0} → {1}")
     @CsvSource({"0, false", "1, true"})

@@ -36,6 +36,7 @@ import GestioneIMG.GetPicturesControl;
 @DisplayName("RAC - controlli JML attivi (solo profilo openjml-rac)")
 class RacTest {
 
+    // Test 80a
     @Test
     @DisplayName("80a - un uso corretto dei contratti non solleva violazioni")
     void usoCorretto_nessunaViolazione() {
@@ -54,6 +55,7 @@ class RacTest {
             () -> assertTrue(carrello.contiene(prodotto), "Il prodotto aggiunto è nel carrello"));
     }
 
+    // Test 80b
     @Test
     @DisplayName("80b - setProducts(null) viola la precondizione di CartBean")
     void setProductsNull_violazionePrecondizione() {
@@ -64,6 +66,7 @@ class RacTest {
                 "Messaggio di RAC: " + violazione.getMessage());
     }
 
+    // Test 80c
     @Test
     @DisplayName("80c - uno sconto di 101 viola la precondizione che protegge l'invariante di ProductBean")
     void scontoFuoriIntervallo_violazionePrecondizione() {
@@ -74,6 +77,7 @@ class RacTest {
                 "Messaggio di RAC: " + violazione.getMessage());
     }
 
+    // Test 80d
     @Test
     @DisplayName("80d - un oggetto reso incoerente senza passare dai setter viola l'invariante")
     void statoIncoerente_violazioneInvariante() throws ReflectiveOperationException {
@@ -90,6 +94,7 @@ class RacTest {
                 "Messaggio di RAC: " + violazione.getMessage());
     }
 
+    // Test 80e
     @Test
     @DisplayName("80e - tipoImmagine(null) viola la precondizione di GetPicturesControl (data validation)")
     void tipoImmagineNull_violazionePrecondizione() throws ReflectiveOperationException {
@@ -102,6 +107,7 @@ class RacTest {
                 "Messaggio di RAC: " + violazione.getMessage());
     }
 
+    // Test 80f
     @Test
     @DisplayName("80f - isAreaAdmin senza servletPath viola la precondizione di AuthFilter (security checks)")
     void areaAdminSenzaPercorso_violazionePrecondizione() throws ReflectiveOperationException {

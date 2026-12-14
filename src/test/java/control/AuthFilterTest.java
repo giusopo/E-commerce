@@ -63,6 +63,7 @@ class AuthFilterTest {
                         .sendRedirect(anyString()));
     }
 
+    // Test 59
     @Test
     @DisplayName("59 - pagina pubblica: la richiesta passa")
     void doFilter_paginaPubblica_richiestaInoltrata() throws Exception {
@@ -73,6 +74,7 @@ class AuthFilterTest {
         assertRichiestaInoltrata(richiesta);
     }
 
+    // Test 60
     @Test
     @DisplayName("60 - pagina admin senza login: redirect al login")
     void doFilter_adminSenzaLogin_redirectAlLogin() throws Exception {
@@ -83,6 +85,7 @@ class AuthFilterTest {
         assertRedirectAlLogin("/LoginRegistrazione.jsp");
     }
 
+    // Test 61
     @Test
     @DisplayName("61 - pagina admin con utente non admin: redirect al login")
     void doFilter_utenteNonAdmin_redirectAlLogin() throws Exception {
@@ -94,6 +97,7 @@ class AuthFilterTest {
         assertRedirectAlLogin("/LoginRegistrazione.jsp");
     }
 
+    // Test 62
     @Test
     @DisplayName("62 - pagina admin con utente admin: la richiesta passa")
     void doFilter_utenteAdmin_richiestaInoltrata() throws Exception {
@@ -105,6 +109,7 @@ class AuthFilterTest {
         assertRichiestaInoltrata(richiesta);
     }
 
+    // Test 63
     @Test
     @DisplayName("63 - app sotto /shop: il redirect al login mantiene il percorso")
     void doFilter_contextPathNonVuoto_redirectConContextPath() throws Exception {
@@ -116,6 +121,7 @@ class AuthFilterTest {
         assertRedirectAlLogin("/shop/LoginRegistrazione.jsp");
     }
 
+    // Test 63b
     // Classe "percorso admin nel path info": servlet path vuoto (servlet mappata su "/*") e area admin
     // indicata solo dal path info. Il filtro deve guardare il percorso completo, non solo il servlet path.
     @Test
@@ -130,6 +136,7 @@ class AuthFilterTest {
 
     // ---------------------------------------------------------------- servlet /Admin
 
+    // Test 64
     @Test
     @DisplayName("64 - servlet /Admin senza login: redirect al login")
     void doFilter_servletAdminSenzaLogin_redirectAlLogin() throws Exception {
@@ -140,6 +147,7 @@ class AuthFilterTest {
         assertRedirectAlLogin("/LoginRegistrazione.jsp");
     }
 
+    // Test 65
     @Test
     @DisplayName("65 - servlet /Admin con utente non admin: redirect al login")
     void doFilter_servletAdminUtenteNonAdmin_redirectAlLogin() throws Exception {
@@ -151,6 +159,7 @@ class AuthFilterTest {
         assertRedirectAlLogin("/LoginRegistrazione.jsp");
     }
 
+    // Test 66
     @Test
     @DisplayName("66 - servlet /Admin con utente admin: la richiesta passa")
     void doFilter_servletAdminUtenteAdmin_richiestaInoltrata() throws Exception {
@@ -162,6 +171,7 @@ class AuthFilterTest {
         assertRichiestaInoltrata(richiesta);
     }
 
+    // Test 67
     @Test
     @DisplayName("67 - web.xml: AuthFilter è applicato a ogni URL della servlet Admin")
     void webXml_servletAdmin_coperteDaAuthFilter() throws Exception {

@@ -135,6 +135,7 @@ class AdminControlTest {
                         .sendRedirect("/LoginRegistrazione.jsp"));
     }
 
+    // Test 68a
     @ParameterizedTest(name = "[{index}] {0}")
     @ValueSource(strings = {"impostaSconto", "visualizzaUtenti", "readallEditPrice"})
     @DisplayName("68a - azione admin senza login: nessun accesso al DB e redirect al login")
@@ -146,6 +147,7 @@ class AdminControlTest {
         assertAccessoNegato();
     }
 
+    // Test 68b
     @ParameterizedTest(name = "[{index}] {0}")
     @ValueSource(strings = {"impostaSconto", "visualizzaUtenti", "readallEditPrice"})
     @DisplayName("68b - azione admin con utente loggato non admin: nessun accesso al DB e redirect al login")
@@ -158,6 +160,7 @@ class AdminControlTest {
         assertAccessoNegato();
     }
 
+    // Test 69
     // Il ruolo viene controllato prima di leggere l'azione: nella tabella di decisione l'azione è
     // indifferente, quindi basta un'azione per verificare che un admin superi il controllo.
     @Test
@@ -175,6 +178,7 @@ class AdminControlTest {
                 () -> verify(dispatcher).forward(richiesta.get(), risposta.get()));
     }
 
+    // Test 69b
     @Test
     @DisplayName("69b - impostaSconto su un prodotto inesistente: pagina di errore, non la pagina dei prodotti")
     void impostaSconto_prodottoInesistente_paginaDiErrore() throws Exception {
@@ -186,6 +190,7 @@ class AdminControlTest {
         assertScontoNonMostratoComeSalvato();
     }
 
+    // Test 69c
     @Test
     @DisplayName("69c - impostaSconto con errore del database: pagina di errore, non la pagina dei prodotti")
     void impostaSconto_erroreDatabase_paginaDiErrore() throws Exception {
@@ -197,6 +202,7 @@ class AdminControlTest {
         assertScontoNonMostratoComeSalvato();
     }
 
+    // Test 69d
     @ParameterizedTest(name = "[{index}] azione \"{0}\"")
     @NullAndEmptySource
     @ValueSource(strings = {"azioneInesistente"})
@@ -212,6 +218,7 @@ class AdminControlTest {
                 () -> verifyNoInteractions(azioniModel, userModel, productModel));
     }
 
+    // Test 69e
     // Valori limite dello sconto: -1 e 101 sono appena fuori dall'intervallo 0-100; più un valore non numerico
     // e un id non numerico. Il controllo è sul server: una richiesta diretta salta i limiti del form.
     @ParameterizedTest(name = "[{index}] id {0}, sconto {1}")
@@ -228,6 +235,7 @@ class AdminControlTest {
                 () -> verifyNoInteractions(azioniModel));
     }
 
+    // Test 69f
     // Una classe non valida per caso, sui campi del form di inserimento; gli altri campi sono validi.
     @ParameterizedTest(name = "[{index}] {0} = \"{1}\"")
     @CsvSource(value = {
@@ -257,6 +265,7 @@ class AdminControlTest {
                 () -> verifyNoInteractions(azioniModel));
     }
 
+    // Test 69g
     // Valori limite validi del form: sconto 0 e 100, sconto lasciato vuoto (vale 0), giacenza 0.
     @ParameterizedTest(name = "[{index}] {0} = \"{1}\"")
     @CsvSource({"percentualeSconto, 0", "percentualeSconto, 100", "percentualeSconto, ''", "QTAmagazzino, 0"})
@@ -294,6 +303,7 @@ class AdminControlTest {
                         .forward(any(), any()));
     }
 
+    // Test 69h
     @Test
     @DisplayName("69h - errore nel redirect al login: nessuna eccezione verso Tomcat e risposta 500")
     void azioneAdmin_redirectFallito_risposta500() throws Exception {
@@ -305,6 +315,7 @@ class AdminControlTest {
         verify(risposta.get()).sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
     }
 
+    // Test 69i
     // Le righe dei catch che prima stampavano lo stack trace ora scrivono nel log (regola S4507 di SonarQube).
     @ParameterizedTest(name = "[{index}] {0}")
     @CsvSource({"readallEditPrice, products, /admin/modificaProdotto.jsp",
@@ -355,6 +366,7 @@ class AdminControlTest {
         return richiesta;
     }
 
+    // Test 69j
     @Test
     @DisplayName("69j - inserisciProdotto riuscito: immagine scelta salvata con l'id generato, vuota ignorata, scheda del prodotto")
     void inserisciProdotto_riuscito_immaginiSalvateERedirectAllaScheda() throws Exception {
@@ -375,6 +387,7 @@ class AdminControlTest {
                         .sendRedirect("/?action=read&ProductID=" + ID_GENERATO));
     }
 
+    // Test 69k
     @Test
     @DisplayName("69k - prodotto inserito ma immagine non salvata: risposta 500, non la scheda del prodotto")
     void inserisciProdotto_immagineNonSalvata_risposta500() throws Exception {
@@ -390,6 +403,7 @@ class AdminControlTest {
                 () -> verify(risposta.get(), never()).sendRedirect(anyString()));
     }
 
+    // Test 69l
     @Test
     @DisplayName("69l - inserisciProdotto con errore del database: ritorno al form e nessuna immagine salvata")
     void inserisciProdotto_erroreDatabase_ritornoAlForm() throws Exception {
@@ -402,6 +416,7 @@ class AdminControlTest {
                 () -> verifyNoInteractions(dsImmagini));
     }
 
+    // Test 69m
     @Test
     @DisplayName("69m - readallEditPrice: tutti i prodotti in sessione e pagina della modifica dei prezzi")
     void readallEditPrice_prodottiLetti_inSessione() throws Exception {
@@ -416,6 +431,7 @@ class AdminControlTest {
                 () -> verify(risposta.get()).sendRedirect("/admin/modificaProdotto.jsp"));
     }
 
+    // Test 69n
     @Test
     @DisplayName("69n - visualizzaUtenti: elenco degli utenti in sessione e pagina degli utenti")
     void visualizzaUtenti_utentiLetti_inSessione() throws Exception {
@@ -430,6 +446,7 @@ class AdminControlTest {
                 () -> verify(risposta.get()).sendRedirect("/admin/visualizzaUtenti.jsp"));
     }
 
+    // Test 69o
     // Il form del sito manda sempre le due parti, anche vuote (69j); una richiesta scritta a mano può ometterle.
     @Test
     @DisplayName("69o - inserisciProdotto senza le immagini nella richiesta: prodotto inserito, nessuna immagine, scheda del prodotto")

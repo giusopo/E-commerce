@@ -59,6 +59,7 @@ class IMGmodelTest {
         JdbcMocks.sostituisciDataSource(IMGmodel.class, dataSourceOriginale);
     }
 
+    // Test 78a
     // Prima id e ruolo, presi dalla richiesta, venivano concatenati alla query.
     @Test
     @DisplayName("78a - load passa id e ruolo come parametri, mai nel testo della query, e restituisce i byte")
@@ -79,6 +80,7 @@ class IMGmodelTest {
                 () -> assertArrayEquals(IMMAGINE, letta, "Byte dell'immagine"));
     }
 
+    // Test 78b
     @Test
     @DisplayName("78b - load senza immagine con quel ruolo restituisce null")
     void load_nessunaRiga_null() throws SQLException {
@@ -88,6 +90,7 @@ class IMGmodelTest {
         assertNull(IMGmodel.load(ID_PRODOTTO, "secondaria"), "Senza riga non c'è immagine");
     }
 
+    // Test 78c
     @Test
     @DisplayName("78c - load chiude ResultSet, statement e connessione")
     void load_chiamataRiuscita_risorseChiuse() throws SQLException {
@@ -102,6 +105,7 @@ class IMGmodelTest {
                 () -> verify(connection, description("La connessione va chiusa")).close());
     }
 
+    // Test 78d
     @Test
     @DisplayName("78d - updatePhoto salva i byte dell'immagine con ruolo e prodotto, e chiude statement e connessione")
     void updatePhoto_immagine_immagineSalvataERisorseChiuse() throws Exception {

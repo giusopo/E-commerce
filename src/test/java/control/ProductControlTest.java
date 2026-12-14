@@ -151,6 +151,7 @@ class ProductControlTest {
                 () -> assertEquals("0", risposta.val(), "Se la recensione non è salvata la risposta deve essere val 0"));
     }
 
+    // Test 70
     @ParameterizedTest(name = "[{index}] punteggio {0}")
     @ValueSource(ints = {1, 5})
     @DisplayName("70 - recensione con punteggio valido (valori limite 1 e 5): salvata e risposta val 1")
@@ -170,6 +171,7 @@ class ProductControlTest {
                 Arguments.of(azione, Named.of("non numerico", "abc"))));
     }
 
+    // Test 70b
     @ParameterizedTest(name = "[{index}] {0}, punteggio {1}")
     @MethodSource("punteggiNonValidi")
     @DisplayName("70b - punteggio non valido: recensione né inserita né modificata e risposta val 0")
@@ -183,6 +185,7 @@ class ProductControlTest {
         assertNienteSalvato();
     }
 
+    // Test 70c
     @ParameterizedTest(name = "[{index}] {0}")
     @ValueSource(strings = {"recensione", "modificaRecensione"})
     @DisplayName("70c - errore del database: risposta val 0 e non val 1")
@@ -197,6 +200,7 @@ class ProductControlTest {
         assertEquals("0", risposta.val(), "Se il database fallisce il client non deve ricevere val 1");
     }
 
+    // Test 70d
     @ParameterizedTest(name = "[{index}] {0}")
     @ValueSource(strings = {"recensione", "modificaRecensione"})
     @DisplayName("70d - utente non loggato: nessun accesso al database e risposta val 0")
@@ -208,6 +212,7 @@ class ProductControlTest {
                 () -> assertEquals("0", risposta.val(), "Senza login la recensione non può essere salvata"));
     }
 
+    // Test 70e
     // recensioniProdotto.js manda sempre il commento, anche vuoto; una richiesta scritta a mano può ometterlo.
     @Test
     @DisplayName("70e - recensione senza il campo commento: salvata con un commento vuoto e risposta val 1")
@@ -222,6 +227,7 @@ class ProductControlTest {
                 () -> assertEquals("1", risposta.val(), "Una recensione salvata deve dare val 1"));
     }
 
+    // Test 71
     @Test
     @DisplayName("71 - modifica della propria recensione: modificata e risposta val 1")
     void modificaRecensione_recensioneDellUtente_modificataERispostaPositiva() throws Exception {
@@ -244,6 +250,7 @@ class ProductControlTest {
 
     // --- Scheda del prodotto e home (doGet) ---
 
+    // Test 71c
     // ProductID assente, non numerico o di un prodotto che non esiste (doRetrieveByKey restituisce il bean vuoto).
     @ParameterizedTest(name = "[{index}] ProductID = {0}")
     @CsvSource(value = {"NULL", "abc", "999"}, nullValues = "NULL")
@@ -261,6 +268,7 @@ class ProductControlTest {
                 () -> verifyNoInteractions(recensioni));
     }
 
+    // Test 71d
     @Test
     @DisplayName("71d - scheda di un prodotto esistente (ospite): prodotto, recensione vuota e recensioni passati alla pagina")
     void read_prodottoEsistente_attributiEForward() throws Exception {
@@ -286,6 +294,7 @@ class ProductControlTest {
                 () -> verify(dispatcher).forward(richiesta.get(), risposta.get()));
     }
 
+    // Test 71e
     // Pagina e limite mancanti, non numerici o minori di 1 valgono come la prima pagina da 15 prodotti.
     @ParameterizedTest(name = "[{index}] page={0}, limit={1} → offset {2}, limit {3}")
     @CsvSource(value = {"NULL, NULL, 0, 15", "3, 10, 20, 10", "0, -5, 0, 15", "abc, abc, 0, 15", "2, NULL, 15, 15"},
@@ -303,6 +312,7 @@ class ProductControlTest {
                 () -> verify(dispatcher).forward(richiesta.get(), risposta.get()));
     }
 
+    // Test 71b
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("recensioniDellUtente")
     @DisplayName("71b - modifica con l'id della recensione di un altro utente: nessuna modifica e risposta val 0")
@@ -317,6 +327,7 @@ class ProductControlTest {
         assertNienteSalvato();
     }
 
+    // Test 71f
     @Test
     @DisplayName("71f - errore del database nella home per categoria: risposta 500, non una RuntimeException")
     void readall_erroreDatabase_risposta500() throws Exception {
@@ -330,6 +341,7 @@ class ProductControlTest {
                 () -> verify(dispatcher, never()).forward(any(), any()));
     }
 
+    // Test 71g
     @Test
     @DisplayName("71g - risposta alla recensione non scritta: nessuna eccezione verso Tomcat e risposta 500")
     void recensione_scritturaFallita_risposta500() throws Exception {
@@ -341,6 +353,7 @@ class ProductControlTest {
         verify(risposta.get()).sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
     }
 
+    // Test 71h
     // Le tre pagine del catalogo raggiungibili dal menu: tutti i prodotti, una categoria, una
     // categoria con la sottocategoria. Ognuna chiede al DAO i prodotti giusti e li passa alla home.
     @ParameterizedTest(name = "[{index}] action={0}, category={1}, subcategory={2}")
@@ -369,6 +382,7 @@ class ProductControlTest {
                 () -> verify(dispatcher).forward(richiesta.get(), risposta.get()));
     }
 
+    // Test 71i
     @Test
     @DisplayName("71i - barra di ricerca: il JSON dei prodotti trovati è la risposta, in UTF-8")
     void ricerca_testoInserito_rispostaJson() throws Exception {
@@ -386,6 +400,7 @@ class ProductControlTest {
                 () -> verify(dispatcher, never().description("La ricerca non cambia pagina")).forward(any(), any()));
     }
 
+    // Test 71j
     @Test
     @DisplayName("71j - errore del database nella home: risposta 500 e nessuna pagina")
     void home_erroreDatabase_risposta500() throws Exception {
@@ -398,6 +413,7 @@ class ProductControlTest {
                 () -> verify(dispatcher, never()).forward(any(), any()));
     }
 
+    // Test 71k
     @Test
     @DisplayName("71k - scheda vista da un utente loggato: la pagina riceve la sua recensione del prodotto")
     void read_utenteLoggato_recensioneDellUtente() throws Exception {
@@ -419,6 +435,7 @@ class ProductControlTest {
 
     // --- Azioni che le pagine non inviano ---
 
+    // Test 71l
     @Test
     @DisplayName("71l - azione sconosciuta nella GET: nessun accesso al database, nessuna pagina e risposta vuota")
     void doGet_azioneSconosciuta_nessunaPagina() throws Exception {
@@ -432,6 +449,7 @@ class ProductControlTest {
                 () -> assertEquals("", risposta.testo(), "Per un'azione sconosciuta non c'è niente da rispondere"));
     }
 
+    // Test 71m
     @ParameterizedTest(name = "[{index}] action = {0}")
     @NullSource
     @ValueSource(strings = "sconosciuta")

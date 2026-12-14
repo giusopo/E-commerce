@@ -64,6 +64,7 @@ class RecensioneBeanTest {
         return Arguments.of(Named.of(nome, modifica));
     }
 
+    // Test 10e
     @Test
     @DisplayName("10e - recensioni uguali hanno lo stesso hashCode")
     void recensioniUguali_stessoHashCode() {
@@ -79,12 +80,14 @@ class RecensioneBeanTest {
                 () -> assertTrue(insieme.contains(b), "Un HashSet che contiene a dovrebbe trovare anche b"));
     }
 
+    // Test 10f
     @Test
     @DisplayName("10f - recensioni che differiscono solo per l'autore non sono uguali")
     void autoreDiverso_recensioniDiverse() {
         assertNotEquals(recensione(30), recensione(31), "L'autore fa parte della recensione");
     }
 
+    // Test 10h
     @ParameterizedTest(name = "[{index}] {0} diverso")
     @MethodSource("unSoloCampoCambiato")
     @DisplayName("10h - equals: recensioni che differiscono in un solo campo non sono uguali")
@@ -95,6 +98,7 @@ class RecensioneBeanTest {
         assertNotEquals(recensione(30), diversa, "Un campo diverso dovrebbe rendere le recensioni diverse per equals()");
     }
 
+    // Test 10i
     // assertNotEquals(recensione, altro) chiama recensione.equals(altro): è il metodo da provare.
     @ParameterizedTest(name = "[{index}] {0}")
     @NullSource
@@ -104,6 +108,7 @@ class RecensioneBeanTest {
         assertNotEquals(recensione(30), altro, "equals() dovrebbe restituire false con " + altro);
     }
 
+    // Test 10j
     @Test
     @DisplayName("10j - equals: una recensione è uguale a sé stessa")
     void equals_stessoOggetto_true() {
@@ -114,6 +119,7 @@ class RecensioneBeanTest {
         assertEquals(recensione, stessa, "equals() dovrebbe essere riflessivo");
     }
 
+    // Test 10k
     @ParameterizedTest(name = "[{index}] {0} valorizzato")
     @MethodSource("unSoloCampoValorizzato")
     @DisplayName("10k - isEmpty: una recensione nuova è vuota, con un solo campo valorizzato non lo è più")
@@ -127,6 +133,7 @@ class RecensioneBeanTest {
         assertFalse(bean.isEmpty(), "Con un campo valorizzato la recensione non dovrebbe risultare vuota");
     }
 
+    // Test 10l
     @Test
     @DisplayName("10l - isEmpty: un commento null conta come vuoto, come il commento \"\" del costruttore")
     void isEmpty_commentoNull_true() {

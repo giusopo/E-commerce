@@ -164,6 +164,7 @@ class UserControlTest {
 
     // ---------------------------------------------------------------- registrazione
 
+    // Test 39
     @Test
     @DisplayName("39 - registrazione con dati validi: utente salvato con la password cifrata")
     void register_datiValidi_utenteSalvatoConPasswordCifrata() throws Exception {
@@ -181,6 +182,7 @@ class UserControlTest {
                 () -> assertEquals("1", risposta.val(), "La registrazione dovrebbe riuscire"));
     }
 
+    // Test 40
     @Test
     @DisplayName("40 - registrazione con carrello ospite: prodotti copiati nel nuovo carrello")
     void register_carrelloOspitePieno_prodottiCopiatiNelNuovoCarrello() throws Exception {
@@ -211,6 +213,7 @@ class UserControlTest {
                 Arguments.of(Named.of("carrello del nuovo utente non trovato", conUnProdotto), -1));
     }
 
+    // Test 40b
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("carrelliNonCopiabili")
     @DisplayName("40b - registrazione con carrello ospite vuoto o senza carrello del nuovo utente: nessuna copia")
@@ -228,6 +231,7 @@ class UserControlTest {
                 () -> assertEquals("1", risposta.val(), "La registrazione dovrebbe comunque riuscire"));
     }
 
+    // Test 40c
     // L'utente è già salvato: un errore nel copiare il carrello dell'ospite va nel log e non annulla la registrazione.
     @Test
     @DisplayName("40c - registrazione con carrello ospite e carrello del nuovo utente non letto: nessuna copia, registrazione riuscita")
@@ -246,6 +250,7 @@ class UserControlTest {
                 () -> assertEquals("1", risposta.val(), "La registrazione dovrebbe comunque riuscire"));
     }
 
+    // Test 40d
     @Test
     @DisplayName("40d - registrazione con un prodotto dell'ospite non copiato: gli altri copiati, registrazione riuscita")
     void register_prodottoNonCopiato_altriCopiatiERegistrazioneRiuscita() throws Exception {
@@ -269,6 +274,7 @@ class UserControlTest {
                 () -> assertEquals("1", risposta.val(), "La registrazione dovrebbe comunque riuscire"));
     }
 
+    // Test 41
     @ParameterizedTest(name = "[{index}] \"{0}\" ({1})")
     @CsvSource({
             "Pa1!abc, 7 caratteri",
@@ -285,6 +291,7 @@ class UserControlTest {
         assertRegistrazioneRifiutata("una password con " + motivo);
     }
 
+    // Test 41b
     // Valori limite validi della lunghezza: il test 41 prova quelli appena fuori (7 e 21 caratteri).
     @ParameterizedTest(name = "[{index}] \"{0}\" ({1})")
     @CsvSource({
@@ -299,6 +306,7 @@ class UserControlTest {
         assertRegistrazioneAccettata("una password di " + lunghezza);
     }
 
+    // Test 41c
     // Una password con un fine riga ha tutti i caratteri richiesti, ma va rifiutata: le vecchie regex
     // usavano ".", che non riconosce i fine riga.
     // Casi: CR LF e il separatore di riga Unicode U+2028.
@@ -311,6 +319,7 @@ class UserControlTest {
         assertRegistrazioneRifiutata("una password con un fine riga");
     }
 
+    // Test 42
     @Test
     @DisplayName("42 - registrazione con password vuota: rifiutata")
     void register_passwordVuota_registrazioneRifiutata() throws Exception {
@@ -319,6 +328,7 @@ class UserControlTest {
         assertRegistrazioneRifiutata("una password vuota");
     }
 
+    // Test 43
     @Test
     @DisplayName("43 - registrazione con email non valida: rifiutata")
     void register_emailNonValida_registrazioneRifiutata() throws Exception {
@@ -327,6 +337,7 @@ class UserControlTest {
         assertRegistrazioneRifiutata("un'email non valida");
     }
 
+    // Test 44
     // Il formato valido ha 10 cifre (es. 3312345678): 9 e 11 cifre sono i valori limite appena fuori.
     @ParameterizedTest(name = "[{index}] \"{0}\" ({1})")
     @CsvSource({
@@ -350,6 +361,7 @@ class UserControlTest {
                 Arguments.of(oggi.minusYears(100).toString(), "esattamente 100 anni fa"));
     }
 
+    // Test 45
     @ParameterizedTest(name = "[{index}] {0} ({1})")
     @MethodSource("dateNonValideAlLimite")
     @DisplayName("45 - registrazione con data di nascita di domani o di 100 anni fa (valori limite): rifiutata")
@@ -367,6 +379,7 @@ class UserControlTest {
                 Arguments.of(oggi.minusYears(100).plusDays(1).toString(), "100 anni fa più un giorno"));
     }
 
+    // Test 45b
     @ParameterizedTest(name = "[{index}] {0} ({1})")
     @MethodSource("dateValideAlLimite")
     @DisplayName("45b - registrazione con data di nascita di oggi o di 100 anni fa più un giorno (valori limite): accettata")
@@ -376,6 +389,7 @@ class UserControlTest {
         assertRegistrazioneAccettata("la data di nascita di " + quando + " (" + data + ")");
     }
 
+    // Test 46
     @Test
     @DisplayName("46 - registrazione con data in formato sbagliato: val 0 senza eccezioni")
     void register_dataNascitaNonValida_rispostaDiErrore() throws Exception {
@@ -387,6 +401,7 @@ class UserControlTest {
         assertRegistrazioneRifiutata("una data in formato sbagliato");
     }
 
+    // Test 46b
     // Date nel formato giusto ma inesistenti, o con altro testo dopo la data: vanno rifiutate, non normalizzate.
     @ParameterizedTest(name = "[{index}] \"{0}\"")
     @ValueSource(strings = {"2000-13-45", "2001-02-29", "2000-05-10abc"})
@@ -397,6 +412,7 @@ class UserControlTest {
         assertRegistrazioneRifiutata("la data " + data);
     }
 
+    // Test 47
     // Una classe non valida per caso: ogni campo obbligatorio vuoto (la password vuota è il test 42),
     // più due valori speciali sul nome: parametro assente (null) e soli spazi.
     @ParameterizedTest(quoteTextArguments = false, name = "[{index}] {0} = \"{1}\"")
@@ -418,6 +434,7 @@ class UserControlTest {
         assertRegistrazioneRifiutata("il campo " + campo + " uguale a \"" + valore + "\"");
     }
 
+    // Test 47b
     @ParameterizedTest(name = "[{index}] {2}")
     @CsvSource({
             "nome, Giulia2, il nome con una cifra",
@@ -432,6 +449,7 @@ class UserControlTest {
         assertRegistrazioneRifiutata(motivo);
     }
 
+    // Test 48
     @Test
     @DisplayName("48 - registrazione con errore del database: val 0")
     void register_erroreDatabase_rispostaDiErrore() throws Exception {
@@ -444,6 +462,7 @@ class UserControlTest {
 
     // ---------------------------------------------------------------- login
 
+    // Test 49
     @ParameterizedTest(name = "[{index}] admin = {0}")
     @ValueSource(booleans = {false, true})
     @DisplayName("49 - login con credenziali corrette: sessione impostata")
@@ -463,6 +482,7 @@ class UserControlTest {
                 () -> assertEquals(admin, sessione.attributo("adminRoles"), "ruolo admin"));
     }
 
+    // Test 50
     @Test
     @DisplayName("50 - login con password errata: accesso negato")
     void login_passwordErrata_accessoNegato() throws Exception {
@@ -478,6 +498,7 @@ class UserControlTest {
                         "La sessione non dovrebbe contenere un utente"));
     }
 
+    // Test 51
     @ParameterizedTest(name = "[{index}] {2}")
     @CsvSource({
             "giulia!, Password1!, username non alfanumerico",
@@ -498,6 +519,7 @@ class UserControlTest {
                 () -> verify(dispatcher).forward(richiesta.get(), risposta.get()));
     }
 
+    // Test 52
     @ParameterizedTest(name = "[{index}] username = {0}, password = {1}")
     @CsvSource(value = {"NULL, NULL", "giulia01, NULL", "NULL, Password1!"}, nullValues = "NULL")
     @DisplayName("52 - login senza username o senza password: nessuna eccezione, DB non interrogato, ritorno al login")
@@ -513,6 +535,7 @@ class UserControlTest {
                         .getRequestDispatcher("/LoginRegistrazione.jsp"));
     }
 
+    // Test 53
     @Test
     @DisplayName("53 - login con un utente già loggato: dati nella nuova sessione")
     void login_sessioneGiaAttiva_datiNellaNuovaSessione() throws Exception {
@@ -531,6 +554,7 @@ class UserControlTest {
                 () -> assertEquals("1", risposta.val(), "Il login dovrebbe riuscire"));
     }
 
+    // Test 53b
     // Ospite con due prodotti in sessione: il primo è già nel carrello salvato, il secondo no.
     @Test
     @DisplayName("53b - login da ospite con carrello: prodotti uniti al carrello salvato, quantità sommate")
@@ -557,6 +581,7 @@ class UserControlTest {
                 () -> assertEquals("1", risposta.val(), "Il login dovrebbe riuscire"));
     }
 
+    // Test 53c
     @Test
     @DisplayName("53c - login riuscito di un ospite: l'identificativo di sessione viene rinnovato")
     void login_ospite_idSessioneRinnovato() throws Exception {
@@ -569,6 +594,7 @@ class UserControlTest {
                 .changeSessionId();
     }
 
+    // Test 53d
     @Test
     @DisplayName("53d - login fallito: l'identificativo di sessione resta lo stesso e il carrello dell'ospite non si tocca")
     void login_credenzialiErrate_sessioneECarrelloInvariati() throws Exception {
@@ -587,6 +613,7 @@ class UserControlTest {
                         "Il carrello dell'ospite resta in sessione"));
     }
 
+    // Test 53e
     // Per esempio un ospite che ha svuotato il carrello prima di entrare.
     @Test
     @DisplayName("53e - login da ospite con carrello vuoto: carrello salvato non letto né modificato, login riuscito")
@@ -602,6 +629,7 @@ class UserControlTest {
                 () -> assertEquals("1", risposta.val(), "Il login dovrebbe riuscire"));
     }
 
+    // Test 53f
     // Un errore nell'unire il carrello dell'ospite va nel log e non annulla il login.
     @Test
     @DisplayName("53f - login da ospite con carrello salvato non letto: nessun prodotto unito, login riuscito")
@@ -622,6 +650,7 @@ class UserControlTest {
                 () -> assertEquals("1", risposta.val(), "Il login dovrebbe comunque riuscire"));
     }
 
+    // Test 53g
     @Test
     @DisplayName("53g - login da ospite con un prodotto non unito: gli altri uniti, login riuscito")
     void login_prodottoNonUnito_altriUnitiELoginRiuscito() throws Exception {
@@ -646,6 +675,7 @@ class UserControlTest {
                 () -> assertEquals("1", risposta.val(), "Il login dovrebbe comunque riuscire"));
     }
 
+    // Test 54
     @Test
     @DisplayName("54 - login con errore del database: redirect alla pagina di errore")
     void login_erroreDatabase_redirectPaginaErrore() throws Exception {
@@ -660,6 +690,7 @@ class UserControlTest {
 
     // ---------------------------------------------------------------- dati utente, logout, altre azioni
 
+    // Test 55
     @Test
     @DisplayName("55 - dati utente con utente loggato: forward ad AreaUtente.jsp")
     void datiUtente_utenteLoggato_forwardAreaUtente() throws Exception {
@@ -677,6 +708,7 @@ class UserControlTest {
                 () -> verify(dispatcher).forward(richiesta.get(), risposta.get()));
     }
 
+    // Test 55b
     @Test
     @DisplayName("55b - dati utente con errore del database: redirect alla pagina di errore")
     void datiUtente_erroreDatabase_redirectPaginaErrore() throws Exception {
@@ -692,6 +724,7 @@ class UserControlTest {
                 () -> verify(dispatcher, never().description("L'area utente non va mostrata")).forward(any(), any()));
     }
 
+    // Test 56
     @Test
     @DisplayName("56 - dati utente senza login: nessuna eccezione")
     void datiUtente_utenteNonLoggato_nessunaEccezione() throws Exception {
@@ -703,6 +736,7 @@ class UserControlTest {
         verify(userModel, never()).getUserTramiteID(anyInt());
     }
 
+    // Test 57
     @Test
     @DisplayName("57 - logout via GET: sessione invalidata e ritorno al login")
     void logout_sessioneAttiva_sessioneInvalidataEForwardLogin() throws Exception {
@@ -718,6 +752,7 @@ class UserControlTest {
                 () -> verify(dispatcher).forward(richiesta.get(), risposta.get()));
     }
 
+    // Test 58
     @Test
     @DisplayName("58 - azione sconosciuta: forward alla home")
     void azioneSconosciuta_forwardHome() throws Exception {
@@ -730,6 +765,7 @@ class UserControlTest {
                 () -> verify(dispatcher).forward(richiesta.get(), risposta.get()));
     }
 
+    // Test 58b
     @Test
     @DisplayName("58b - errore nel mostrare la pagina dopo il logout: nessuna eccezione verso Tomcat e risposta 500")
     void logout_forwardFallito_risposta500() throws Exception {
@@ -742,6 +778,7 @@ class UserControlTest {
         verify(risposta.get()).sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
     }
 
+    // Test 58c
     // Le pagine mandano sempre un'azione: senza, la servlet non fa nulla (diverso dal test 58).
     @Test
     @DisplayName("58c - richiesta senza azione: nessun accesso al database, nessuna pagina e risposta vuota")

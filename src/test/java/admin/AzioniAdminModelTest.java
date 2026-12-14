@@ -79,6 +79,7 @@ class AzioniAdminModelTest {
         JdbcMocks.sostituisciDataSource(AzioniAdminModel.class, dataSourceOriginale);
     }
 
+    // Test 34a
     @Test
     @DisplayName("34a - inserisciProdotto passa al DB gli 11 campi del prodotto, senza l'id")
     void inserisciProdotto_prodottoValido_campiImpostati() throws SQLException {
@@ -100,6 +101,7 @@ class AzioniAdminModelTest {
             () -> verify(statement, description("L'INSERT deve essere eseguito")).executeUpdate());
     }
 
+    // Test 34b
     @ParameterizedTest(quoteTextArguments = false, name = "[{index}] righe inserite={0} → {1}")
     @CsvSource({"1, true", "0, false"})
     @DisplayName("34b - inserisciProdotto restituisce true solo se la riga è stata inserita")
@@ -111,6 +113,7 @@ class AzioniAdminModelTest {
         assertEquals(esitoAtteso, esito, "Esito con " + righeInserite + " righe inserite");
     }
 
+    // Test 34c
     @Test
     @DisplayName("34c - dopo l'inserimento il prodotto ha l'id generato dal database")
     void inserisciProdotto_inserito_idGeneratoNelBean() throws SQLException {
@@ -123,6 +126,7 @@ class AzioniAdminModelTest {
             () -> verify(chiavi, description("Il ResultSet delle chiavi va chiuso")).close());
     }
 
+    // Test 34d
     // La sottocategoria è facoltativa: vuota o assente diventa NULL, come nei prodotti del dump senza sottocategoria.
     @ParameterizedTest(quoteTextArguments = false, name = "[{index}] sottocategoria \"{0}\"")
     @CsvSource(value = {"''", "NULL"}, nullValues = "NULL")
@@ -138,6 +142,7 @@ class AzioniAdminModelTest {
             () -> verify(statement, never().description("nessuna sottocategoria come stringa")).setString(eq(7), anyString()));
     }
 
+    // Test 34e
     @Test
     @DisplayName("34e - inserisciProdotto senza l'id generato lancia SQLException e lascia il bean com'era")
     void inserisciProdotto_idNonRestituito_sqlException() throws SQLException {
@@ -149,6 +154,7 @@ class AzioniAdminModelTest {
         assertEquals(ID_PRODOTTO, prodotto.getID(), "L'id del bean non deve cambiare");
     }
 
+    // Test 35
     @Test
     @DisplayName("35 - modificaSconto passa al DB la percentuale di sconto e l'id del prodotto")
     void modificaSconto_parametri_scontoEIdImpostati() throws SQLException {
@@ -160,6 +166,7 @@ class AzioniAdminModelTest {
             () -> verify(statement, description("L'UPDATE deve essere eseguito")).executeUpdate());
     }
 
+    // Test 35b
     // Valori limite come nel 34b: 1 riga modificata (prodotto esistente) e 0 righe (id inesistente).
     @ParameterizedTest(quoteTextArguments = false, name = "[{index}] righe modificate={0} → {1}")
     @CsvSource({"1, true", "0, false"})
@@ -172,6 +179,7 @@ class AzioniAdminModelTest {
         assertEquals(esitoAtteso, esito, "Esito con " + righeModificate + " righe modificate");
     }
 
+    // Test 36a
     @Test
     @DisplayName("36a - inserisciProdotto chiude PreparedStatement e Connection")
     void inserisciProdotto_dopoEsecuzione_risorseChiuse() throws SQLException {
@@ -182,6 +190,7 @@ class AzioniAdminModelTest {
             () -> verify(connection, description("La Connection deve tornare al pool con close()")).close());
     }
 
+    // Test 36b
     @Test
     @DisplayName("36b - modificaSconto chiude PreparedStatement e Connection")
     void modificaSconto_dopoEsecuzione_risorseChiuse() throws SQLException {

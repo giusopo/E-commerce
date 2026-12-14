@@ -173,6 +173,7 @@ class CartControlTest {
 
     // --- Utente ospite ---
 
+    // Test 72
     @Test
     @DisplayName("72 - visualizza senza carrello: carrello vuoto creato in sessione e mostrato")
     void visualizza_ospiteSenzaCarrello_carrelloVuotoCreatoEMostrato() throws Exception {
@@ -187,6 +188,7 @@ class CartControlTest {
                 () -> assertForward(richiesta, "/Cart.jsp"));
     }
 
+    // Test 72b
     @ParameterizedTest(name = "[{index}] azione \"{0}\"")
     @NullAndEmptySource
     @ValueSource(strings = {"sconosciuta"})
@@ -199,6 +201,7 @@ class CartControlTest {
         assertForward(richiesta, "/Cart.jsp");
     }
 
+    // Test 72c
     @Test
     @DisplayName("72c - richiesta POST: gestita come la GET, carrello vuoto creato e mostrato")
     void doPost_comeDoGet_carrelloMostrato() throws Exception {
@@ -211,6 +214,7 @@ class CartControlTest {
                 () -> assertForward(richiesta, "/Cart.jsp"));
     }
 
+    // Test 73
     @Test
     @DisplayName("73 - aggiungi un prodotto nuovo (ospite): nel carrello con quantità 1")
     void aggiungi_ospiteProdottoNuovo_aggiuntoConQuantitaUno() throws Exception {
@@ -229,6 +233,7 @@ class CartControlTest {
                 () -> verify(risposta.get(), description("Si torna alla home")).sendRedirect("/"));
     }
 
+    // Test 73b
     @ParameterizedTest(name = "[{index}] {0}")
     @CsvSource({"aggiungi, /", "aumentaQTA, " + PAGINA_CARRELLO})
     @DisplayName("73b - aggiungi o aumenta un prodotto già nel carrello (ospite): quantità +1, nessun duplicato")
@@ -247,6 +252,7 @@ class CartControlTest {
                 () -> verify(risposta.get()).sendRedirect(redirect));
     }
 
+    // Test 73c
     @ParameterizedTest(name = "[{index}] quantità {0} → {1}")
     @CsvSource({"2, 1", "1, -1"})
     @DisplayName("73c - decrementa (ospite, valore limite 1): quantità -1, oppure prodotto tolto (-1)")
@@ -264,6 +270,7 @@ class CartControlTest {
                 () -> verify(risposta.get()).sendRedirect(PAGINA_CARRELLO));
     }
 
+    // Test 73e
     // Valore limite della giacenza: il carrello contiene già tutti i pezzi disponibili.
     @ParameterizedTest(name = "[{index}] {0}")
     @CsvSource({"aggiungi, /", "aumentaQTA, " + PAGINA_CARRELLO})
@@ -281,6 +288,7 @@ class CartControlTest {
                 () -> verify(risposta.get()).sendRedirect(redirect));
     }
 
+    // Test 73d
     @Test
     @DisplayName("73d - elimina (ospite): tolto solo quel prodotto, gli altri restano")
     void elimina_ospite_soloQuelProdottoTolto() throws Exception {
@@ -300,6 +308,7 @@ class CartControlTest {
 
     // --- Utente loggato ---
 
+    // Test 74
     @Test
     @DisplayName("74 - visualizza (utente loggato): carrello caricato dal database e mostrato")
     void visualizza_utenteLoggato_carrelloCaricatoDalDatabase() throws Exception {
@@ -315,6 +324,7 @@ class CartControlTest {
                 () -> assertForward(richiesta, "/Cart.jsp"));
     }
 
+    // Test 74b
     @ParameterizedTest(name = "[{index}] già nel carrello: {0}")
     @ValueSource(booleans = {false, true})
     @DisplayName("74b - aggiungi (utente loggato): prodotto inserito o incrementato nel carrello del database")
@@ -335,6 +345,7 @@ class CartControlTest {
                 () -> verify(risposta.get()).sendRedirect("/"));
     }
 
+    // Test 74f
     @ParameterizedTest(name = "[{index}] {0}")
     @ValueSource(strings = {"aggiungi", "aumentaQTA"})
     @DisplayName("74f - aggiungi o aumenta (utente loggato) con la quantità già uguale alla giacenza: database non modificato")
@@ -349,6 +360,7 @@ class CartControlTest {
                 .addProduct(anyInt(), any(), anyBoolean(), anyInt());
     }
 
+    // Test 74c
     @Test
     @DisplayName("74c - aumenta (utente loggato): quantità incrementata nel database")
     void aumentaQTA_utenteLoggato_quantitaIncrementataNelDatabase() throws Exception {
@@ -364,6 +376,7 @@ class CartControlTest {
                 () -> verify(risposta.get()).sendRedirect(PAGINA_CARRELLO));
     }
 
+    // Test 74d
     @ParameterizedTest(name = "[{index}] quantità {0}, prodotto tolto: {1}")
     @CsvSource({"2, false", "1, true"})
     @DisplayName("74d - decrementa (utente loggato, valore limite 1): quantità -1 o prodotto tolto nel database")
@@ -380,6 +393,7 @@ class CartControlTest {
                 () -> verify(risposta.get()).sendRedirect(PAGINA_CARRELLO));
     }
 
+    // Test 74e
     @Test
     @DisplayName("74e - elimina (utente loggato): prodotto tolto dal carrello del database")
     void elimina_utenteLoggato_prodottoToltoDalDatabase() throws Exception {
@@ -395,6 +409,7 @@ class CartControlTest {
                 () -> assertForward(richiesta, PAGINA_CARRELLO));
     }
 
+    // Test 74g
     // L'errore va nel log: si mostra il carrello letto nella richiesta precedente, senza una pagina di errore.
     @Test
     @DisplayName("74g - visualizza (utente loggato) con carrello salvato non letto: carrello in sessione invariato e mostrato")
@@ -424,6 +439,7 @@ class CartControlTest {
                 .flatMap(azione -> Stream.of(Arguments.of(azione, "abc"), Arguments.of(azione, null)));
     }
 
+    // Test 75
     @ParameterizedTest(name = "[{index}] {0}, id {1}")
     @MethodSource("idNonValidi")
     @DisplayName("75 - id non numerico o mancante: risposta 400 e carrello non modificato")
@@ -443,6 +459,7 @@ class CartControlTest {
                 () -> verifyNoInteractions(productModel, userModel));
     }
 
+    // Test 75b
     // Un id numerico che non corrisponde a nessun prodotto: doRetrieveByKey restituisce il prodotto vuoto.
     @ParameterizedTest(name = "[{index}] {0}, ospite: {1}")
     @CsvSource({"aggiungi, true", "aggiungi, false", "aumentaQTA, true", "aumentaQTA, false"})
@@ -468,6 +485,7 @@ class CartControlTest {
 
     // --- Ordini ---
 
+    // Test 76
     @Test
     @DisplayName("76 - conferma ordine: ordine confermato, nuovo carrello vuoto e storico dell'ordine")
     void confermaOrdine_utenteLoggato_ordineConfermatoENuovoCarrello() throws Exception {
@@ -490,6 +508,7 @@ class CartControlTest {
                         .sendRedirect("/Cart?action=getOrdineStorico&id=" + ID_CARRELLO));
     }
 
+    // Test 76b
     @Test
     @DisplayName("76b - conferma ordine con carrello vuoto: nessun ordine confermato")
     void confermaOrdine_carrelloVuoto_ordineNonConfermato() throws Exception {
@@ -505,6 +524,7 @@ class CartControlTest {
                 () -> verify(risposta.get(), description("Si torna al carrello")).sendRedirect(PAGINA_CARRELLO));
     }
 
+    // Test 76c
     @Test
     @DisplayName("76c - conferma ordine con errore del database: carrello invariato e pagina di errore")
     void confermaOrdine_erroreDatabase_carrelloInvariatoEPaginaErrore() throws Exception {
@@ -526,6 +546,7 @@ class CartControlTest {
                         .sendRedirect("/Error.jsp"));
     }
 
+    // Test 76d
     @ParameterizedTest(name = "[{index}] {0}")
     @ValueSource(strings = {"confermaOrdine", "getOrdineStorico", "StoricoCompletoOrdini"})
     @DisplayName("76d - azioni sugli ordini senza login: nessun accesso al database e redirect al login")
@@ -541,6 +562,7 @@ class CartControlTest {
                         .sendRedirect("/LoginRegistrazione.jsp"));
     }
 
+    // Test 77
     @Test
     @DisplayName("77 - storico di un ordine: letto con l'id dell'utente loggato e mostrato")
     void getOrdineStorico_utenteLoggato_ordineDellUtenteMostrato() throws Exception {
@@ -558,6 +580,7 @@ class CartControlTest {
                 () -> assertForward(richiesta, "/ordineStorico.jsp"));
     }
 
+    // Test 77c
     // getOrdineById restituisce l'ordine vuoto (id 0) se l'ordine non esiste, non è concluso o è di un altro utente.
     @Test
     @DisplayName("77c - storico di un ordine non trovato: risposta 404 e nessuna fattura")
@@ -574,6 +597,7 @@ class CartControlTest {
                 () -> verify(dispatcher, never().description("La fattura vuota non va mostrata")).forward(any(), any()));
     }
 
+    // Test 77d
     @ParameterizedTest(name = "[{index}] {0}")
     @ValueSource(strings = {"getOrdineStorico", "StoricoCompletoOrdini"})
     @DisplayName("77d - storico con errore del database: redirect alla pagina di errore, non una pagina vuota")
@@ -592,6 +616,7 @@ class CartControlTest {
                 () -> verify(dispatcher, never().description("Lo storico non va mostrato")).forward(any(), any()));
     }
 
+    // Test 77b
     @Test
     @DisplayName("77b - storico completo: ordini dell'utente loggato mostrati")
     void storicoCompletoOrdini_utenteLoggato_ordiniDellUtenteMostrati() throws Exception {
@@ -607,6 +632,7 @@ class CartControlTest {
                 () -> assertForward(richiesta, "/StoricoOrdini.jsp"));
     }
 
+    // Test 77e
     @Test
     @DisplayName("77e - errore nel mostrare il carrello: nessuna eccezione verso Tomcat e risposta 500")
     void visualizza_forwardFallito_risposta500() throws Exception {
@@ -618,6 +644,7 @@ class CartControlTest {
         verify(risposta.get()).sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
     }
 
+    // Test 77f
     // Le righe dei catch che prima stampavano lo stack trace ora scrivono nel log (regola S4507 di SonarQube).
     @ParameterizedTest(name = "[{index}] {0}")
     @ValueSource(strings = {"aggiungi", "decrementaQTA", "aumentaQTA", "elimina"})

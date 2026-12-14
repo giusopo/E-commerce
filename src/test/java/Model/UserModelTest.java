@@ -97,6 +97,7 @@ class UserModelTest {
         JdbcMocks.sostituisciDataSource(UserModel.class, dataSourceOriginale);
     }
 
+    // Test 27
     @Test
     @DisplayName("27 - AddUser passa i 9 campi dell'utente nell'ordine giusto, con permessi_admin = 0")
     void addUser_utenteValido_parametriInOrdine() throws SQLException {
@@ -119,6 +120,7 @@ class UserModelTest {
                     .executeUpdate());
     }
 
+    // Test 28
     @Test
     @DisplayName("28 - AddUser crea il carrello associato all'id dell'utente appena inserito")
     void addUser_utenteValido_carrelloCreatoConIdUtente() throws SQLException {
@@ -134,6 +136,7 @@ class UserModelTest {
             () -> verify(carrelloStatement, description("Il carrello deve essere creato")).executeUpdate());
     }
 
+    // Test 28b
     @Test
     @DisplayName("28b - AddUser riuscito conferma la transazione con commit e ripristina l'autocommit")
     void addUser_utenteValido_transazioneConfermata() throws SQLException {
@@ -153,6 +156,7 @@ class UserModelTest {
             });
     }
 
+    // Test 29
     @Test
     @DisplayName("29 - AddUser annulla l'inserimento dell'utente se la creazione del carrello fallisce")
     void addUser_creazioneCarrelloFallita_utenteNonSalvato() throws SQLException {
@@ -176,6 +180,7 @@ class UserModelTest {
             });
     }
 
+    // Test 30
     @Test
     @DisplayName("30 - getUserTramiteCredenziali con credenziali corrette restituisce id, cartID e flag admin")
     void getUserTramiteCredenziali_credenzialiCorrette_utentePopolato() throws SQLException {
@@ -206,6 +211,7 @@ class UserModelTest {
             () -> assertTrue(utente.getPermessiAdmin(), "Il flag admin deve essere copiato dal database"));
     }
 
+    // Test 31
     @Test
     @DisplayName("31 - getUserTramiteCredenziali con credenziali errate restituisce un bean vuoto, non null")
     void getUserTramiteCredenziali_credenzialiErrate_beanVuoto() throws SQLException {
@@ -223,6 +229,7 @@ class UserModelTest {
             () -> assertFalse(utente.getPermessiAdmin(), "flag admin"));
     }
 
+    // Test 32a
     @ParameterizedTest(quoteTextArguments = false, name = "[{index}] carrello trovato={0} → {1}")
     @CsvSource({"true, 77", "false, -1"})
     @DisplayName("32a - getIdCart restituisce l'id del carrello in corso dell'utente con quelle credenziali, oppure -1")
@@ -239,6 +246,7 @@ class UserModelTest {
             () -> assertEquals(idAtteso, idCarrello, "id del carrello"));
     }
 
+    // Test 32b
     @ParameterizedTest(quoteTextArguments = false, name = "[{index}] carrello trovato={0} → {1}")
     @CsvSource({"true, 77", "false, -1"})
     @DisplayName("32b - getIdCartByUserId restituisce l'id del carrello in corso dell'utente, oppure -1")
@@ -258,6 +266,7 @@ class UserModelTest {
         return Stream.of(List.of(3, 8, 15), List.of());
     }
 
+    // Test 33
     @ParameterizedTest(quoteTextArguments = false, name = "[{index}] ordini nel database: {0}")
     @MethodSource("ordiniUtente")
     @DisplayName("33 - getAllOrdine restituisce gli id degli ordini conclusi oppure una lista vuota")
@@ -274,6 +283,7 @@ class UserModelTest {
             () -> assertEquals(ordini, risultato, "id degli ordini"));
     }
 
+    // Test 33b
     @Test
     @DisplayName("33b - getUserTramiteID copia nel bean tutti i dati dell'utente, data di nascita compresa; il carrello resta -1")
     void getUserTramiteID_trovato_utentePopolato() throws SQLException {
@@ -298,6 +308,7 @@ class UserModelTest {
             () -> assertTrue(utente.getPermessiAdmin(), "Il flag admin deve essere copiato dal database"));
     }
 
+    // Test 33c
     @Test
     @DisplayName("33c - getUserTramiteID con un id inesistente restituisce un bean vuoto, non null")
     void getUserTramiteID_nonTrovato_beanVuoto() throws SQLException {
@@ -313,6 +324,7 @@ class UserModelTest {
             () -> assertFalse(utente.getPermessiAdmin(), "flag admin"));
     }
 
+    // Test 33d
     @Test
     @DisplayName("33d - getUtenti restituisce tutti gli utenti con i loro dati, data di nascita compresa, e il loro ruolo")
     void getUtenti_piuUtenti_utentiMappati() throws SQLException {
@@ -340,6 +352,7 @@ class UserModelTest {
             () -> assertEquals(-1, utenti.get(1).getCartID(), "Il carrello non viene letto: deve restare -1"));
     }
 
+    // Test 33e
     @Test
     @DisplayName("33e - getUtenti senza utenti restituisce una lista vuota")
     void getUtenti_nessunUtente_listaVuota() throws SQLException {
@@ -348,6 +361,7 @@ class UserModelTest {
         assertTrue(model.getUtenti().isEmpty(), "Senza righe la lista deve essere vuota");
     }
 
+    // Test 33f
     @Test
     @DisplayName("33f - getOrdineById cerca l'ordine tra quelli dell'utente e ne copia dati e prodotti")
     void getOrdineById_ordineDellUtente_ordineEProdottiMappati() throws SQLException {
@@ -389,6 +403,7 @@ class UserModelTest {
             () -> assertEquals(2, prodotti.get(1).getID(), "ID del secondo prodotto"));
     }
 
+    // Test 33g
     @Test
     @DisplayName("33g - getOrdineById con un ordine non trovato (o di un altro utente) restituisce un ordine vuoto")
     void getOrdineById_ordineNonTrovato_ordineVuoto() throws SQLException {
@@ -417,6 +432,7 @@ class UserModelTest {
             chiamata("getOrdineById", m -> m.getOrdineById(ID_UTENTE, 7)));
     }
 
+    // Test 33h
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("metodi")
     @DisplayName("33h - se la connessione al database fallisce, i metodi di lettura di UserModel propagano la SQLException")
@@ -440,6 +456,7 @@ class UserModelTest {
             chiamataConQuery("getOrdineById", m -> m.getOrdineById(ID_UTENTE, 7), 2));
     }
 
+    // Test 33i
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("metodiConQuery")
     @DisplayName("33i - dopo una chiamata riuscita ogni metodo chiude lo statement e la connessione di ogni query")
@@ -453,6 +470,7 @@ class UserModelTest {
             () -> verify(connection, times(query).description("Ogni connessione aperta va chiusa")).close());
     }
 
+    // Test 33j
     // Categoria "query fallita": in getOrdineById la lettura dei prodotti fallisce dopo che l'ordine è stato
     // trovato. Per gli altri metodi la query fallita è nel test 33l, insieme alla chiusura fallita.
     @Test
@@ -475,6 +493,7 @@ class UserModelTest {
             () -> verify(connection, times(2).description("Le connessioni di entrambe le query vanno chiuse")).close());
     }
 
+    // Test 33k
     // Categoria "chiusura dello statement fallita", come i test 26e e 26f di CartModel, sugli stessi sette
     // metodi: close() dello statement lancia un errore dopo una query riuscita (33k) o fallita (33l). La
     // connessione va chiusa comunque; se la query è fallita deve arrivare il suo errore, con quello della
@@ -497,6 +516,7 @@ class UserModelTest {
                     .close());
     }
 
+    // Test 33l
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("metodi")
     @DisplayName("33l - se falliscono la query e poi la chiusura dello statement, arriva al chiamante l'errore della query e la connessione viene chiusa")
@@ -518,6 +538,7 @@ class UserModelTest {
             () -> verify(connection, description("La connessione va chiusa")).close());
     }
 
+    // Test 33m
     // Stessa categoria sulla seconda query di getOrdineById: l'ordine viene trovato, poi fallisce la
     // chiusura dello statement della lettura dei prodotti, dopo una lettura riuscita (33m) o fallita (33n).
     @Test
@@ -535,6 +556,7 @@ class UserModelTest {
             () -> verify(connection, times(2).description("Le connessioni di entrambe le query vanno chiuse")).close());
     }
 
+    // Test 33n
     @Test
     @DisplayName("33n - se in getOrdineById falliscono la lettura dei prodotti e la chiusura del suo statement, arriva l'errore della query e le connessioni vengono chiuse")
     void getOrdineById_letturaEChiusuraProdottiFallite_erroreDellaQueryPropagato() throws SQLException {

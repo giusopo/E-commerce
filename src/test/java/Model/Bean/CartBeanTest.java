@@ -49,6 +49,7 @@ class CartBeanTest {
         return prodotto(id, 0);
     }
 
+    // Test 1
     @Test
     @DisplayName("1 - addProduct aggiunge il prodotto al carrello")
     void addProduct_prodottoNuovo_vieneAggiuntoAllaLista() {
@@ -60,6 +61,7 @@ class CartBeanTest {
         assertSame(p, cart.getProducts().get(0), "Il prodotto nel carrello dovrebbe essere quello aggiunto");
     }
 
+    // Test 2a
     @Test
     @DisplayName("2a - deleteProduct con un ID assente non modifica il carrello")
     void deleteProduct_idAssente_carrelloInvariato() {
@@ -71,6 +73,7 @@ class CartBeanTest {
         assertEquals(2, cart.getProducts().size(), "Un ID assente non dovrebbe modificare il carrello");
     }
 
+    // Test 2b
     @Test
     @DisplayName("2b - deleteProduct rimuove il prodotto con lo stesso ID anche se il prezzo è diverso")
     void deleteProduct_stessoIdPrezzoDiverso_prodottoRimosso() {
@@ -86,6 +89,7 @@ class CartBeanTest {
         assertEquals(2, cart.getProducts().get(0).getID(), "Nel carrello dovrebbe restare solo il prodotto 2");
     }
 
+    // Test 3
     // Classe valida (prodotto presente) e classe non valida (prodotto assente) in due casi distinti.
     @ParameterizedTest(name = "[{index}] prodotto {0} → {1}")
     @CsvSource({"1, 4", "2, -1"})
@@ -97,6 +101,7 @@ class CartBeanTest {
                 "Quantità ordinata del prodotto " + id + " (-1 se non è nel carrello)");
     }
 
+    // Test 4
     @Test
     @DisplayName("4 - incremento di un prodotto identico: quantità da 1 a 2, gli altri prodotti non cambiano")
     void incrementa_prodottoIdentico_quantitaDaUnoADue() {
@@ -113,6 +118,7 @@ class CartBeanTest {
                         "L'altro prodotto non dovrebbe cambiare"));
     }
 
+    // Test 5
     // 2 è il valore limite: è la quantità più piccola che si decrementa invece di essere rimossa (test 6).
     @ParameterizedTest(name = "[{index}] da {0} a {1}")
     @CsvSource({"3, 2", "2, 1"})
@@ -130,6 +136,7 @@ class CartBeanTest {
                         "L'altro prodotto non dovrebbe cambiare"));
     }
 
+    // Test 6
     @Test
     @DisplayName("6 - decremento da 1: il prodotto viene rimosso")
     void decrementa_quantitaUno_prodottoRimosso() {
@@ -140,6 +147,7 @@ class CartBeanTest {
         assertTrue(cart.getProducts().isEmpty(), "Il carrello dovrebbe essere vuoto");
     }
 
+    // Test 7
     @Test
     @DisplayName("7 - incremento dopo un cambio di sconto: la quantità aumenta")
     void incrementa_stessoIdMaScontoOMagazzinoCambiati_quantitaAumenta() {
@@ -153,6 +161,7 @@ class CartBeanTest {
                 "Il prodotto ha lo stesso ID: la quantità dovrebbe passare da 1 a 2");
     }
 
+    // Test 8
     @Test
     @DisplayName("8 - decremento dopo un cambio del magazzino: la quantità diminuisce")
     void decrementa_stessoIdMaScontoOMagazzinoCambiati_quantitaDiminuisce() {
@@ -166,6 +175,7 @@ class CartBeanTest {
                 "Il prodotto ha lo stesso ID: la quantità dovrebbe passare da 3 a 2");
     }
 
+    // Test 9
     @Test
     @DisplayName("9 - decremento da 1: il prodotto rimosso non viene modificato")
     void decrementa_quantitaUno_prodottoRimossoNonVieneModificato() {
@@ -180,6 +190,7 @@ class CartBeanTest {
                         "Il prodotto già rimosso non dovrebbe essere modificato (quantità 1)"));
     }
 
+    // Test 9b
     @ParameterizedTest(name = "[{index}] prodotto {0} → {1}")
     @CsvSource({"1, true", "2, false"})
     @DisplayName("9b - contiene riconosce un prodotto per ID anche se lo sconto è cambiato, ma non un ID diverso")
@@ -192,6 +203,7 @@ class CartBeanTest {
                 "Nel carrello c'è solo il prodotto 1: contiene(" + id + ") dovrebbe essere " + atteso);
     }
 
+    // Test 9c
     // Prodotto assente: la specifica non dice cosa deve succedere, il test fissa il comportamento
     // più prudente, cioè nessuna modifica al carrello.
     @Test
@@ -207,6 +219,7 @@ class CartBeanTest {
                         "Il prodotto nel carrello non dovrebbe cambiare"));
     }
 
+    // Test 9d
     @Test
     @DisplayName("9d - decremento di un prodotto assente: il carrello non cambia")
     void decrementa_prodottoAssente_carrelloInvariato() {

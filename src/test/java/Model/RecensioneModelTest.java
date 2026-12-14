@@ -78,6 +78,7 @@ class RecensioneModelTest {
         JdbcMocks.sostituisciDataSource(RecensioneModel.class, dataSourceOriginale);
     }
 
+    // Test 37a
     @Test
     @DisplayName("37a - addRecensione passa al DB utente, prodotto, punteggio, commento e data di oggi")
     void addRecensione_parametriCorretti() throws SQLException {
@@ -102,6 +103,7 @@ class RecensioneModelTest {
             () -> verify(statement, description("L'INSERT deve essere eseguito")).executeUpdate());
     }
 
+    // Test 37b
     @Test
     @DisplayName("37b - modificaRecensione passa al DB punteggio, commento e id della recensione")
     void modificaRecensione_parametriCorretti() throws SQLException {
@@ -115,6 +117,7 @@ class RecensioneModelTest {
             () -> verify(statement, description("L'UPDATE deve essere eseguito")).executeUpdate());
     }
 
+    // Test 38a
     @Test
     @DisplayName("38a - getAllRecensioni copia nei bean i dati di ogni recensione del prodotto")
     void getAllRecensioni_righePresenti_recensioniMappate() throws SQLException {
@@ -132,6 +135,7 @@ class RecensioneModelTest {
             () -> assertRecensioneLetta(letta));
     }
 
+    // Test 38b
     @Test
     @DisplayName("38b - getAllRecensioni senza recensioni restituisce una lista vuota")
     void getAllRecensioni_nessunaRiga_listaVuota() throws SQLException {
@@ -145,6 +149,7 @@ class RecensioneModelTest {
             () -> assertTrue(lista.isEmpty(), "Senza righe la lista deve essere vuota"));
     }
 
+    // Test 38c
     @Test
     @DisplayName("38c - getRecensione copia nel bean la recensione dell'utente sul prodotto")
     void getRecensione_trovata_recensioneMappata() throws SQLException {
@@ -162,6 +167,7 @@ class RecensioneModelTest {
             () -> assertRecensioneLetta(recensione));
     }
 
+    // Test 38d
     @Test
     @DisplayName("38d - getRecensione senza recensione restituisce un bean vuoto")
     void getRecensione_nonTrovata_beanVuoto() throws SQLException {
@@ -186,6 +192,7 @@ class RecensioneModelTest {
             chiamata("addRecensione", m -> m.addRecensione(ID_UTENTE, ID_PRODOTTO, 4, "Colore intenso")));
     }
 
+    // Test 38e
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("metodi")
     @DisplayName("38e - se la connessione al database fallisce, ogni metodo propaga la SQLException")
@@ -196,6 +203,7 @@ class RecensioneModelTest {
                 "Dovrebbe propagare la SQLException, non una NullPointerException");
     }
 
+    // Test 38f
     // Categoria "chiamata riuscita" per la chiusura delle risorse, sugli stessi quattro metodi.
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("metodi")
@@ -212,6 +220,7 @@ class RecensioneModelTest {
             () -> verify(connection, description("La connessione va chiusa")).close());
     }
 
+    // Test 38g
     // Categoria "chiusura dello statement fallita", come i test 26e e 26f di CartModel, sugli stessi quattro
     // metodi: close() dello statement lancia un errore dopo una query riuscita (38g) o fallita (38h). La
     // connessione va chiusa comunque; se la query è fallita deve arrivare il suo errore, con quello della
@@ -236,6 +245,7 @@ class RecensioneModelTest {
                     .close());
     }
 
+    // Test 38h
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("metodi")
     @DisplayName("38h - se falliscono la query e poi la chiusura dello statement, arriva al chiamante l'errore della query e la connessione viene chiusa")

@@ -94,6 +94,7 @@ class CartModelTest {
         JdbcMocks.sostituisciDataSource(CartModel.class, dataSourceOriginale);
     }
 
+    // Test 20
     @Test
     @DisplayName("20 - addProduct con prodotto già nel carrello aumenta la quantità della riga di qta, senza subquery")
     void addProduct_giaPresente_eseguiUpdate() throws SQLException {
@@ -116,6 +117,7 @@ class CartModelTest {
             () -> verify(statement).executeUpdate());
     }
 
+    // Test 21
     @Test
     @DisplayName("21 - addProduct con prodotto nuovo esegue l'INSERT con la quantità indicata")
     void addProduct_nuovo_eseguiInsertConQuantita() throws SQLException {
@@ -134,6 +136,7 @@ class CartModelTest {
             () -> verify(statement).executeUpdate());
     }
 
+    // Test 22
     @ParameterizedTest(quoteTextArguments = false, name = "[{index}] isUltimo={0} → {1}")
     @CsvSource({
         "true,  DELETE FROM contiene, DELETE FROM",
@@ -158,6 +161,7 @@ class CartModelTest {
             () -> verify(statement).executeUpdate());
     }
 
+    // Test 23
     @Test
     @DisplayName("23 - getProducts copia nei bean i campi di ogni riga, quantità ordinata compresa")
     void getProducts_righePresenti_prodottiMappati() throws SQLException {
@@ -193,6 +197,7 @@ class CartModelTest {
             () -> verify(righe, description("Il ResultSet letto va chiuso")).close());
     }
 
+    // Test 23b
     @Test
     @DisplayName("23b - getProducts con il carrello vuoto restituisce una lista vuota")
     void getProducts_nessunaRiga_listaVuota() throws SQLException {
@@ -207,6 +212,7 @@ class CartModelTest {
             () -> assertTrue(prodotti.isEmpty(), "Senza righe il carrello deve essere vuoto"));
     }
 
+    // Test 24
     @ParameterizedTest(quoteTextArguments = false, name = "[{index}] sconto {0}% → prezzi {1} e {2}, totale {3}")
     @CsvSource({
         "0,   10.00, 4.50, 39.00",
@@ -254,6 +260,7 @@ class CartModelTest {
             () -> verify(ordineStatement).executeUpdate());
     }
 
+    // Test 24b
     @Test
     @DisplayName("24b - confermaOrdine riuscito conferma la transazione con commit e ripristina l'autocommit")
     void confermaOrdine_ordineValido_transazioneConfermata() throws SQLException {
@@ -273,6 +280,7 @@ class CartModelTest {
             });
     }
 
+    // Test 24c
     @Test
     @DisplayName("24c - confermaOrdine toglie dalla giacenza di ogni prodotto la quantità ordinata, solo se basta")
     void confermaOrdine_giacenzaSufficiente_giacenzaDiminuita() throws SQLException {
@@ -299,6 +307,7 @@ class CartModelTest {
             () -> verify(giacenzaStatement, times(2)).executeUpdate());
     }
 
+    // Test 24d
     @Test
     @DisplayName("24d - confermaOrdine restituisce l'id del nuovo carrello generato dal database")
     void confermaOrdine_ordineValido_idNuovoCarrelloRestituito() throws SQLException {
@@ -311,6 +320,7 @@ class CartModelTest {
             () -> verify(chiaviNuovoCarrello, description("Il ResultSet delle chiavi va chiuso")).close());
     }
 
+    // Test 25
     @Test
     @DisplayName("25 - confermaOrdine con carrello vuoto salva totale 0 e crea comunque il nuovo carrello")
     void confermaOrdine_carrelloVuoto_totaleZeroENuovoCarrello() throws SQLException {
@@ -331,6 +341,7 @@ class CartModelTest {
             () -> verify(carrelloStatement, description("Il nuovo carrello deve essere creato")).executeUpdate());
     }
 
+    // Test 26
     @Test
     @DisplayName("26 - confermaOrdine annulla i prezzi già scritti se la conferma dell'ordine fallisce")
     void confermaOrdine_erroreSecondoPasso_nessunaModificaParziale() throws SQLException {
@@ -358,6 +369,7 @@ class CartModelTest {
             });
     }
 
+    // Test 26g
     // Valore limite della giacenza: il prodotto 2 ne ha meno della quantità ordinata, quindi l'UPDATE
     // condizionato non modifica righe. L'ordine non va confermato e i prezzi già scritti vanno annullati.
     @Test
@@ -379,6 +391,7 @@ class CartModelTest {
             () -> verify(carrelloStatement, never().description("Non va creato un nuovo carrello")).executeUpdate());
     }
 
+    // Test 26h
     @Test
     @DisplayName("26h - confermaOrdine senza l'id del nuovo carrello: errore e rollback, la sessione non riceverebbe un carrello valido")
     void confermaOrdine_idNuovoCarrelloMancante_rollback() throws SQLException {
@@ -404,6 +417,7 @@ class CartModelTest {
             chiamata("getProducts", m -> m.getProducts(ID_UTENTE)));
     }
 
+    // Test 26b
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("metodi")
     @DisplayName("26b - se la connessione al database fallisce, addProduct, deleteProduct e getProducts propagano la SQLException")
@@ -414,6 +428,7 @@ class CartModelTest {
                 "Dovrebbe propagare la SQLException, non una NullPointerException");
     }
 
+    // Test 26c
     // Categoria "chiamata riuscita" per la chiusura delle risorse, sugli stessi tre metodi.
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("metodi")
@@ -431,6 +446,7 @@ class CartModelTest {
             () -> verify(connection, description("La connessione va chiusa")).close());
     }
 
+    // Test 26d
     // Categoria "query fallita": statement e connessione sono già aperti quando la query lancia l'errore.
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("metodi")
@@ -451,6 +467,7 @@ class CartModelTest {
             () -> verify(connection, description("La connessione va chiusa")).close());
     }
 
+    // Test 26e
     // Categoria "chiusura dello statement fallita": close() dello statement lancia un errore, una volta dopo
     // una query riuscita (26e) e una dopo una query fallita (26f). La connessione va chiusa in entrambi i casi.
     @ParameterizedTest(name = "[{index}] {0}")
@@ -474,6 +491,7 @@ class CartModelTest {
                     .close());
     }
 
+    // Test 26f
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("metodi")
     @DisplayName("26f - se falliscono la query e poi la chiusura dello statement, arriva al chiamante l'errore della query e la connessione viene chiusa")

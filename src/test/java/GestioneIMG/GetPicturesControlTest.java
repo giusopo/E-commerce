@@ -110,6 +110,7 @@ class GetPicturesControlTest {
         return corpo;
     }
 
+    // Test 82
     @ParameterizedTest(name = "[{index}] IDpic = {0}")
     @NullSource
     @ValueSource(strings = {"abc"})
@@ -121,6 +122,7 @@ class GetPicturesControlTest {
         verifyNoInteractions(ds);
     }
 
+    // Test 82b
     @Test
     @DisplayName("82b - database non raggiungibile: errore nel log e risposta 500")
     void immagine_erroreDatabase_risposta500() throws Exception {
@@ -131,6 +133,7 @@ class GetPicturesControlTest {
         verify(risposta.get()).sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
     }
 
+    // Test 82c
     @Test
     @DisplayName("82c - risposta di errore non inviata: nessuna eccezione verso Tomcat e risposta 500")
     void immagine_rispostaFallita_risposta500() throws Exception {
@@ -144,6 +147,7 @@ class GetPicturesControlTest {
         verify(risposta.get()).sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
     }
 
+    // Test 82d
     // Ruolo assente (vale "principale") oppure indicato; immagine PNG oppure JPEG.
     @ParameterizedTest(name = "[{index}] ruolo={0}, {2}")
     @CsvSource(value = {"NULL, principale, png", "secondaria, secondaria, jpeg"}, nullValues = "NULL")
@@ -165,6 +169,7 @@ class GetPicturesControlTest {
                 () -> verify(risposta.get(), never()).sendError(anyInt()));
     }
 
+    // Test 82e
     @Test
     @DisplayName("82e - immagine assente: risposta 404 e nessun byte inviato")
     void immagine_assente_rispostaNotFound() throws Exception {
@@ -177,6 +182,7 @@ class GetPicturesControlTest {
                 () -> verify(risposta.get(), never()).getOutputStream());
     }
 
+    // Test 82f
     // Classi del contenuto: firma PNG completa; meno di 4 byte; uno dei 4 byte della firma diverso
     // (il primo diverso è un JPEG).
     @ParameterizedTest(name = "[{index}] {0}")

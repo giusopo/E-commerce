@@ -74,6 +74,7 @@ class StarControlTest {
         lenient().when(ps.executeQuery()).thenAnswer(inv -> resultSet(List.of()));
     }
 
+    // Test 83
     @Test
     @DisplayName("83 - catalogo vuoto: risposta JSON con un array vuoto")
     void votazioni_catalogoVuoto_arrayVuoto() throws SQLException {
@@ -86,6 +87,7 @@ class StarControlTest {
                 () -> assertEquals("[]", risposta.testo()));
     }
 
+    // Test 83b
     @Test
     @DisplayName("83b - database non raggiungibile: errore nel log e risposta 500")
     void votazioni_erroreDatabase_risposta500() throws Exception {
@@ -96,6 +98,7 @@ class StarControlTest {
         verify(risposta.get()).sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
     }
 
+    // Test 83c
     @Test
     @DisplayName("83c - risposta non scritta: nessuna eccezione verso Tomcat e risposta 500")
     void votazioni_scritturaFallita_risposta500() throws Exception {
@@ -109,6 +112,7 @@ class StarControlTest {
         verify(risposta.get()).sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
     }
 
+    // Test 83d
     @Test
     @DisplayName("83d - catalogo con prodotti: un oggetto JSON per prodotto, con media e numero dei voti (0 senza recensioni)")
     void votazioni_prodottiRecensitiENo_unOggettoPerProdotto() throws SQLException {

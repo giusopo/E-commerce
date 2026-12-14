@@ -61,6 +61,7 @@ class ProductBeanTest {
         return Arguments.of(Named.of(nome, modifica));
     }
 
+    // Test 10
     @Test
     @DisplayName("10 - oggetti uguali hanno lo stesso hashCode")
     void productBean_oggettiUguali_stessoHashCode() {
@@ -77,6 +78,7 @@ class ProductBeanTest {
                         "Un HashSet che contiene a dovrebbe trovare anche b, uguale ad a"));
     }
 
+    // Test 10b
     @ParameterizedTest(name = "[{index}] {0} diverso")
     @MethodSource("unSoloCampoCambiato")
     @DisplayName("10b - equals: prodotti che differiscono in un solo campo non sono uguali")
@@ -87,6 +89,7 @@ class ProductBeanTest {
         assertNotEquals(rossetto(), diverso, "Un campo diverso dovrebbe rendere i prodotti diversi per equals()");
     }
 
+    // Test 10c
     @ParameterizedTest(name = "[{index}] {0}")
     @NullSource
     @ValueSource(strings = "Rossetto")
@@ -95,6 +98,7 @@ class ProductBeanTest {
         assertFalse(rossetto().equals(altro), "equals() dovrebbe restituire false con " + altro);
     }
 
+    // Test 10g
     @Test
     @DisplayName("10g - equals: un prodotto è uguale a sé stesso")
     void equals_stessoOggetto_true() {
@@ -105,6 +109,7 @@ class ProductBeanTest {
         assertEquals(prodotto, stesso, "equals() dovrebbe essere riflessivo");
     }
 
+    // Test 10d
     @ParameterizedTest(name = "[{index}] {0} valorizzato")
     @MethodSource("unSoloCampoCambiato")
     @DisplayName("10d - isEmpty: un bean nuovo è vuoto, con un solo campo valorizzato non lo è più")
