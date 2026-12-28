@@ -2,7 +2,7 @@
 # Prima della build generare il WAR con: ./mvnw package -DskipTests
 
 # Versione esplicita: Tomcat 9.0.124, JRE 21 Temurin, Ubuntu 24.04 (noble). Mai :latest.
-FROM tomcat:9.0.124-jre21-temurin-noble
+FROM tomcat:9.0.125-jre21-temurin-noble
 
 # Utente di sistema senza privilegi né shell, con UID fisso.
 RUN groupadd --system --gid 10001 beautyblind \
